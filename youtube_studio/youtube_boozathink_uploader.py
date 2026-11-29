@@ -910,6 +910,117 @@ def upload_ep07(
     )
 
 
+def upload_long05(
+    privacy: str = "public",
+    force_api_upload: bool = False,
+    target_date: str | None = None,
+    shared_label: str = "유튜브본편_쇼츠_프랜차이즈팩트체크팩",
+) -> str:
+    long_dir = STUDIO_DIR / "output" / "long05_franchise_factcheck"
+    mp4_path = long_dir / "BOOZATHINK_Long05_Franchise_FactCheck_16x9_1080p.mp4"
+    thumb_path = long_dir / "BOOZATHINK_Long05_Franchise_Thumbnail_1280x720.jpg"
+    if not mp4_path.exists():
+        raise FileNotFoundError(f"Long05 본편 영상이 아직 생성되지 않았습니다: {mp4_path}")
+
+    return upload_shorts_package(
+        mp4_path=mp4_path,
+        thumb_path=thumb_path,
+        title="“사장님, 2년이면 원금 다 뽑습니다!” — 프랜차이즈 상담표 빨간펜 팩트체크 (27개월 → 50개월·10년으로 바뀐 숨은 함정 3가지) | 부자생각",
+        alt_titles=[
+            "가맹 계약서 도장 찍기 전 안 보면 1억 5천 날립니다! 본사 수익표에서 쏙 빠진 ‘사장님 몸값’과 정보공개서 4대 방어선 | 부자생각",
+            "월 매출 4,500만 원 찍는데 왜 원금 회수에 4년 넘게 걸릴까? 프랜차이즈 창업비·차액가맹금·매출 -10% 절벽 정밀 해부 | 부자생각",
+        ],
+        description=(
+            "프랜차이즈 창업 상담에서 흔히 듣는 ‘9천만 원대 창업 · 2년(27개월) 원금 회수’ 브리핑 표를 화면에 띄워놓고,\n"
+            "실제 통장 유출액과 사장님 인건비, 매출 -10% 변동성을 빨간펜으로 하나씩 대입해 검증했습니다.\n\n"
+            "• 빨간펜 검증 ① 총 창업비의 빈칸 (18평 치킨·외식 가맹점 기준):\n"
+            "  - 본사 안내표 합계(가맹비·교육비·인테리어·주방설비·초도물품): 9,430만 원\n"
+            "  - 실제 추가 유출(상가 임차보증금 3,000만 + 바닥·영업 권리금 2,000만 + 오픈 예비비 500만): 총 1억 4,930만 원! (반환 보증금 제외 소멸성 매몰비용만 1억 1,430만 원)\n\n"
+            "• 빨간펜 검증 ② ‘사장님 시급 0원’ 착시:\n"
+            "  - 월 매출 4,500만 원 기준 본사 필수물품 식자재(42%·1,890만), 배달비·수수료(15%·675만), 알바비(600만), 임대료·로열티·세금·이자 차감 후 통장 잔액 = 월 550만 원\n"
+            "  - 본사 단순 계산: 1억 4,930만 ÷ 550만 = 27.1개월 회수?! (주 6일 하루 12시간 일한 사장님 급여 0원 가정!)\n"
+            "  - 사장님 대체 인건비(월 250만 원) 차감 시 진짜 투자수익 = 월 300만 원 → 실제 회수기간 49.8개월(4년 2개월)! (3년 가맹계약 종료 시점에도 원금 미회수)\n\n"
+            "• 빨간펜 검증 ③ 매출 -10% 하락의 비대칭 절벽 & 정보공개서 4대 방어선:\n"
+            "  - 매출이 10%(월 4,050만 원)만 줄어도 고정비 레버리지로 월 투자수익이 121만 원으로 급감 → 회수기간 123.4개월(10년 3개월)!\n"
+            "  - 공정위 정보공개서 필수 체크: ① 지역 하위 구간 매출 대입, ② 차액가맹금(물류 마진)·필수물품 비중, ③ 영업지역 보호 반경 & 최근 3년 해지 건수, ④ 법정 가맹금 예치제도 확인\n\n"
+            "계약서 도장 찍기 전, 고민 중인 가맹 브랜드(A안)와 개인 독립창업(B안)의 12개월 계절 손익과 원금 회수 기간을 3초 만에 비교해 보세요.\n"
+            "• 30대 업종 창업 풀코스 A-to-Z 시뮬레이터: https://boozathink.com/calculators/startup-master\n"
+            "• 상가 환산보증금 & 창업비 원금회수 개월 판독기: https://boozathink.com/calculators/store-rent-breakeven\n\n"
+            "#부자생각 #BoozaThink #프랜차이즈창업 #가맹점창업비용 #정보공개서 #차액가맹금 #원금회수기간 #치킨집창업 #초보창업주의사항 #자영업순수익"
+        ),
+        pinned_comment=(
+            "가맹 상담에서 받은 예상 수익표가 현실적인지 헷갈리신다면, 계약서 도장 찍기 전에 꼭 ‘사장님 대체 인건비’와 ‘하위 구간 매출·비수기’를 넣어 36개월 안에 회수되는지부터 검산해 보세요!\n"
+            "검색창에 ‘부자생각(boozathink.com)’을 치시면 프랜차이즈 A안과 개인 독립창업 B안을 나란히 저장해 3초 만에 비교하실 수 있습니다."
+        ),
+        tags=[
+            "부자생각",
+            "BoozaThink",
+            "프랜차이즈창업",
+            "프랜차이즈창업비용",
+            "가맹계약주의사항",
+            "정보공개서확인법",
+            "차액가맹금",
+            "원금회수기간",
+            "치킨창업순수익",
+            "개인창업비교",
+        ],
+        privacy=privacy,
+        force_api_upload=force_api_upload,
+        subfolder=resolve_date_subfolder(target_date, shared_label),
+    )
+
+
+def upload_ep08(
+    privacy: str = "public",
+    force_api_upload: bool = False,
+    target_date: str | None = None,
+    shared_label: str = "유튜브본편_쇼츠_프랜차이즈팩트체크팩",
+) -> str:
+    ep_dir = STUDIO_DIR / "output" / "ep08_franchise_factcheck_shorts"
+    mp4_path = ep_dir / "BOOZATHINK_EP08_Franchise_FactCheck_9x16_Shorts.mp4"
+    thumb_path = ep_dir / "BOOZATHINK_EP08_Cover_1080x1920.png"
+    if not mp4_path.exists():
+        raise FileNotFoundError(f"EP08 쇼츠 영상이 아직 생성되지 않았습니다: {mp4_path}")
+
+    return upload_shorts_package(
+        mp4_path=mp4_path,
+        thumb_path=thumb_path,
+        title="“2년이면 원금 다 뽑습니다!” 프랜차이즈 상담표에 사장님 몸값 넣었더니 50개월 걸리는 이유 | 부자생각 #Shorts",
+        alt_titles=[
+            "27개월 회수라더니 현실은 50개월(매출 -10% 시 10년!)? 가맹 계약 전 빨간펜 3대 팩트체크 | 부자생각 #Shorts",
+            "가맹 계약서 도장 찍기 전 안 보면 후회하는 ‘정보공개서 하위 매출 & 36개월 골든룰’ | 부자생각 #Shorts",
+        ],
+        description=(
+            "프랜차이즈 상담 브리핑의 ‘27개월 원금 회수’ 계산식에서 빠진 3가지 빈칸을 빨간펜으로 검증했습니다.\n\n"
+            "• 빈칸 ① 보증금·권리금·예비비를 합치면 9,430만 원 안내서가 실제로는 총 1억 4,930만 원(소멸성 매몰비용 1억 1,430만 원)!\n"
+            "• 빈칸 ② 월 통장 잔액 550만 원에서 주 6일 일한 사장님 대체 인건비(250만 원)를 빼면 진짜 투자수익은 월 300만 원 → 회수기간 49.8개월!\n"
+            "• 빈칸 ③ 매출이 딱 10%만 줄어도 고정비 레버리지로 회수기간이 123.4개월(10년 3개월)로 급증!\n\n"
+            "도장 찍기 전 공정위 정보공개서 하위 구간 매출과 내 몸값을 넣어 36개월 이내 회수 구조인지 3초 만에 비교해 보세요.\n"
+            "• 프랜차이즈 A안 vs 개인창업 B안 12개월 시뮬레이터: https://boozathink.com/calculators/startup-master\n\n"
+            "#부자생각 #BoozaThink #프랜차이즈창업 #가맹계약 #정보공개서 #창업비용 #원금회수 #소자본창업 #자영업 #Shorts"
+        ),
+        pinned_comment=(
+            "공정위 정보공개서 4대 방어선(하위 구간 매출·차액가맹금·영업지역 보호·예치제도) 상세 분석은 채널 본편 영상에 담아두었고,\n"
+            "고민 중인 브랜드 원금 회수 계산은 검색창에 ‘부자생각(boozathink.com)’에서 3초 만에 비교해 보실 수 있습니다!"
+        ),
+        tags=[
+            "부자생각",
+            "BoozaThink",
+            "프랜차이즈창업",
+            "가맹점순수익",
+            "정보공개서",
+            "차액가맹금",
+            "창업회수기간",
+            "초보창업",
+            "자영업현실",
+            "Shorts",
+        ],
+        privacy=privacy,
+        force_api_upload=force_api_upload,
+        subfolder=resolve_date_subfolder(target_date, shared_label),
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--auth", action="store_true", help="최초 1회 부자생각(@BoozaThink) 브랜드 채널 전용 OAuth 연동")
@@ -922,16 +1033,19 @@ if __name__ == "__main__":
     parser.add_argument("--upload-ep05", action="store_true", help="5호 부가세 1억 400만 절벽 쇼츠 스테이징 또는 업로드")
     parser.add_argument("--upload-ep06", action="store_true", help="6호 정책자금 조달순서·4.5%% 대환 쇼츠 스테이징 또는 업로드")
     parser.add_argument("--upload-ep07", action="store_true", help="7호 셀러 ROAS 300%% 적자 실화 쇼츠 스테이징 또는 업로드")
+    parser.add_argument("--upload-ep08", action="store_true", help="8호 프랜차이즈 수익표 빨간펜 팩트체크 쇼츠 스테이징 또는 업로드")
     parser.add_argument("--upload-long01", action="store_true", help="1호 본편(16:9) 상가 월세·권리금 13년 함정 스테이징 또는 업로드")
     parser.add_argument("--upload-long02", action="store_true", help="2호 본편(16:9) 부가세·종소세 절벽 심층 해부 스테이징 또는 업로드")
     parser.add_argument("--upload-long03", action="store_true", help="3호 본편(16:9) 정책자금 조달순서·4.5%% 대환 스테이징 또는 업로드")
     parser.add_argument("--upload-long04", action="store_true", help="4호 본편(16:9) 셀러 ROAS 300%% 적자 실화 스테이징 또는 업로드")
+    parser.add_argument("--upload-long05", action="store_true", help="5호 본편(16:9) 프랜차이즈 수익표 빨간펜 팩트체크 스테이징 또는 업로드")
     parser.add_argument("--upload-today-pack", action="store_true", help="본편(Long01) + 쇼츠(EP04) 일자별 통합 대기함 패키징")
     parser.add_argument("--upload-vat-pack", action="store_true", help="본편(Long02) + 쇼츠(EP05) 동일주제 부가세절벽 통합 패키징")
     parser.add_argument("--upload-loan-pack", action="store_true", help="본편(Long03) + 쇼츠(EP06) 동일주제 정책자금·대환 통합 패키징")
     parser.add_argument("--upload-roas-pack", action="store_true", help="본편(Long04) + 쇼츠(EP07) 동일주제 셀러 ROAS 실화 통합 패키징")
-    parser.add_argument("--date", default=None, help="일자별 대기함 폴더 날짜 지정 (예: 2026-11-28)")
-    parser.add_argument("--clean-date", default=None, help="업로드 완료된 일자 폴더 전체 삭제 (예: 2026-11-26)")
+    parser.add_argument("--upload-franchise-pack", action="store_true", help="본편(Long05) + 쇼츠(EP08) 동일주제 프랜차이즈 팩트체크 통합 패키징")
+    parser.add_argument("--date", default=None, help="일자별 대기함 폴더 날짜 지정 (예: 2026-11-29)")
+    parser.add_argument("--clean-date", default=None, help="업로드 완료된 일자 폴더 전체 삭제 (예: 2026-11-28)")
     parser.add_argument("--privacy", default="public", choices=["public", "unlisted", "private"])
     parser.add_argument("--force-api-upload", action="store_true", help="대기함 저장과 동시에 YouTube API 직접 업로드 실행")
     args = parser.parse_args()
@@ -962,6 +1076,8 @@ if __name__ == "__main__":
         upload_ep06(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     elif args.upload_ep07:
         upload_ep07(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
+    elif args.upload_ep08:
+        upload_ep08(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     elif args.upload_long01:
         upload_long01(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     elif args.upload_long02:
@@ -970,6 +1086,8 @@ if __name__ == "__main__":
         upload_long03(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     elif args.upload_long04:
         upload_long04(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
+    elif args.upload_long05:
+        upload_long05(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     elif args.upload_today_pack:
         upload_long01(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
         upload_ep04(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
@@ -982,5 +1100,8 @@ if __name__ == "__main__":
     elif args.upload_roas_pack:
         upload_long04(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
         upload_ep07(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
+    elif args.upload_franchise_pack:
+        upload_long05(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
+        upload_ep08(privacy=args.privacy, force_api_upload=args.force_api_upload, target_date=args.date)
     else:
-        print("Ready. Options: --auth | --verify-channel | --upload-roas-pack [--date YYYY-MM-DD] | --clean-date YYYY-MM-DD")
+        print("Ready. Options: --auth | --verify-channel | --upload-franchise-pack [--date YYYY-MM-DD] | --clean-date YYYY-MM-DD")

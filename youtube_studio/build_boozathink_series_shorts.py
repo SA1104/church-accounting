@@ -461,6 +461,79 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep08": {
+        "out_dir": STUDIO_DIR / "output" / "ep08_franchise_factcheck_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep08_shorts",
+        "mp4_name": "BOOZATHINK_EP08_Franchise_FactCheck_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP08_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP08_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  빨간펜 팩트체크",
+            "부자생각  ·  도장 전 3초 검증",
+        ],
+        "scenes": [
+            {
+                "id": "ep08_s1_payback_illusion",
+                "asset": ASSETS_DIR / "ep08_s1_payback_illusion.jpg",
+                "voice": (
+                    "사장님, 이 년이면 원금 다 뽑습니다! 프랜차이즈 상담 테이블에서 건네받은 예상 수익표를 빨간펜으로 직접 고쳐 써봤더니, "
+                    "이십칠 개월이라던 회수기간이 사십구점팔 개월, 매출이 십 퍼센트만 흔들리면 무려 십 년으로 치솟았습니다!"
+                ),
+                "step_tag": "부자생각 빨간펜 검증 · EP.08",
+                "headline": "“2년이면 원금 회수!” 상담표에<br><span class='hl'>사장님 몸값</span> 넣자 <span class='hl'>50개월</span> 충격",
+                "bubble": "“본사 브로셔엔 27개월 회수라더니, 왜 보증금·권리금이랑 내 인건비는 쏙 빠져 있죠?!”",
+                "note_badge": "상담표 vs 실제 원금회수",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "본사 단순 계산 27.1개월 → 현실 회수기간 49.8개월!",
+                "note_body": "3년 가맹계약 끝나고 리뉴얼 압박 올 때까지도 투자 원금을 못 건지는 착시입니다.",
+                "sub_first": ("“사장님, 2년이면 원금 다 뽑습니다!”", "달콤한 가맹 상담 수익표를 빨간펜으로 고치면"),
+                "sub_second": ("회수기간이 27개월에서 50개월로 바뀌고", "매출 -10% 하락 시 10년으로 폭발합니다!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep08_s2_three_redpen_checks",
+                "asset": ASSETS_DIR / "ep08_s2_three_redpen_checks.jpg",
+                "voice": (
+                    "원인은 딱 세 가지입니다. 첫째, 안내서 구천사백삼십만 원에 빠진 보증금과 권리금을 더하면 실제 투입금은 일억 사천구백삼십만 원입니다. "
+                    "둘째, 통장 잔액 오백오십만 원에서 하루 열두 시간 일한 사장님 인건비 이백오십만 원을 빼면 진짜 투자수익은 삼백만 원뿐입니다. "
+                    "셋째, 공정위 정보공개서에서 상위 매장 말고 내 지역 하위 구간 매출과 본사 물류 마진을 반드시 확인하셔야 합니다!"
+                ),
+                "step_tag": "부자생각 핵심 해부 · 3대 함정",
+                "headline": "보증금 누락 + <span class='hl'>내 시급 0원</span> 착시!<br>정보공개서 <span class='hl'>하위 매출</span>로 재검산",
+                "bubble": "“가맹비 면제 조건보다 본사 필수물품 원가율(차액가맹금)이 훨씬 더 무섭네요!”",
+                "note_badge": "도장 찍기 전 3대 빨간펜",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "총창업비 1.49억(매몰 1.14억) ÷ 월 투자수익 300만 = 49.8개월",
+                "note_body": "공정위 정보공개서에서 하위 구간 매출·차액가맹금·중도해지 건수 확인 필수!",
+                "sub_first": ("통장 잔액 550만 원 중 내 몸값 250만 원 빼면", "진짜 자본 투자수익은 월 300만 원뿐!"),
+                "sub_second": ("상위 매장 평균에 속지 말고 정보공개서에서", "하위 구간 매출과 물류 마진부터 확인하세요!"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep08_s3_before_signing_check",
+                "asset": ASSETS_DIR / "ep08_s3_before_signing_check.jpg",
+                "voice": (
+                    "안전한 계약의 골든룰은 사장님 인건비와 비수기를 빼고도 삼십육 개월 안에 회수되는 구조인지입니다. "
+                    "계약서 도장 찍기 직전 검색창에 부자생각을 쳐서 프랜차이즈 에이안과 개인 독립창업 비안을 삼 초 만에 나란히 비교해 보세요!"
+                ),
+                "step_tag": "계약 도장 전 36개월 골든룰",
+                "headline": "내 인건비 빼고 <span class='hl'>36개월 이내</span> 회수?<br>도장 찍기 전 3초 만에 비교!",
+                "bubble": "“프랜차이즈 A안이랑 개인 독립창업 B안을 12개월 비수기까지 나란히 비교해 주네요!”",
+                "note_badge": "가맹 vs 개인창업 정밀 판독",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com · 30대 업종 창업 풀코스 시뮬레이터",
+                "note_body": "검색창에 ‘부자생각’ — 보증금·권리금·내 몸값 넣고 진짜 원금 회수 기간부터 확인하세요!",
+                "sub_first": ("사장 인건비 빼고 36개월 이내 회수가 골든룰!", "도장 찍고 나면 절대 되돌릴 수 없습니다"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "가맹 A안 vs 개인창업 B안을 3초 비교하세요"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1336,8 +1409,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)
