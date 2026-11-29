@@ -478,8 +478,8 @@ EPISODES: dict[str, dict] = {
                 "id": "ep08_s1_payback_illusion",
                 "asset": ASSETS_DIR / "ep08_s1_payback_illusion.jpg",
                 "voice": (
-                    "사장님, 이 년이면 원금 다 뽑습니다! 프랜차이즈 상담 테이블에서 건네받은 예상 수익표를 빨간펜으로 직접 고쳐 써봤더니, "
-                    "이십칠 개월이라던 회수기간이 사십구점팔 개월, 매출이 십 퍼센트만 흔들리면 무려 십 년으로 치솟았습니다!"
+                    "사장님, 이 년이면 원금 다 뽑습니다. 프랜차이즈 상담 테이블에서 건네받은 예상 수익표를 빨간펜으로 직접 고쳐 써봤더니, "
+                    "이십칠 개월이라던 회수기간이 사십구점팔 개월, 매출이 십 퍼센트만 흔들리면 십 년으로 늘어났습니다."
                 ),
                 "step_tag": "부자생각 빨간펜 검증 · EP.08",
                 "headline": "“2년이면 원금 회수!” 상담표에<br><span class='hl'>사장님 몸값</span> 넣자 <span class='hl'>50개월</span> 충격",
@@ -499,7 +499,7 @@ EPISODES: dict[str, dict] = {
                 "voice": (
                     "원인은 딱 세 가지입니다. 첫째, 안내서 구천사백삼십만 원에 빠진 보증금과 권리금을 더하면 실제 투입금은 일억 사천구백삼십만 원입니다. "
                     "둘째, 통장 잔액 오백오십만 원에서 하루 열두 시간 일한 사장님 인건비 이백오십만 원을 빼면 진짜 투자수익은 삼백만 원뿐입니다. "
-                    "셋째, 공정위 정보공개서에서 상위 매장 말고 내 지역 하위 구간 매출과 본사 물류 마진을 반드시 확인하셔야 합니다!"
+                    "셋째, 공정위 정보공개서에서 상위 매장 말고 내 지역 하위 구간 매출과 본사 물류 마진을 반드시 확인하셔야 합니다."
                 ),
                 "step_tag": "부자생각 핵심 해부 · 3대 함정",
                 "headline": "보증금 누락 + <span class='hl'>내 시급 0원</span> 착시!<br>정보공개서 <span class='hl'>하위 매출</span>로 재검산",
@@ -518,7 +518,7 @@ EPISODES: dict[str, dict] = {
                 "asset": ASSETS_DIR / "ep08_s3_before_signing_check.jpg",
                 "voice": (
                     "안전한 계약의 골든룰은 사장님 인건비와 비수기를 빼고도 삼십육 개월 안에 회수되는 구조인지입니다. "
-                    "계약서 도장 찍기 직전 검색창에 부자생각을 쳐서 프랜차이즈 에이안과 개인 독립창업 비안을 삼 초 만에 나란히 비교해 보세요!"
+                    "계약서 도장 찍기 직전 검색창에 부자생각을 쳐서 프랜차이즈 에이안과 개인 독립창업 비안을 삼 초 만에 나란히 비교해 보세요."
                 ),
                 "step_tag": "계약 도장 전 36개월 골든룰",
                 "headline": "내 인건비 빼고 <span class='hl'>36개월 이내</span> 회수?<br>도장 찍기 전 3초 만에 비교!",
@@ -567,9 +567,72 @@ async def _fallback_edge_tts(text: str, out_mp3: Path) -> None:
     await comm.save(str(out_mp3))
 
 
+def _master_shorts_warm_baritone(in_path: Path, out_wav: Path) -> None:
+    trimmed_wav = out_wav.with_suffix(".trim.wav")
+    af = (
+        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-42dB,"
+        "areverse,silenceremove=start_periods=1:start_silence=0.07:start_threshold=-42dB,areverse,"
+        "atempo=1.03,apad=pad_dur=0.28"
+    )
+    subprocess.run(
+        [FFMPEG_EXE, "-y", "-i", str(in_path), "-af", af, "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(trimmed_wav)],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    with wave.open(str(trimmed_wav), "rb") as wf:
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    trimmed_wav.unlink(missing_ok=True)
+
+    win_n = min(len(pcm), int(4.0 * SR))
+    hop_n = max(1, win_n // 2)
+    out_mono = np.zeros_like(pcm)
+    wsum = np.zeros_like(pcm)
+    hann = np.hanning(win_n).astype(np.float32)
+    freqs = np.fft.rfftfreq(win_n, d=1.0 / SR)
+
+    pos = 0
+    while pos < len(pcm):
+        end = min(len(pcm), pos + win_n)
+        seg = np.zeros(win_n, dtype=np.float32)
+        seg[: end - pos] = pcm[pos:end]
+        spec = np.fft.rfft(seg * hann)
+        mag = np.abs(spec)
+
+        band_tot = float(np.sum(mag[(freqs >= 85.0) & (freqs <= 4200.0)])) + 1e-9
+        bass_r = float(np.sum(mag[(freqs >= 85.0) & (freqs <= 300.0)])) / band_tot
+        cent = float(np.sum(freqs * mag) / (np.sum(mag) + 1e-9))
+
+        need_bass_db = float(np.clip((0.38 - bass_r) * 34.0, 0.5, 6.5))
+        tame_hi_db = float(np.clip((cent - 2080.0) / 155.0, 0.0, 5.2))
+
+        chest_bell = need_bass_db * np.exp(-0.5 * ((freqs - 165.0) / 85.0) ** 2)
+        warm_lowmid = (need_bass_db * 0.45) * np.exp(-0.5 * ((freqs - 340.0) / 130.0) ** 2)
+        hi_shelf = -tame_hi_db / (1.0 + np.exp(-(freqs - 2450.0) / 420.0))
+        sub_cut = -12.0 * np.exp(-0.5 * (freqs / 52.0) ** 2)
+        eq_gain = (10.0 ** ((chest_bell + warm_lowmid + hi_shelf + sub_cut) / 20.0)).astype(np.float32)
+
+        filt = np.fft.irfft(spec * eq_gain, n=win_n).astype(np.float32)
+        out_mono[pos:end] += filt[: end - pos] * hann[: end - pos]
+        wsum[pos:end] += (hann[: end - pos] ** 2)
+        if end == len(pcm):
+            break
+        pos += hop_n
+
+    out_mono = out_mono / np.maximum(wsum, 1e-4)
+    active = np.abs(out_mono) > 0.015
+    cur_rms = float(np.sqrt(np.mean(out_mono[active] ** 2) + 1e-9)) if np.any(active) else 0.15
+    out_mono *= 0.175 / max(0.04, cur_rms)
+
+    lim = 0.87
+    over = np.abs(out_mono) > lim
+    out_mono[over] = np.sign(out_mono[over]) * (lim + (1.0 - lim) * np.tanh((np.abs(out_mono[over]) - lim) / 0.13))
+    write_stereo_wav(out_wav, np.column_stack([out_mono, out_mono]))
+
+
 def make_scene_voice_wav(scene_id: str, text: str, work_dir: Path) -> tuple[Path, float]:
     RAW_WAV_DIR.mkdir(parents=True, exist_ok=True)
-    raw_wav = RAW_WAV_DIR / f"{scene_id}_charon_raw.wav"
+    raw_wav = RAW_WAV_DIR / f"{scene_id}_charon_baritone.wav"
     out_wav = work_dir / f"{scene_id}_master.wav"
 
     used_charon = raw_wav.exists() and raw_wav.stat().st_size > 16000
@@ -578,8 +641,9 @@ def make_scene_voice_wav(scene_id: str, text: str, work_dir: Path) -> tuple[Path
         if api_key:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={api_key}"
             prompt_txt = (
-                "Read the following Korean transcript aloud verbatim in a confident, warm, trustworthy, upbeat 30s Korean "
-                "business & finance YouTuber host tone (articulate, clear, friendly, brisk Shorts pacing):\n"
+                "Read the following Korean transcript aloud verbatim in a calm, deep, resonant, warm low-baritone Korean "
+                "male documentary anchor voice. Maintain a grounded chest-voice register and consistent low pitch from the "
+                "first syllable to the last syllable without raising pitch or thinning out:\n"
                 f'"{text}"'
             )
             payload = {
@@ -589,12 +653,12 @@ def make_scene_voice_wav(scene_id: str, text: str, work_dir: Path) -> tuple[Path
                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Charon"}}},
                 },
             }
-            for attempt in range(1, 4):
+            for attempt in range(1, 6):
                 try:
                     with httpx.Client(trust_env=False, timeout=75.0) as client:
                         r = client.post(url, json=payload)
-                        if r.status_code == 429 and attempt < 3:
-                            wait_s = 22 * attempt
+                        if r.status_code == 429 and attempt < 5:
+                            wait_s = 25 * attempt
                             print(f"  [Charon RPM Wait] {scene_id} waiting {wait_s}s for next minute window...")
                             time.sleep(wait_s)
                             continue
@@ -616,32 +680,11 @@ def make_scene_voice_wav(scene_id: str, text: str, work_dir: Path) -> tuple[Path
                     break
 
     if used_charon:
-        af = (
-            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-42dB,"
-            "areverse,silenceremove=start_periods=1:start_silence=0.07:start_threshold=-42dB,areverse,"
-            "atempo=1.06,equalizer=f=3200:t=q:w=1.2:g=2.0,loudnorm=I=-14.5:TP=-1.2:LRA=9,"
-            "apad=pad_dur=0.28"
-        )
-        subprocess.run(
-            [FFMPEG_EXE, "-y", "-i", str(raw_wav), "-af", af, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        _master_shorts_warm_baritone(raw_wav, out_wav)
     else:
         tmp_mp3 = work_dir / f"{scene_id}_fb.mp3"
         asyncio.run(_fallback_edge_tts(text, tmp_mp3))
-        af_fb = (
-            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,"
-            "areverse,silenceremove=start_periods=1:start_silence=0.06:start_threshold=-45dB,areverse,"
-            "loudnorm=I=-14.5:TP=-1.2:LRA=9,apad=pad_dur=0.28"
-        )
-        subprocess.run(
-            [FFMPEG_EXE, "-y", "-i", str(tmp_mp3), "-af", af_fb, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", str(out_wav)],
-            check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        _master_shorts_warm_baritone(tmp_mp3, out_wav)
         tmp_mp3.unlink(missing_ok=True)
 
     with wave.open(str(out_wav), "rb") as wf:
