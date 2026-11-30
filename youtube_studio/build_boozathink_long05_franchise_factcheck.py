@@ -37,6 +37,7 @@ if str(STUDIO_DIR) not in sys.path:
     sys.path.insert(0, str(STUDIO_DIR))
 
 import build_boozathink_official_channel_intro as intro_lib  # noqa: E402
+from match_eq_voice_master import master_to_opening_reference  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -67,10 +68,10 @@ SCENES = [
         "cap_second": "하지만 상가 보증금 3,000만 원과 권리금·예비비 2,500만 원을 더하면 실제 투자금은 1억 4,930만 원에 달합니다!",
         "voice": (
             "프랜차이즈 창업 상담 테이블에 앉으면 가장 많이 듣는 말이 있습니다. "
-            "사장님, 구천만 원대에 오픈하셔서 월 오백오십만 원씩 남기면 이 년 안에 원금 다 뽑습니다, 라는 달콤한 브리핑인데요. "
+            "사장님, 구천만 원대에 오픈하셔서 월 오백오십만 원씩 남기면 이 년 안에 원금 다 뽑습니다! 라는 달콤한 브리핑인데요. "
             "오늘 부자생각에서는 이 예상 수익표를 화면에 그대로 띄워놓고, 빨간펜으로 숨은 숫자 세 가지를 직접 고쳐 써보겠습니다. "
             "첫 번째 빨간펜 포인트는 총 창업비의 빈칸입니다. 열여덟 평 외식 가맹점 안내서에는 가맹비와 교육비, 인테리어와 주방설비를 합쳐 구천사백삼십만 원만 적혀 있지만, "
-            "실제 사장님 통장에서는 상가 보증금 삼천만 원과 바닥 권리금, 오픈 예비비 이천오백만 원이 추가로 빠져나가 총 일억 사천구백삼십만 원이 투입됩니다. "
+            "실제 사장님 통장에서는 상가 보증금 삼천만 원과 바닥 권리금, 오픈 예비비 이천오백만 원이 추가로 빠져나가 총 일억 사천구백삼십만 원이 투입됩니다! "
             "나중에 돌려받는 보증금을 빼더라도 장사로 벌어서 메워야 할 소멸성 매몰비용만 일억 천사백삼십만 원입니다."
         ),
     },
@@ -84,12 +85,12 @@ SCENES = [
         "cap_first": "월 매출 4,500만 원에서 본사 물류 42%, 배달비 15%, 알바비·월세·로열티·세금을 빼면 통장에 550만 원이 남습니다.",
         "cap_second": "여기서 주 6일 일한 사장님 대체 인건비 250만 원을 빼면 진짜 투자수익은 월 300만 원, 회수에 4년 2개월이 걸립니다!",
         "voice": (
-            "두 번째 빨간펜 포인트는 이십칠 개월 회수라는 숫자입니다. "
+            "두 번째 빨간펜 포인트는 이십칠 개월 회수라는 마술 같은 숫자입니다. "
             "월 매출 사천오백만 원이 나오는 매장에서 본사 필수물품 식자재 사십이 퍼센트 천팔백구십만 원, 배달 수수료와 배달비 육백칠십오만 원, 알바 인건비 육백만 원, 월세와 로열티, 부가세 적립과 대출이자까지 다 빼면 통장에 오백오십만 원이 찍힙니다. "
-            "본사는 일억 사천구백삼십만 원을 오백오십만 원으로 나눠 이십칠점일 개월이면 본전을 뽑는다고 말하지만, 여기엔 결정적인 함정이 있습니다. "
-            "사장님이 주 육 일, 하루 열두 시간씩 매장을 지킨 노동의 대가를 영 원으로 계산한 것입니다. "
-            "다른 매장에서 매니저로 일해도 받았을 최소 대체 인건비 이백오십만 원을 빼고 나면 순수하게 내 투자금이 벌어준 돈은 월 삼백만 원뿐이고, 실제 회수기간은 사십구점팔 개월, 사 년 이 개월로 늘어납니다. "
-            "삼 년 가맹계약이 끝나고 인테리어 리뉴얼 요구가 들어올 때까지도 원금을 다 못 건진다는 뜻입니다."
+            "본사는 일억 사천구백삼십만 원을 오백오십만 원으로 나눠 이십칠점일 개월이면 본전을 뽑는다고 말하지만, 여기엔 결정적인 함정이 있습니다! "
+            "사장님이 주 육 일, 하루 열두 시간씩 매장을 지킨 노동의 대가를 영 원으로 계산한 겁니다! "
+            "다른 매장에서 매니저로 일해도 받았을 최소 대체 인건비 이백오십만 원을 빼고 나면 순수하게 내 투자금이 벌어준 돈은 월 삼백만 원뿐이고, 실제 회수기간은 사십구점팔 개월, 무려 사 년 이 개월로 늘어납니다. "
+            "삼 년 가맹계약이 끝나고 인테리어 리뉴얼 요구가 들어올 때까지도 원금을 다 못 건진다는 뜻입니다!"
         ),
     },
     {
@@ -103,13 +104,13 @@ SCENES = [
         "cap_second": "공정위 정보공개서에서 지역 하위 구간 매출, 차액가맹금 물류 마진, 해지 건수, 예치제도를 반드시 점검하세요!",
         "voice": (
             "세 번째 빨간펜 포인트는 매출 십 퍼센트 하락의 비대칭 절벽입니다. "
-            "근처에 경쟁 매장이 하나 생겨 월 매출이 사천오백만 원에서 사천오십만 원으로 딱 십 퍼센트만 줄면 어떻게 될까요. "
-            "월세와 알바비, 로열티 같은 고정비는 그대로 나가기 때문에 월 투자수익이 삼백만 원에서 백이십일만 원으로 급감하고, 회수기간은 백이십삼점사 개월, 십 년 삼 개월로 늘어납니다. "
+            "근처에 경쟁 매장이 하나 생겨 월 매출이 사천오백만 원에서 사천오십만 원으로 딱 십 퍼센트만 줄면 어떻게 될까요? "
+            "월세와 알바비, 로열티 같은 고정비는 그대로 나가기 때문에 월 투자수익이 삼백만 원에서 백이십일만 원으로 급감하고, 회수기간은 백이십삼점사 개월, 무려 십 년 삼 개월로 치솟습니다! "
             "그래서 계약서 도장을 찍기 전 공정거래위원회 가맹사업거래 사이트에서 정보공개서 네 가지를 반드시 열람하셔야 합니다. "
             "첫째, 최상위 매장 매출이 아니라 내 지역 하위 구간 매출로 계산해 볼 것. "
             "둘째, 가맹비 면제 조건에 현혹되지 말고 본사 물류 마진인 차액가맹금과 필수물품 원가율을 확인할 것. "
             "셋째, 영업지역 보호 반경과 최근 삼 년간 중도 해지 건수를 확인할 것. "
-            "넷째, 가맹금은 본사 계좌 직입금이 아니라 법정 예치기관에 예치하는지 확인하는 것입니다."
+            "넷째, 가맹금은 본사 계좌 직입금이 아니라 법정 예치기관에 예치하는지 확인하는 것입니다!"
         ),
     },
     {
@@ -122,10 +123,10 @@ SCENES = [
         "cap_first": "사장님 대체 인건비와 겨울 비수기를 반영하고도 36개월 이내에 매몰비용이 회수되어야 안전한 가맹 계약입니다.",
         "cap_second": "검색창에 ‘부자생각(boozathink.com)’을 쳐서 프랜차이즈 A안과 개인 독립창업 B안을 3초 만에 나란히 비교해 보세요!",
         "voice": (
-            "기억하세요. 안전한 프랜차이즈 계약의 황금 기준선은 사장님 본인의 인건비와 계절 비수기를 모두 반영하고도 삼십육 개월, 즉 삼 년 안에 투자 원금이 회수되는 구조인지입니다. "
+            "기억하세요! 안전한 프랜차이즈 계약의 황금 기준선은 사장님 본인의 인건비와 계절 비수기를 모두 반영하고도 삼십육 개월, 즉 삼 년 안에 투자 원금이 회수되는 구조인지입니다. "
             "계약서에 도장을 찍고 나면 그때부터는 되돌릴 수 없습니다. "
             "지금 고민 중인 브랜드가 있다면 검색창에 부자생각을 검색하셔서 창업 풀코스 시뮬레이터에 보증금과 인테리어, 정보공개서 하위 구간 매출을 그대로 넣어보세요. "
-            "열두 달 계절별 현금흐름과 세금, 대출 원리금은 물론 프랜차이즈 에이안과 개인 독립매장 비안 중 어디가 내 통장에 진짜 더 남는지 삼 초 만에 선명하게 비교해 보실 수 있습니다."
+            "열두 달 계절별 현금흐름과 세금, 대출 원리금은 물론 프랜차이즈 에이안과 개인 독립매장 비안 중 어디가 내 통장에 진짜 더 남는지 삼 초 만에 선명하게 비교해 보실 수 있습니다!"
         ),
     },
 ]
@@ -136,90 +137,9 @@ async def _edge_tts_ko(text: str, out_mp3: Path) -> None:
     await comm.save(str(out_mp3))
 
 
-def _master_warm_consistent_voice(in_wav: Path, out_wav: Path) -> None:
-    """
-    Eliminates voice thinning & pitch-brightness drift across scenes and within long paragraphs:
-    1) Trims silence + gentle natural pace (atempo=1.02, NO +2dB @ 3200Hz harshness boost, NO single-pass dynamic loudnorm pumping).
-    2) Applies adaptive chest-voice spectral tilt (110-260Hz warm body + >2.6kHz de-thinning) so every 3s segment
-       maintains a rich, uniform baritone spectral balance (centroid ~2150Hz, bass_ratio ~0.38) and steady linear RMS.
-    """
-    trimmed_wav = out_wav.with_suffix(".trim.wav")
-    af = (
-        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-42dB,"
-        "areverse,silenceremove=start_periods=1:start_silence=0.07:start_threshold=-42dB,areverse,"
-        "atempo=1.02,apad=pad_dur=0.26"
-    )
-    subprocess.run(
-        [FFMPEG_EXE, "-y", "-i", str(in_wav), "-af", af, "-ar", str(SR), "-ac", "1", "-c:a", "pcm_s16le", str(trimmed_wav)],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    with wave.open(str(trimmed_wav), "rb") as wf:
-        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
-    trimmed_wav.unlink(missing_ok=True)
-
-    # Windowed overlap-add spectral tilt & steady RMS leveling (4s Hann windows, 2s hop)
-    win_n = int(4.0 * SR)
-    hop_n = int(2.0 * SR)
-    if len(pcm) < win_n:
-        win_n = len(pcm)
-        hop_n = max(1, win_n // 2)
-
-    out_mono = np.zeros_like(pcm)
-    wsum = np.zeros_like(pcm)
-    hann = np.hanning(win_n).astype(np.float32)
-    freqs = np.fft.rfftfreq(win_n, d=1.0 / SR)
-
-    pos = 0
-    while pos < len(pcm):
-        end = min(len(pcm), pos + win_n)
-        seg = np.zeros(win_n, dtype=np.float32)
-        seg[: end - pos] = pcm[pos:end]
-        spec = np.fft.rfft(seg * hann)
-        mag = np.abs(spec)
-
-        band_tot = float(np.sum(mag[(freqs >= 85.0) & (freqs <= 4200.0)])) + 1e-9
-        bass_r = float(np.sum(mag[(freqs >= 85.0) & (freqs <= 300.0)])) / band_tot
-        cent = float(np.sum(freqs * mag) / (np.sum(mag) + 1e-9))
-
-        # Adaptive warm baritone EQ curve: boost chest (100-260Hz) & tame thin upper-mids (2400-6500Hz) when thin
-        need_bass_db = float(np.clip((0.38 - bass_r) * 34.0, 0.5, 6.5))
-        tame_hi_db = float(np.clip((cent - 2080.0) / 155.0, 0.0, 5.2))
-
-        chest_bell = need_bass_db * np.exp(-0.5 * ((freqs - 165.0) / 85.0) ** 2)
-        warm_lowmid = (need_bass_db * 0.45) * np.exp(-0.5 * ((freqs - 340.0) / 130.0) ** 2)
-        hi_shelf = -tame_hi_db / (1.0 + np.exp(-(freqs - 2450.0) / 420.0))
-        sub_cut = -12.0 * np.exp(-0.5 * (freqs / 52.0) ** 2)
-        eq_gain = (10.0 ** ((chest_bell + warm_lowmid + hi_shelf + sub_cut) / 20.0)).astype(np.float32)
-
-        filt = np.fft.irfft(spec * eq_gain, n=win_n).astype(np.float32)
-        out_mono[pos:end] += filt[: end - pos] * hann[: end - pos]
-        wsum[pos:end] += (hann[: end - pos] ** 2)
-        if end == len(pcm):
-            break
-        pos += hop_n
-
-    out_mono = out_mono / np.maximum(wsum, 1e-4)
-
-    # Smooth macro-envelope leveler (prevents volume drop across sentences without pumping)
-    active = np.abs(out_mono) > 0.015
-    target_rms = 0.175
-    cur_rms = float(np.sqrt(np.mean(out_mono[active] ** 2) + 1e-9)) if np.any(active) else 0.15
-    out_mono *= target_rms / max(0.04, cur_rms)
-
-    # Gentle broadcast soft-knee limiter at -1.2 dBFS (0.87)
-    lim = 0.87
-    over = np.abs(out_mono) > lim
-    out_mono[over] = np.sign(out_mono[over]) * (lim + (1.0 - lim) * np.tanh((np.abs(out_mono[over]) - lim) / 0.13))
-
-    stereo = np.column_stack([out_mono, out_mono])
-    intro_lib.write_stereo_wav(out_wav, stereo)
-
-
 def make_scene_master_wav(scene_id: str, text: str) -> Path:
     RAW_WAV_DIR.mkdir(parents=True, exist_ok=True)
-    raw_wav = RAW_WAV_DIR / f"{scene_id}_charon_baritone.wav"
+    raw_wav = RAW_WAV_DIR / f"{scene_id}_charon_raw.wav"
     out_wav = OUT_DIR / f"_{scene_id}_master.wav"
 
     used_charon = raw_wav.exists() and raw_wav.stat().st_size > 16000
@@ -231,9 +151,8 @@ def make_scene_master_wav(scene_id: str, text: str) -> Path:
         if api_key:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={api_key}"
             prompt_txt = (
-                "Read the following Korean transcript aloud verbatim in a calm, deep, resonant, warm low-baritone Korean "
-                "male documentary anchor voice. Maintain a grounded chest-voice register and consistent low pitch from the "
-                "first syllable to the last syllable without raising pitch or thinning out:\n"
+                "Read the following Korean transcript aloud verbatim in a confident, warm, energetic, articulate 30s Korean "
+                "business & finance YouTuber host tone (clear diction on numbers, natural close-mic warmth, consistent energy from start to finish):\n"
                 f'"{text}"'
             )
             payload = {
@@ -247,33 +166,31 @@ def make_scene_master_wav(scene_id: str, text: str) -> Path:
                 try:
                     with httpx.Client(trust_env=False, timeout=80.0) as client:
                         r = client.post(url, json=payload)
-                        if r.status_code == 429 and attempt < 5:
+                        if r.status_code == 429 and attempt < 6:
                             wait_s = 25 * attempt
                             print(f"  [Charon RPM Wait] {scene_id} waiting {wait_s}s for next minute window...")
                             time.sleep(wait_s)
                             continue
                         r.raise_for_status()
-                        b64_pcm = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+                        pcm_bytes = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
                     with wave.open(str(raw_wav), "wb") as wf:
                         wf.setnchannels(1)
                         wf.setsampwidth(2)
                         wf.setframerate(24000)
-                        wf.writeframes(base64.b64decode(b64_pcm))
+                        wf.writeframes(pcm_bytes)
                     used_charon = True
                     time.sleep(4.0)
                     break
                 except Exception as exc:
                     print(f"  [TTS Notice] {scene_id} attempt {attempt}: {exc}")
-                    if attempt == 3:
-                        break
                     time.sleep(8.0)
 
     if used_charon:
-        _master_warm_consistent_voice(raw_wav, out_wav)
+        master_to_opening_reference(raw_wav, out_wav, pad_dur=0.26)
     else:
         tmp_mp3 = OUT_DIR / f"_{scene_id}_fb.mp3"
         asyncio.run(_edge_tts_ko(text, tmp_mp3))
-        _master_warm_consistent_voice(tmp_mp3, out_wav)
+        master_to_opening_reference(tmp_mp3, out_wav, pad_dur=0.26)
         tmp_mp3.unlink(missing_ok=True)
     return out_wav
 
