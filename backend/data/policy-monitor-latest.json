@@ -1,7 +1,7 @@
 {
-  "checkedAtKst": "2026-12-02 10:27:21 KST",
-  "radarVerifiedAt": "2026-12-02",
-  "masterVerifiedAt": "2026-12-02",
+  "checkedAtKst": "2026-12-03 00:16:43 KST",
+  "radarVerifiedAt": "2026-12-03",
+  "masterVerifiedAt": "2026-12-03",
   "currentBaseline": {
     "bokBaseRate": 3.25,
     "refinanceFixedRate": 4.5,
@@ -37,6 +37,15 @@
     "actionRequired": false
   },
   "liveHeadlines": [
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "중기부, 은행·정책수행기관과 손잡고 소상공인·중소기업의 성장사다리를 잇는다. - 2026년 금융지원위원회 개최 - - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNWjNkVC1rQjlEeFNzS0RBQ00xVld5VmZvbTdqYW1xb0ZSdjF4OFM5OEd3TVBBbkxyeVhDMlNHTTRCT0FKbVlUajRSWFN2Tk5WeGtyd0ZGYlF0clpzV3lTREtCS1JVQW1LcmRTWFBXMHVZUGhSZUlMakwtQU5WTVVzNDZJcVFqTjhIcEFhQlNQcUVIdw?oc=5",
+      "pubDate": "Wed, 02 Dec 2026 12:16:50",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
     {
       "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
       "title": "'사장님 전용 AI' 무료로 이용하세요! - 소상공인 AI 도우미 시범 운영 개시 - - 대한민국 정책브리핑",
@@ -86,20 +95,20 @@
     },
     {
       "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
-      "title": "내년도 최저임금 7530원, 올해 대비 16.4% 인상 - K-공감",
-      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNVHRwZ0NkMXlNRWV0bHFGbThjN0xhczhqYktnTDJmakN6S1FKR1p5UWFZNGZmNmVzY2RzRFFwMWJVZWdYbnBJeE1mbExoeHItdnZ0TzlPSVZxS0ZEalpEUkN0cDVTLVQ2Qlo1SjBHa25DamRpdEpGMUhXUmR2aDJQejlWSXpKWHVnMF9leG56c2xybVFYR1NhY3RQSVVYa01GcXJuY3NGczlpenI2MUQ3cU9GaXJkY2kzRGRZVkJKQmJtRHZMai15bFBn?oc=5",
-      "pubDate": "Mon, 24 Jul 2017 07:00:00",
-      "matchedKeywords": [
-        "최저임금"
-      ]
-    },
-    {
-      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
       "title": "소상공인 지원도 후끈! 우리 경제도 후끈! - K-공감",
       "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQdWE4UTFRdUMydzJrVmNKN0M1RUw2NVpkUk54czVlZ0tBNzFfaDBWM1QyWTNfQzdtbEFFdjhhOEx3UEZ1Y3pndzlIUUd3ZTlFbmZRQlUzMUxES3hnYmlOTndZN2I1STMwUVNOdDBJZ1ZBQ2xJanZUc2NjdXJIeWF0OHJ5WkM4RmRpNXpQVEpSbFNUTFlGNklieVQ4bDc3MG1kOGRqT2RSc2x5OW9KODc4QVFPeFMtQmpqUEN6WjAxdDZVcVZxMHdYYTYwT1V5bmhZaktnS0pMb0pNYkxIVnZWSE1adFUwQjN6UjFWeHhCanV1QjEwNWRIUnBuZw?oc=5",
       "pubDate": "Mon, 14 Dec 2015 08:00:00",
       "matchedKeywords": [
         "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "내년도 최저임금 7530원, 올해 대비 16.4% 인상 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNVHRwZ0NkMXlNRWV0bHFGbThjN0xhczhqYktnTDJmakN6S1FKR1p5UWFZNGZmNmVzY2RzRFFwMWJVZWdYbnBJeE1mbExoeHItdnZ0TzlPSVZxS0ZEalpEUkN0cDVTLVQ2Qlo1SjBHa25DamRpdEpGMUhXUmR2aDJQejlWSXpKWHVnMF9leG56c2xybVFYR1NhY3RQSVVYa01GcXJuY3NGczlpenI2MUQ3cU9GaXJkY2kzRGRZVkJKQmJtRHZMai15bFBn?oc=5",
+      "pubDate": "Mon, 24 Jul 2017 07:00:00",
+      "matchedKeywords": [
+        "최저임금"
       ]
     },
     {
@@ -134,15 +143,6 @@
       "title": "“수출이 처음? 소상공인·중소기업 FTA 활용과 해외시장 개척 무료로 도와드립니다” - K-공감",
       "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQaUIxcmgtdzVsUEtseDkzVkZkajI5RTVxR2pieERCcXpxV2pmQnZkSmFibjRkZU9HNlVJZm02REdFeG9rSjZ5SGo2U25FRTNqQ2pFNnVtVGdsZXl2TnBudlFvZXpMQjdOV0Q4cXFhM0dnMm5GYzN4SHlQY2xaQ09FS1U3c0xyMFZQdHVIWXUtNURYTTVXd1RtOGYzbVAtZ3R3MkxiQ3dnZG1yYW9tYWg1cFVaSW1GaXd6eUFLdTV6R29HemNiUTlyN3lzOGVQa3Nr?oc=5",
       "pubDate": "Thu, 27 Jun 2024 07:00:00",
-      "matchedKeywords": [
-        "소상공인"
-      ]
-    },
-    {
-      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
-      "title": "추경 14.9조 어디에 어떻게 쓰이나? 소상공인 긴급 피해지원에 절반 배정 - K-공감",
-      "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQT2c3d1BtRnRNdW5zbXVUMzZxM0w1bHZfMXZ3RUhTVDZ1N0NKTjhsbzE5X2hTT1dEcEtfQ2xzYmM2azktQTZxM2oxOWRiVXRjZWhYQUJid2hQeFNRZHVlaUVINDdDcFY2YVJtUVh6QVY0bzRnZXppbktCemxaX0lSNDJYLWYwaEtKN3RYZGdlMXpadE1GTDNhazZ4WjltQUFVWk1RWTZIVUFaRUpEanZRRUdvZ1BqZEU0Y3psUXN2THRaeWZUZzVyMmZ6Nm5MQUFWZE1TbkFveWJzbXQtMFBjSS1HaXlxd0QzLTZNa29MMXRScmZmdjBtXzB3?oc=5",
-      "pubDate": "Mon, 29 Mar 2021 07:00:00",
       "matchedKeywords": [
         "소상공인"
       ]

@@ -19,13 +19,13 @@ const LENDING_BANDS = [
   },
   {
     tier: '2순위 · 정책융자',
-    channel: '소상공인시장진흥공단 · 중진공 정책자금',
+    channel: '소상공인시장진흥공단(기준 4.12%) · 중진공(기준 3.42%) 정책자금',
     target: '상시근로자 5인 미만(제조 10인 미만) 소상공인·중소기업',
-    rateMin: 2.9,
-    rateMax: 4.1,
+    rateMin: 3.4,
+    rateMax: 4.7,
     limitDesc: '운전 7,000만 / 혁신·시설 최대 2억~5억 원',
     speed: '직접 2주 / 대리 3~5주',
-    note: '정책자금 기준금리 분기 연동. 상반기(1~2월) 본공고 오픈 직후 한도 가장 넉넉'
+    note: '2026년 4분기 기준금리 반영(소진공 4.12%·중진공 3.42%, 청년·경영애로 4.12% / 혁신 4.52% / 일반 4.72%). 1월 초 차기 분기 금리 고시'
   },
   {
     tier: '3순위 · 정책대환',
@@ -84,8 +84,10 @@ function getMarketRatesSummary() {
     verifiedAt: facts.VERIFIED_AT,
     bokBaseRate: 3.25,
     prevBokBaseRate: 2.75,
-    bokHistory: '2.75% → 3.00% → 3.25% (+0.50%p 인상 반영)',
-    policyBaseRange: '2.9% ~ 4.1%',
+    bokHistory: '2.75% → 3.00% → 3.25% (+0.50%p 인상 · 소진공 4분기 기준 4.12%)',
+    semasBaseRateQ4: 4.12,
+    kosmesBaseRateQ4: 3.42,
+    policyBaseRange: '3.4% ~ 4.7%',
     bankBizMortgageAvg: 4.75,
     bankBizCreditAvg: 6.45,
     securitiesCollateralAvg: 6.75,
