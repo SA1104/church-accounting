@@ -16,6 +16,7 @@ const layout = require('./views/layout');
 const calcViews = require('./views/calculators');
 const startupView = require('./views/startup-view');
 const fundingViews = require('./views/funding');
+const policyRadarViews = require('./views/policy-radar');
 const commercialViews = require('./views/commercial');
 const calendarViews = require('./views/calendar');
 const startGuideViews = require('./views/start-guide');
@@ -171,6 +172,20 @@ app.get('/funding', (req, res) => {
     current: 'funding',
     noCache: Object.keys(req.query).length > 0,
     scripts: ['/js/bt-client.js?v=' + layout.ASSET_V, '/js/mini-calc.js?v=' + layout.ASSET_V, '/js/calc-core.js?v=' + layout.ASSET_V, '/js/calc-loan-diagnose.js?v=' + layout.ASSET_V]
+  });
+});
+
+// 사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준 직관 비교)
+app.get('/policy-radar', (req, res) => {
+  const v = policyRadarViews.policyRadarView(req.query);
+  send(res, {
+    title: '사업자 정책 · 대출금리 변화 레이더 — 과거 기준 vs 현재 기준 직관 비교 & 내 매장 손익 영향 계산',
+    description: '한국은행 기준금리(3.25%), 지역신보 전환보증·폐업 15년 분할상환 특례, 영세 배달·택배비 30만원 지원, 노란우산 한도 600만원 상향, 2027 최저시급·4대보험 변화를 과거 기준과 현재 기준으로 대조하고 내 매장 조건의 원 단위 영향을 즉시 계산합니다.',
+    path: '/policy-radar',
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'policy-radar',
+    noCache: Object.keys(req.query).length > 0
   });
 });
 

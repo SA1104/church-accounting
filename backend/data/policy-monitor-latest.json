@@ -1,0 +1,208 @@
+{
+  "checkedAtKst": "2026-12-02 10:27:21 KST",
+  "radarVerifiedAt": "2026-12-02",
+  "masterVerifiedAt": "2026-12-02",
+  "currentBaseline": {
+    "bokBaseRate": 3.25,
+    "refinanceFixedRate": 4.5,
+    "minWage2026": 10320,
+    "minWage2027": 10700,
+    "employerIns2026Pct": 10.867,
+    "employerIns2027Pct": 11.145,
+    "yellowUmbrellaMaxCapKRW": 6000000,
+    "deliverySubsidyCapKRW": 300000,
+    "closedGuaranteeMaxYears": 15,
+    "trackedRadarCount": 8
+  },
+  "feedStatuses": [
+    {
+      "name": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "사업자 대출금리·보증·수수료 정책 속보",
+      "ok": true,
+      "status": 200
+    },
+    {
+      "name": "한국은행 기준금리 공식 고시표",
+      "ok": true,
+      "status": 200
+    }
+  ],
+  "bokRateCheck": {
+    "previousInApp": 3.25,
+    "detectedLive": 3.25,
+    "actionRequired": false
+  },
+  "liveHeadlines": [
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "'사장님 전용 AI' 무료로 이용하세요! - 소상공인 AI 도우미 시범 운영 개시 - - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9wSFNJcE9qT09CUEZuS2UzeFZuRi1CT0JOU2Z3RS1aZDZzem9uR2N6NkdoMWszSGFwdklKZDhLOEVKRDlsLVd1NnFER2VTUVBiN3R3QU5keGdPTDNUc3dtdmdMTzZqdDNaSWlrNmxMX1NmU3hl?oc=5",
+      "pubDate": "Tue, 01 Dec 2026 06:41:24",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "'소상공인 AI 도우미' 서비스 개시…상권 정보·지원 사업 답변 척척 - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5HU29uVGRKQW5rZGh5clpwVkZQWU5QV25NejJrbFloOW5KZmc1U1VmX21lMHlBYldOdVQ5c1BxZ0NhbU5xRmdDclk1OFQ5d2Fhb1ZEM21LdG9UYk9XSHJ2SGJqMjZkUnEwQ0NKYw?oc=5",
+      "pubDate": "Tue, 01 Dec 2026 20:04:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "동네 소상공인이 온라인 스타로… 742대 1 뚫고 '왕중왕' 가린다 - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOcjV3SEc4UmFEc0VDaWtMblAzY1o4SHdWQXBYZjMtRVBJV1hUdE15WlFFZ3Z3bXZabDFQeGtIRHBaakZnMGxBOTJGQ042LXdqMmxHN0ZtSTk2OGJTSEdqVkoyd0l3eTBnTVM1UDVCWUlsaGN4NGo1TEdMQWFfczJ6T1d0b0VxamZzRm1odERsMmZnM1BJRDZDS1k3NTVHQjExV0J1Qjdjbw?oc=5",
+      "pubDate": "Mon, 30 Nov 2026 20:03:39",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "(참고) 최저임금위원회, 2026년 제13차 전원회의 개최 - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOanRUM2hBRG5peTNMYW9jdHVDZUFVczRkSVZfYWJ6a0ZPNHNxYXpmYzhKSlZzdWpSWDFwanMzTzRrc25GYktvWE16UEl6cHI0dDM0eUE3aG11QjJNaU8xbVBObnhLZmhVVy0yTFJtMUZVeV9sRTlkNmJ5aXpuVjNSRWJ3WGJsTHNNblJ3LWM0VQ?oc=5",
+      "pubDate": "Sun, 29 Nov 2026 05:35:19",
+      "matchedKeywords": [
+        "최저임금"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "폐업 소상공인 재기할 때까지! ‘희망리턴패키지’가 도와줍니다 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQS2czSjZnTk1IcWMzZ1RlNkZTNXR4WnIzZ2N3c3QtbjNMTDBhQy12YVQ0MFVaN0JDbHVrT2dFNzZhV29fNEM5X01EZ3JCVVJSazdOd0hLNnE3b3FzUEtEeUFiZENBQzV1TWFYazNLdF9hczlBeG9NVEIza3dJSWRFbU9fYTktWGhJWHdqTUtlQkhtUWhrNnUzWjBwNG92X0lHVW5xTFozV0syd2xqRC1GV3E5VVBoMFdYTmNoX0l4X3NDSzlzOGQtMVdlSG1ieTg?oc=5",
+      "pubDate": "Fri, 09 Feb 2024 08:00:00",
+      "matchedKeywords": [
+        "소상공인",
+        "희망리턴",
+        "폐업"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "내년도 최저임금 7530원, 올해 대비 16.4% 인상 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNVHRwZ0NkMXlNRWV0bHFGbThjN0xhczhqYktnTDJmakN6S1FKR1p5UWFZNGZmNmVzY2RzRFFwMWJVZWdYbnBJeE1mbExoeHItdnZ0TzlPSVZxS0ZEalpEUkN0cDVTLVQ2Qlo1SjBHa25DamRpdEpGMUhXUmR2aDJQejlWSXpKWHVnMF9leG56c2xybVFYR1NhY3RQSVVYa01GcXJuY3NGczlpenI2MUQ3cU9GaXJkY2kzRGRZVkJKQmJtRHZMai15bFBn?oc=5",
+      "pubDate": "Mon, 24 Jul 2017 07:00:00",
+      "matchedKeywords": [
+        "최저임금"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "소상공인 지원도 후끈! 우리 경제도 후끈! - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQdWE4UTFRdUMydzJrVmNKN0M1RUw2NVpkUk54czVlZ0tBNzFfaDBWM1QyWTNfQzdtbEFFdjhhOEx3UEZ1Y3pndzlIUUd3ZTlFbmZRQlUzMUxES3hnYmlOTndZN2I1STMwUVNOdDBJZ1ZBQ2xJanZUc2NjdXJIeWF0OHJ5WkM4RmRpNXpQVEpSbFNUTFlGNklieVQ4bDc3MG1kOGRqT2RSc2x5OW9KODc4QVFPeFMtQmpqUEN6WjAxdDZVcVZxMHdYYTYwT1V5bmhZaktnS0pMb0pNYkxIVnZWSE1adFUwQjN6UjFWeHhCanV1QjEwNWRIUnBuZw?oc=5",
+      "pubDate": "Mon, 14 Dec 2015 08:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "소상공인 살리기 ‘3대 지원’ 시행 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPLUlrQ3NZc1BBZmZ6eGN4TmQ1bjFrd3Ntc2xOTUtHemhCeG9Nc2Z6YzRpOEdjOV9zSDdyd0c3NGhCZ0V4MWpvMjlUQlZQd0J4T3paTVpUMW5LdlFxVktQdGtfUVBDeS1OWjZkbmR1RFN4U0p6Z2EzUk5aV3RyYlBRejFkb2l3RktJZ3ptRVhuNmdPbVZ3dzJwblBWMUhtV0RhRExyOUZYUzNTNkF3cWVtZnFpWGtaT0p1dDNwcld6eTllZmEtVXZxbmh0aVNVOEk?oc=5",
+      "pubDate": "Fri, 27 Jun 2025 07:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "소상공인 피해 지원 민생경제 활성화 최우선 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPdk1aS2tLRmxkSVNhWDd0YTNjVFVhZkNzcUU0VFJ5TFBQeFYyTU5LdVBfVjdkbEtwbnlldWdqTkYzV19aZlBabWwyeGN3OXoxYmZkOWlDRUdQNHBqNW5fLUJrb1FlQWNYU2Y3cmhJNG9IdmlGMF9VMUhyYlAzOUZUYy11S1R6NFR5WjFZak5zVnA2ekttWl9tODBDbndkS1czMkt0YUN0M0lKeWJfeTM5N2J5QXJBWXducmNWZUVJWXZQWHhaWmhvZEZIaU1wR0dWR3VDTDZYLWpSZW5xQUZma3NjT2ttM1NDQk5LT2dkeXdINXF4YXI0RlNB?oc=5",
+      "pubDate": "Mon, 27 Dec 2021 08:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "[역사이야기] 시전 상인 독점권 폐지 “소상공인 행복했겠네” - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNTVRST193VU9PQVF0ang4bUdlWTVrUXhXdmdESzJCZUxLTkNrdmtEajZ2WTJqNmdtYWtLLW9CUTdKaEZucUtlc1hpOVM2M3Nla3FoRXpzWE9PUUZ3WGtSWmxLZms3dDRMNE1UdG1yZklCMlBqMEE4dVdqSnhVQXZONW5FUExxaklOS3RlR0VpUzMwSzBFNG5VR0lZbGtYcDRFX2RDRnNTOGdZZXpzUFItSGIyTzlBTG1TR2hET0xIZDF1dXFfQmxmblFHMA?oc=5",
+      "pubDate": "Tue, 28 May 2013 07:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "“수출이 처음? 소상공인·중소기업 FTA 활용과 해외시장 개척 무료로 도와드립니다” - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQaUIxcmgtdzVsUEtseDkzVkZkajI5RTVxR2pieERCcXpxV2pmQnZkSmFibjRkZU9HNlVJZm02REdFeG9rSjZ5SGo2U25FRTNqQ2pFNnVtVGdsZXl2TnBudlFvZXpMQjdOV0Q4cXFhM0dnMm5GYzN4SHlQY2xaQ09FS1U3c0xyMFZQdHVIWXUtNURYTTVXd1RtOGYzbVAtZ3R3MkxiQ3dnZG1yYW9tYWg1cFVaSW1GaXd6eUFLdTV6R29HemNiUTlyN3lzOGVQa3Nr?oc=5",
+      "pubDate": "Thu, 27 Jun 2024 07:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "추경 14.9조 어디에 어떻게 쓰이나? 소상공인 긴급 피해지원에 절반 배정 - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQT2c3d1BtRnRNdW5zbXVUMzZxM0w1bHZfMXZ3RUhTVDZ1N0NKTjhsbzE5X2hTT1dEcEtfQ2xzYmM2azktQTZxM2oxOWRiVXRjZWhYQUJid2hQeFNRZHVlaUVINDdDcFY2YVJtUVh6QVY0bzRnZXppbktCemxaX0lSNDJYLWYwaEtKN3RYZGdlMXpadE1GTDNhazZ4WjltQUFVWk1RWTZIVUFaRUpEanZRRUdvZ1BqZEU0Y3psUXN2THRaeWZUZzVyMmZ6Nm5MQUFWZE1TbkFveWJzbXQtMFBjSS1HaXlxd0QzLTZNa29MMXRScmZmdjBtXzB3?oc=5",
+      "pubDate": "Mon, 29 Mar 2021 07:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "“초과세수 활용 소상공인 손실보상 더 확대” - K-공감",
+      "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNNlJNcERGdmlaVHFSMW5tZmsxT3BGa3pnZnZxUE9ld252YkY0dzZmMDdhZnFIbTAwZ0laYVNNTHBzUGxCS0hoLW1rZzJEaGlDbEhpSFpDZGtRX1EzVXhsbkVnVnhPSU9RTU1WLUFEbmlTOGltMmlzY3VUb0t5OHFXcnpwZ1QtYXdUS0MwY3gzM215M1pHWDVIc3Y4M3BsM3g5ZFQ4bzZ4ZDZtbVVkekM1UXJEcEpkRF93eW1SUWhFOUpmNmtTeHBNTkJXSWVuSjNZc0REXzZtQXZPQzBMajgwUDByMDBtOGFIY3dUT3dYY2YzaWpCYkxFenJLS1g4X2lnVlZkQUFOSQ?oc=5",
+      "pubDate": "Mon, 29 Nov 2021 08:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "\"시장 상인과 소상공인을 위한 맞춤형 상담을\"… '달리는 국민신문고', 이번에는 전통시장으로 - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0xWExob3JTWU0wZTMxdXRWMVMzQ05QX095aU1iX3hwUnBZS1J5b29lQUpmaklaVzNVY3gxZVB2bnUyMWdybTRFNThBeC04Rl9Ka2d1Mk83anFlVGZoMGJGU1ZhVzl6YmpES1hQMllSTGN0Yllh?oc=5",
+      "pubDate": "Mon, 16 Nov 2026 08:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    },
+    {
+      "source": "정부 정책브리핑(korea.kr) 소상공인·자영업 공시",
+      "title": "소상공인 사회안전망 5744억 원 편성 - 전체 | 카드/한컷 | 멀티미디어 - 대한민국 정책브리핑",
+      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFAwOGFaWEdXNGJuSGtReUlmOGNXc2k3NXVreUVFRFIwMEYtUTJibGU0My1DRUhnXzNCdE1yblotVEpnNHdlTFFSa3k2d2czZzlhWkoxVW9PTzh0LVpOd3VhUnBucUpjeEdkbkpBVXdR?oc=5",
+      "pubDate": "Fri, 13 Nov 2026 08:00:00",
+      "matchedKeywords": [
+        "소상공인"
+      ]
+    }
+  ],
+  "topYoutubeIdeas": [
+    {
+      "id": "bok-rate-325-defense",
+      "badge": "기준금리 3.25% 인상 반영",
+      "hookTitle": "기준금리 3.25% 시대, 은행 문자 받고 한숨 쉬기 전에 딱 2가지만 확인하세요",
+      "reversalStat": "5,000만 원 대출 기준 그냥 두면 연 425만 원, 4.5% 고정 전환 시 연 225만 원 (연 200만 원 차이)",
+      "url": "https://boozathink.com/policy-radar#bok-rate-325-defense"
+    },
+    {
+      "id": "koreg-switch-15yr-extension",
+      "badge": "신규 특례 시행 중",
+      "hookTitle": "가게 접으면 보증재단 대출 5천만 원 당장 다 갚아야 할까? 15년으로 바뀐 새 규정",
+      "reversalStat": "보증서 5,000만 원 상환 부담: 월 70만 원대 → 처음 2년 거치 후 13년 천천히 분납 + 보증료 정부 전액 지원",
+      "url": "https://boozathink.com/policy-radar#koreg-switch-15yr-extension"
+    },
+    {
+      "id": "small-biz-delivery-subsidy-300k",
+      "badge": "신규 30만 원 지원",
+      "hookTitle": "연 매출 1억 400만 원 안 넘는 사장님·셀러분들, 배달·택배비 30만 원 안 챙기셨나요?",
+      "reversalStat": "순마진 10% 매장에서 30만 원 지원금 = 300만 원어치 더 판 것과 똑같은 순수익 효과!",
+      "url": "https://boozathink.com/policy-radar#small-biz-delivery-subsidy-300k"
+    },
+    {
+      "id": "wage-pension-2027-cliff",
+      "badge": "2027.1.1 확정 고시",
+      "hookTitle": "내년 시급 10,700원? 사실 사장님이 진짜 내는 시급은 14,270원입니다",
+      "reversalStat": "2027년 주 14.5시간 알바 월 68만 원 vs 주 15시간 알바 월 93만 원 (일주일 30분 차이 = 월 25만 원 절벽)",
+      "url": "https://boozathink.com/policy-radar#wage-pension-2027-cliff"
+    }
+  ]
+}

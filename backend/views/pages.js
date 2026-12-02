@@ -4,6 +4,7 @@ const { esc, CALCULATORS, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SIT
 const { icon } = require('./icons');
 const facts = require('../data/facts');
 const { PERSONAS } = require('../data/start-timeline');
+const { POLICY_CHANGES, RADAR_VERIFIED_AT } = require('../data/policy-changes');
 
 function fmtDate(d) { const [y, m, dd] = String(d).split('-'); return `${y}년 ${Number(m)}월 ${Number(dd)}일`; }
 
@@ -106,6 +107,19 @@ function home(ctx) {
         </div>
         <span class="cc-cta">전체 수익 계산하기 →</span>
       </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><h2>수시 모니터링 · 최근 바뀐 사업자 정책·금리 (과거 기준 vs 현재 기준)</h2><a href="/policy-radar">8대 변화 전체 비교 &amp; 내 매장 영향 계산 →</a></div>
+    <p class="sec-desc">한국은행 기준금리, 정책자금·보증 상환 특례, 지원금, 최저시급·세법 변화를 수시로 추적해 종전 기준과 바뀐 기준의 원 단위 손익 차이를 알려드립니다. (최신 점검 ${RADAR_VERIFIED_AT})</p>
+    <div class="a-grid">
+      ${POLICY_CHANGES.slice(0, 3).map((pc) => `<a class="a-card card" href="/policy-radar#${esc(pc.id)}">
+        <span class="a-cat">${icon('trendUp', 14)} ${esc(pc.statusBadge)} · ${esc(pc.categoryLabel)}</span>
+        <h3>${esc(pc.title)}</h3>
+        <p><strong>과거:</strong> ${esc(pc.pastRule.slice(0, 48))}… → <strong>현재:</strong> ${esc(pc.deltaBadge)}</p>
+        <span class="cc-cta">과거 vs 현재 비교표 열기 →</span>
+      </a>`).join('')}
     </div>
   </section>
 

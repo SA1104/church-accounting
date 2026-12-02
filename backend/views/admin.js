@@ -1,10 +1,24 @@
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const { esc, CALCULATORS } = require('./layout');
 const { icon } = require('./icons');
 const { PERSONAS } = require('../data/start-timeline');
 const { STARTUP_PROFILES } = require('../data/startup-profiles');
 const { SEED_TOOL_IDEAS } = require('../data/tool-requests-seed');
+const { POLICY_CHANGES, RADAR_VERIFIED_AT } = require('../data/policy-changes');
+const rates = require('../lib/rates');
 const E = require('../lib/calc-engine.js');
+
+function readMonitorSnapshot() {
+  try {
+    const p = path.join(__dirname, '..', 'data', 'policy-monitor-latest.json');
+    if (!fs.existsSync(p)) return null;
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (_) {
+    return null;
+  }
+}
 
 const SEED_VOTE_MAP = Object.fromEntries(SEED_TOOL_IDEAS.map((s) => [s.slug, s.baseVotes || 0]));
 
@@ -40,6 +54,7 @@ function fmtDuration(sec) {
 function resolvePageTitle(pathStr, ctx) {
   if (pathStr === '/') return '홈 (메인 랜딩)';
   if (pathStr === '/calculators') return '전체 시뮬레이터 허브';
+  if (pathStr === '/policy-radar') return '[정책레이더] 정책 · 금리 변화 과거vs현재 비교';
   if (pathStr === '/funding') return '[자금라운지] 사업자 대출 · 정책자금 라운지';
   if (pathStr === '/commercial-area') return '[상권지도] 우리 동네 상권 · 지도 분석';
   if (pathStr === '/calendar') return '[생존캘린더] 사업자 12개월 세무·자금 달력';
@@ -130,6 +145,8 @@ function dashboardView(data, ctx, envStatus) {
 
   const needLoanPct = ls.total_meta > 0 ? Math.round((ls.need_loan / ls.total_meta) * 100) : 0;
   const hasExLoanPct = ls.total_meta > 0 ? Math.round((ls.has_existing_loan / ls.total_meta) * 100) : 0;
+  const monSnap = readMonitorSnapshot();
+  const mkt = rates.getMarketRatesSummary();
 
   return `
 <div class="container admin-wrap">
@@ -357,6 +374,74 @@ function dashboardView(data, ctx, envStatus) {
       </li>`).join('')}</ul>`}
     </section>
   </div>
+
+  <section class="card admin-sec" style="border:2px solid #7c3aed">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <span class="pill" style="background:#ede9fe;color:#5b21b6;font-weight:800">${icon('trendUp', 13)} 정책·금리 모니터링 × 유튜브·쇼츠 소재 스튜디오</span>
+        <h2 class="card-h" style="margin:7px 0 4px;font-size:19px">최신 정책 · 대출금리 변화 기반 유튜브 본편 &amp; 쇼츠 제작 브리핑 (${POLICY_CHANGES.length}종)</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--text-2);line-height:1.55">
+          기준금리(<strong>연 ${mkt.bokBaseRate.toFixed(2)}%</strong>) · 보증특례 · 지원금 · 세법 · 최저임금 변화 데이터를 바탕으로 뽑아낸 <strong>즉시 촬영 가능한 쇼츠·본편 기획안</strong>입니다. 마음에 드는 카드의 <strong>[제작 요청문 복사]</strong>를 눌러 채팅창에 붙여넣으시면 일관된 톤의 본편+쇼츠 패키지를 바로 생성합니다.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="pill tnum">검증일 ${esc(RADAR_VERIFIED_AT)}${monSnap && monSnap.checkedAtKst ? ' · 최근 스캔 ' + esc(monSnap.checkedAtKst.slice(0, 16)) : ''}</span>
+        <a class="btn btn-sm" href="/policy-radar" target="_blank">공개 비교 페이지(/policy-radar) 열기 ↗</a>
+      </div>
+    </div>
+
+    ${monSnap && Array.isArray(monSnap.liveHeadlines) && monSnap.liveHeadlines.length ? `
+    <details style="margin:10px 0 12px;padding:10px 13px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+      <summary style="cursor:pointer;font-weight:800;color:var(--brand-ink)">최근 공식 부처·정책브리핑 자동 수집 헤드라인 (${monSnap.liveHeadlines.length}건 확인됨 — 클릭하여 펼치기)</summary>
+      <ul style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:var(--text-2)">
+        ${monSnap.liveHeadlines.slice(0, 8).map((h) => `<li><strong>[${esc(h.source)}]</strong> <a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a> <small style="color:var(--text-3)">(${esc(h.pubDate || '')})</small></li>`).join('')}
+      </ul>
+    </details>` : ''}
+
+    <div class="yt-brief-grid">
+      ${POLICY_CHANGES.map((pc, idx) => {
+        const yb = pc.youtubeBrief;
+        const promptCopy = `[유튜브 본편+쇼츠 제작 요청] 소재 #${idx + 1}: ${pc.title}\n- 추천 훅 제목: ${yb.hookTitle}\n- 핵심 Before→After 숫자: ${yb.reversalStat}\n- 연결 페이지: https://boozathink.com/policy-radar#${pc.id}`;
+        return `
+      <div class="yt-brief-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <span class="pill" style="font-size:11.5px">${esc(pc.statusBadge)} · ${esc(yb.format)}</span>
+          <a href="${esc(pc.simHref)}" target="_blank" style="font-size:12px;font-weight:700">연결 시뮬레이터 ↗</a>
+        </div>
+        <h3>${idx + 1}. ${esc(yb.hookTitle)}</h3>
+        <div style="font-size:12.8px;padding:8px 10px;border-radius:9px;background:var(--bg-soft);border:1px solid var(--line);line-height:1.5">
+          <div><strong style="color:var(--brand-ink)">썸네일 카피:</strong> ${esc(yb.thumbCopy)}</div>
+          <div style="margin-top:3px"><strong style="color:var(--good)">반전 숫자:</strong> ${esc(yb.reversalStat)}</div>
+        </div>
+        <details style="font-size:12.8px">
+          <summary style="cursor:pointer;font-weight:750;color:var(--text-2)">쇼츠·본편 3장면 대본 뼈대 보기</summary>
+          <ol class="yt-scenes" style="margin-top:6px">
+            ${yb.scenes.map((sc) => `<li>${esc(sc)}</li>`).join('')}
+          </ol>
+        </details>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:6px">
+          <button type="button" class="btn btn-xs" data-yt-copy="${esc(promptCopy)}">제작 요청문 복사</button>
+          <span class="yt-copy-toast" style="font-size:12px;color:var(--good);font-weight:700"></span>
+        </div>
+      </div>`;
+      }).join('')}
+    </div>
+  </section>
+  <script>
+  (function(){
+    document.querySelectorAll('[data-yt-copy]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var txt = btn.getAttribute('data-yt-copy') || '';
+        var toast = btn.parentElement.querySelector('.yt-copy-toast');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function(){
+            if (toast) { toast.textContent = '복사됨! 채팅창에 붙여넣어 요청하세요.'; setTimeout(function(){ toast.textContent = ''; }, 3000); }
+          });
+        }
+      });
+    });
+  })();
+  </script>
 
   <section class="card admin-sec">
     <h2 class="card-h">[내부 분석 전용] 6대 고객군(페르소나)별 니즈 · 트래픽 모니터링</h2>

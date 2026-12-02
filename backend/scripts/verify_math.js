@@ -205,6 +205,19 @@ equal(evPolicy.ok && Array.isArray(evPolicy.matchedCards) && evPolicy.matchedCar
 const evMini = simGuard.evaluateSimulatorPayload({ slug: 'mini', type: 'delivery-net', vals: { price: 20000, fee: 7.8, dfee: 3400, cost: 7000 } });
 equal(evMini.ok && Array.isArray(evMini.rows) && evMini.rows.length === 4, true, '인라인 미니계산기 서버 블랙박스 연산 검증');
 
+console.log('\n=== 10. 정책·금리 변화 레이더(과거vs현재) & 유튜브 소재 브리핑 검증 ===');
+const ratesLib = require('../lib/rates');
+const { POLICY_CHANGES } = require('../data/policy-changes');
+const mktRates = ratesLib.getMarketRatesSummary();
+equal(mktRates.bokBaseRate, 3.25, '한국은행 최신 기준금리 3.25% 반영 확인');
+equal(POLICY_CHANGES.length >= 8, true, `정책·금리 변화 레이더 ${POLICY_CHANGES.length}건(과거vs현재) 데이터 무결성 확인`);
+const evSmallDeliv = simGuard.evaluateSimulatorPayload({ slug: 'policy-funds', state: { ind: 'retail', region: 'seoul', age: 'lt3', sales: 8500, hiloan: 2000, hirate: 8.0 } });
+equal(evSmallDeliv.matchedCards.some((c) => c.id === 'semas-delivery-subsidy'), true, '연매출 1억400만 미만 셀러·음식점 배달·택배비 30만원 지원 시뮬레이터 자동 매칭');
+equal(evSmallDeliv.matchedCards.some((c) => c.id === 'koreg-switch-15yr'), true, '기보증 차주 전환보증·폐업 15년 분할상환 특례 시뮬레이터 자동 매칭');
+const bannedYtWords = /(무료|이벤트|할인|특가)/;
+const ytClean = POLICY_CHANGES.every((p) => p.youtubeBrief && !bannedYtWords.test(p.youtubeBrief.hookTitle + ' ' + p.youtubeBrief.thumbCopy));
+equal(ytClean, true, '유튜브·쇼츠 브리핑 제목·썸네일 내 스팸 오인 금지어(무료·이벤트·할인·특가) 0건 확인');
+
 console.log(`\n========================================`);
 console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
 console.log(`========================================`);

@@ -8,6 +8,7 @@ const LEGAL = ['about', 'privacy-policy', 'terms-of-service', 'contact'];
 function allPaths(ctx) {
   const list = [
     { path: '/', pri: '1.0', freq: 'daily' },
+    { path: '/policy-radar', pri: '0.95', freq: 'daily' },
     { path: '/start-guide', pri: '0.95', freq: 'weekly' },
     { path: '/funding', pri: '0.9', freq: 'daily' },
     { path: '/commercial-area', pri: '0.9', freq: 'weekly' },
@@ -152,6 +153,7 @@ function llms(ctx) {
 - 원본 데이터 일괄 추출 및 자동화 스크래핑은 이용약관에 따라 금지됩니다.
 
 ## 주요 서비스 안내
+- [사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준 비교)](${abs('/policy-radar')})
 - [개인사업자 계약 전 ~ 첫 1년 할 일 순서표](${abs('/start-guide')})
 - [사업자 대출 · 정책자금 전략 라운지](${abs('/funding')})
 - [우리 동네 상권 · 입지 · 경쟁가게 분석](${abs('/commercial-area')})
@@ -181,6 +183,8 @@ function xmlEsc(s) {
 }
 
 function rss(ctx) {
+  const radarPub = new Date((facts.VERIFIED_AT || '2026-12-02') + 'T09:00:00+09:00').toUTCString();
+  const radarItem = `    <item><title>${xmlEsc('사업자 정책 · 대출금리 변화 레이더 — 과거 기준 vs 현재 기준 직관 비교')}</title><link>${abs('/policy-radar')}</link><guid isPermaLink="true">${abs('/policy-radar')}</guid><description>${xmlEsc('한국은행 기준금리, 정책자금·전환보증·폐업 15년 분할상환, 배달·택배비 30만원 지원, 노란우산 한도 상향, 최저임금·4대보험 변화를 과거 기준과 현재 기준으로 원 단위 비교합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const calcItems = CALCULATORS.map((c) => {
     const link = abs('/calculators/' + c.slug);
     const pub = new Date((facts.VERIFIED_AT || '2026-11-19') + 'T09:00:00+09:00').toUTCString();
@@ -199,7 +203,7 @@ function rss(ctx) {
     <description>${xmlEsc(SITE.description)}</description>
     <language>ko</language>
     <atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/>
-${[...calcItems, ...artItems].join('\n')}
+${[radarItem, ...calcItems, ...artItems].join('\n')}
   </channel>
 </rss>\n`;
 }

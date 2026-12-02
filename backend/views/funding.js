@@ -54,7 +54,11 @@ function fundingView(q) {
     <h1>사업자 대출 · 정책자금 비교 라운지</h1>
     <p class="lead">사업을 확장할 때나 긴급 운전자금이 필요할 때 “과연 대출이 나올지, 어디서 빌려야 가장 이자가 싼지, 어떻게 해야 한도를 더 확보할 수 있는지”를 한곳에서 진단합니다. 정책자금부터 제1금융권·증권사·대환 프로그램까지 가장 유리한 조달 순서를 먼저 확인하세요.</p>
     ${freeOpenBanner('calc')}
-    <p class="footnote-meta">※ 한국은행 기준금리(${mkt.bokBaseRate}%), 은행연합회·금융투자협회 및 소진공·지역신보 최신 공시 데이터 반영 (기준일 ${mkt.verifiedAt})</p>
+    <p class="footnote-meta">※ 한국은행 기준금리(연 ${mkt.bokBaseRate}% · ${esc(mkt.bokHistory || '')}), 은행연합회·금융투자협회 및 소진공·지역신보 최신 공시 데이터 반영 (기준일 ${mkt.verifiedAt})</p>
+    <div class="callout" style="margin:12px 0 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <span><strong>최신 금리·보증 제도 변화 브리핑:</strong> 기준금리 3.25% 인상 · 지역신보 전환보증(중도상환수수료 면제) · 폐업자 15년 분할상환(보증료 정부 지원) 과거 vs 현재 비교표가 업데이트되었습니다.</span>
+      <a class="btn btn-primary btn-sm" href="/policy-radar">과거 vs 현재 영향 비교하기 →</a>
+    </div>
   </header>
 
   <section class="sec" style="margin-top:12px">

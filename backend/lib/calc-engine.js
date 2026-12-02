@@ -202,6 +202,8 @@
     function add(id, why, fit) { list.push({ id: id, why: why, fit: fit }); }
 
     if (registered && soho) add('semas-general', '사업자등록 후 영업 중인 소상공인 기본 운전자금', 92);
+    if (registered && soho && sales > 0 && sales <= 10400 && (ind === 'food' || ind === 'retail')) add('semas-delivery-subsidy', '연매출 1억 400만원 미만 영세 음식점·셀러 → 배달·택배비 최대 30만원 현금성 지원 대상', 94);
+    if (registered && hiloan > 0) add('koreg-switch-15yr', '기존 보증부 대출 상환부담 경감 → 중도상환수수료 면제 전환보증 및 폐업 시 최대 15년 분할상환(보증료 정부 지원)', 86);
     if (registered && soho && (kiosk || ind === 'mfg' || ind === 'retail')) add('semas-innovation', kiosk ? '스마트기술(무인기기) 도입 계획 → 혁신성장촉진자금 우대' : (ind === 'mfg' ? '소공인(제조) 우대 트랙' : '온라인·수출 셀러 성장 트랙'), 84);
     if (registered && soho && hiloan > 0 && hirate >= 7) add('semas-refinance', '연 ' + hirate + '% 고금리 사업자대출 ' + fmt(hiloan) + '만원 보유 → 연 4.5% 고정 대환 대상', 97);
     if (registered) add('kodit-regional', REGION_GUARANTEE[region] + ' 보증서 기반 은행 대출 (지자체 이차보전 병행)', soho ? 88 : 70);

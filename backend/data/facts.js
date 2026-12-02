@@ -5,7 +5,7 @@
  * - 날짜(시스템 시각)에 따라 연말 전환기 안내 및 2027년 도래 시 기본값 자동 전환을 수행한다.
  */
 
-const VERIFIED_AT = '2026-11-19';
+const VERIFIED_AT = '2026-12-02';
 
 function currentYearMode(now) {
   const d = now || new Date();
@@ -137,7 +137,10 @@ const POLICY = {
   vatExemptThresholdManwon: 4800,
   cardTaxCreditRate: 1.3,
   cardTaxCreditCapKRW: 10000000,
-  commercialRentCapPct: 5.0
+  commercialRentCapPct: 5.0,
+  deliverySubsidyCapKRW: 300000,
+  deliverySubsidyMaxSalesManwon: 10400,
+  closedGuaranteeMaxYears: 15
 };
 
 const POLICY_PROGRAMS = [
@@ -146,11 +149,33 @@ const POLICY_PROGRAMS = [
     name: '소진공 일반경영안정자금 (대리대출)',
     org: '소상공인시장진흥공단 → 지역신보 보증서 → 시중은행',
     limit: '업체당 최대 7,000만 원',
-    rate: '정책자금 기준금리 연동 (연 3%대 중후반, 분기별 고시)',
+    rate: '정책자금 기준금리 연동 (연 3%대 중후반~4% 초반, 분기별 고시)',
     term: '5년 (2년 거치 3년 분할상환)',
     where: '소상공인정책자금 누리집 ols.semas.or.kr (연말 예산 소진 시 익년 1~2월 1차 공고 접수)',
     docs: ['사업자등록증명', '부가세과세표준증명 또는 매출증빙', '국세·지방세 완납증명', '임대차계약서', '신분증'],
     match: { minAge: 'lt1', industries: ['food', 'retail', 'mfg', 'service'], maxEmp: 'lt5mfg' }
+  },
+  {
+    id: 'koreg-switch-15yr',
+    name: '지역신보 전환보증(중도상환수수료 면제) & 폐업자 15년 분할상환 특례',
+    org: '전국 17개 지역신용보증재단 · 협약 시중은행',
+    limit: '기보유 지역신보 보증부 대출 잔액 범위 내',
+    rate: '전환보증 시 중도상환수수료 면제 / 폐업 특례 시 저금리 + 고객 보증료 전액 정부 지원',
+    term: '정상 영업 전환보증 연장 / 폐업 성실상환 최대 15년(2년 거치 + 13년 분할)',
+    where: '지역신보 보증드림 앱 / 관할 지역신용보증재단 지점 (연체 발생 전 신청 필수)',
+    docs: ['사업자등록증명 또는 폐업사실증명', '기존 보증부 대출 금융거래확인서', '국세·지방세 완납증명', '신분증'],
+    match: { minAge: 'lt1', needsExistingGuarantee: true }
+  },
+  {
+    id: 'semas-delivery-subsidy',
+    name: '영세 소상공인 배달 · 택배비 지원사업 (업체당 최대 30만 원)',
+    org: '중소벤처기업부 · 소상공인시장진흥공단',
+    limit: '업체당 최대 30만 원 (1인 1사업체 현금성 지원)',
+    rate: '무상 지원금 (상환 의무 없음 · 연 매출 1억 400만 원 미만 대상)',
+    term: '예산 소진 시까지 상시 접수 (협약 배달앱 신속지급 / 택배·직접배달 확인지급)',
+    where: '소상공인배달택배비지원 누리집 / 소상공인24 sbiz24.kr',
+    docs: ['신속지급(배민·쿠팡이츠 등): 별도 증빙 없이 사업자번호 신청', '확인지급(택배·직접배달): 택배 정산내역서·운송장 또는 세금계산서'],
+    match: { minAge: 'lt1', maxSalesManwon: 10400 }
   },
   {
     id: 'semas-innovation',
@@ -240,7 +265,10 @@ const SOURCES = [
   { name: '최저임금위원회', url: 'https://www.minimumwage.go.kr' },
   { name: '국민건강보험공단 · 4대사회보험 정보연계센터', url: 'https://www.4insure.or.kr' },
   { name: '법제처 국가법령정보센터 (상가건물 임대차보호법 시행령)', url: 'https://www.law.go.kr' },
-  { name: '중소기업중앙회 노란우산', url: 'https://www.8899.or.kr' }
+  { name: '중소기업중앙회 노란우산', url: 'https://www.8899.or.kr' },
+  { name: '한국은행 경제통계시스템 (기준금리 · 금융기관 가중평균금리)', url: 'https://ecos.bok.or.kr' },
+  { name: '신용보증재단중앙회 · 보증드림 (전환보증 · 15년 분할상환 특례)', url: 'https://www.koreg.or.kr' },
+  { name: '여신금융협회 가맹점 매출거래정보 통합조회 (우대수수료 환급)', url: 'https://www.cardsales.or.kr' }
 ];
 
 const FX_FALLBACK = { CNY: 194.5, USD: 1405.0, source: 'BoozaThink 서버 폴백 환율', updated_at_kst: VERIFIED_AT };

@@ -9,20 +9,20 @@ const facts = require('../data/facts');
 const LENDING_BANDS = [
   {
     tier: '1순위 · 최저금리',
-    channel: '지자체 이차보전 + 지역신용보증재단 특례보증',
+    channel: '지자체 이차보전 + 지역신용보증재단 특례·전환보증',
     target: '지역 소재 소상공인 (신용·체납 결격 없을 시)',
-    rateMin: 2.1,
-    rateMax: 3.4,
+    rateMin: 2.2,
+    rateMax: 3.5,
     limitDesc: '업체당 2,000만 ~ 1억 원',
-    speed: '보증심사 2~4주',
-    note: '은행 대출금리에서 지자체가 연 1.0~2.5%p 이자를 대신 지원(보증료 연 0.8~1.0% 별도)'
+    speed: '보증심사 2~4주 (위탁보증 시 단축)',
+    note: '은행 금리에서 지자체가 연 1.0~2.5%p 이자 지원 · 기보증 상환부담 시 중도상환수수료 면제 전환보증 및 폐업자 15년 연장(보증료 정부 지원) 활용'
   },
   {
     tier: '2순위 · 정책융자',
     channel: '소상공인시장진흥공단 · 중진공 정책자금',
     target: '상시근로자 5인 미만(제조 10인 미만) 소상공인·중소기업',
     rateMin: 2.9,
-    rateMax: 3.9,
+    rateMax: 4.1,
     limitDesc: '운전 7,000만 / 혁신·시설 최대 2억~5억 원',
     speed: '직접 2주 / 대리 3~5주',
     note: '정책자금 기준금리 분기 연동. 상반기(1~2월) 본공고 오픈 직후 한도 가장 넉넉'
@@ -35,14 +35,14 @@ const LENDING_BANDS = [
     rateMax: 4.5,
     limitDesc: '기업당 최대 5,000만 원',
     speed: '협약은행 1~3주',
-    note: '연 4.5% 고정금리 · 10년 분할상환으로 월 원리금 및 이자 부담 대폭 축소'
+    note: '한국은행 기준금리 상승기(3.25%)에도 연 4.5% 고정금리 · 10년 분할상환으로 묶어 이자 리스크 원천 차단'
   },
   {
     tier: '4순위 · 제1금융 담보',
     channel: '시중은행 사업자 부동산·보증금 담보대출',
     target: '자가 부동산·아파트 또는 우량 임차보증금 보유 대표자',
-    rateMin: 4.1,
-    rateMax: 5.4,
+    rateMin: 4.3,
+    rateMax: 5.6,
     limitDesc: '담보 감정가(LTV) 및 소득(RTI) 범위 내 수억 원',
     speed: '1~2주',
     note: '대규모 매장 확장·건물/설비 투자 시 가장 큰 한도와 안정적 금리 확보 가능'
@@ -51,11 +51,11 @@ const LENDING_BANDS = [
     tier: '5순위 · 제1금융 신용/가맹점',
     channel: '시중은행 · 인터넷은행 개인사업자 신용 / 매출연동 대출',
     target: '카드가맹점 매출 꾸준한 업력 6~12개월 이상 사업자',
-    rateMin: 5.1,
-    rateMax: 8.6,
+    rateMin: 5.3,
+    rateMax: 8.8,
     limitDesc: '연매출 및 신용점수에 따라 1,000만 ~ 1억 원',
     speed: '비대면 당일 ~ 3일',
-    note: '가맹점 결제계좌 주거래 집중 시 우대금리 0.3~0.8%p 감면 가능'
+    note: '기준금리 상승 반영으로 변동금리 상단 확대 주의 · 가맹점 결제계좌 주거래 집중 시 우대금리 0.3~0.8%p 감면'
   },
   {
     tier: '단기 유동성 · 증권사',
@@ -82,11 +82,13 @@ const LENDING_BANDS = [
 function getMarketRatesSummary() {
   return {
     verifiedAt: facts.VERIFIED_AT,
-    bokBaseRate: 2.75,
-    policyBaseRange: '2.9% ~ 3.9%',
-    bankBizMortgageAvg: 4.55,
-    bankBizCreditAvg: 6.15,
-    securitiesCollateralAvg: 6.65,
+    bokBaseRate: 3.25,
+    prevBokBaseRate: 2.75,
+    bokHistory: '2.75% → 3.00% → 3.25% (+0.50%p 인상 반영)',
+    policyBaseRange: '2.9% ~ 4.1%',
+    bankBizMortgageAvg: 4.75,
+    bankBizCreditAvg: 6.45,
+    securitiesCollateralAvg: 6.75,
     refinanceFixed: 4.50,
     bands: LENDING_BANDS
   };
