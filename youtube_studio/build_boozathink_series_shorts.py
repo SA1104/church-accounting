@@ -534,6 +534,152 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep09": {
+        "out_dir": STUDIO_DIR / "output" / "ep09_policy_radar_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep09_shorts",
+        "mp4_name": "BOOZATHINK_EP09_Policy_Radar_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP09_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP09_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  과거 vs 현재 3대 변화",
+            "부자생각  ·  내 매장 5초 전후 비교",
+        ],
+        "scenes": [
+            {
+                "id": "ep09_s1_yearend_gap_shock",
+                "asset": ASSETS_DIR / "ep09_s1_yearend_gap_shock.jpg",
+                "voice": (
+                    "사장님, 노란우산이랑 대출 금리 아직도 예전 기준인 줄 알고 그대로 두고 계신가요? "
+                    "십이 월 삼십일 일이 지나기 전에 바뀐 제도 딱 세 가지만 챙겨도, 똑같은 매출에서 일 년 현금이 이백팔십삼만 원이나 차이 납니다!"
+                ),
+                "step_tag": "부자생각 연말 골든타임 · EP.09",
+                "headline": "예전 기준인 줄 알고 가만히 두면<br>12월 말에 <span class='hl'>283만 원</span> 그냥 날립니다!",
+                "bubble": "“법이랑 금리 기준이 바뀌었는데 예전 생각대로 뒀다가 생돈 놓칠 뻔했네요!”",
+                "note_badge": "과거 방치 vs 바뀐 기준 반영",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "노란우산 +53만 · 고정대환 +200만 · 배달택배 +30만",
+                "note_body": "매출 1원 안 늘려도 아는 사장님 통장에만 남는 연간 282만 8,000원 격차!",
+                "sub_first": ("노란우산·대출금리 예전 생각대로 두셨나요?", "12월 31일 지나면 올해 기회는 끝납니다!"),
+                "sub_second": ("바뀐 사업자 제도 딱 3가지만 챙겨도", "연간 현금이 283만 원이나 벌어집니다!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep09_s2_three_policy_shifts",
+                "asset": ASSETS_DIR / "ep09_s2_three_policy_shifts.jpg",
+                "voice": (
+                    "첫째, 노란우산 공제한도가 사천에서 육천 구간은 삼백만 원에서 오백만 원으로 올라 십이 월 안에 채우면 오 월 세금이 오십삼만 원 더 깎입니다. "
+                    "둘째, 일반 정책자금도 사점칠이 퍼센트인 지금 연 칠 퍼센트 이상 대출은 사점오 퍼센트 고정 대환으로 묶어 연 이백만 원을 아낄 수 있습니다. "
+                    "셋째, 연매출 일억 사백만 원 미만이면 식당뿐 아니라 택배 보내는 쇼핑몰 셀러도 삼십만 원을 지원받습니다!"
+                ),
+                "step_tag": "과거 → 현재 바뀐 3대 핵심",
+                "headline": "노란우산 <span class='hl'>500·600만</span> + <span class='hl'>4.5% 고정</span> 역전<br>택배 셀러도 <span class='hl'>30만 원</span> 현금 지원!",
+                "bubble": "“배달 음식점만 주는 줄 알았는데 스마트스토어·쿠팡 택배 셀러도 30만 원 대상이군요!”",
+                "note_badge": "바뀐 제도 핵심 숫자 3가지",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "① 한도 +200만↑ ② 일반자금보다 싼 4.5% ③ 택배비 30만",
+                "note_body": "순마진 10% 매장에서 현금 30만 원 보전은 매출 300만 원 추가 달성 효과와 같습니다.",
+                "sub_first": ("노란우산 한도 최대 600만·500만 상향!", "일반자금 4.72%보다 싼 4.5% 고정 대환!"),
+                "sub_second": ("연매출 1억 400만 미만이면 식당은 물론", "택배 부치는 쇼핑몰 셀러도 30만 원 지원!"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep09_s3_radar_5sec_action",
+                "asset": ASSETS_DIR / "ep09_s3_radar_5sec_action.jpg",
+                "voice": (
+                    "내 가게 대출과 순이익, 알바 인원에서는 과거 기준과 현재 기준 차이가 정확히 얼마인지 궁금하시죠? "
+                    "검색창에 부자생각을 쳐서 정책 금리 변화 레이더에 내 조건을 넣고 오 초 만에 비교해 보세요!"
+                ),
+                "step_tag": "내 매장 과거 vs 현재 5초 대조",
+                "headline": "내 가게 조건 넣으면 <span class='hl'>과거 vs 현재</span><br>원 단위 손익 차이 5초 판독!",
+                "bubble": "“대출·알바·순이익 슬라이더만 움직이니까 바뀐 제도로 아끼는 돈이 바로 뜨네요!”",
+                "note_badge": "정책 · 금리 변화 레이더 오픈",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com/policy-radar · 8대 변화 전후 비교",
+                "note_body": "검색창에 ‘부자생각’ — 12월 마감 전 내 매장이 챙길 절세·대환·지원금 총액을 확인하세요!",
+                "sub_first": ("내 가게 대출·순이익·매출을 넣으면", "과거 기준 vs 현재 기준 차이를 자동 계산!"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "12월 끝나기 전에 내 매장 방어액 확인하세요!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
+    "ep10": {
+        "out_dir": STUDIO_DIR / "output" / "ep10_wage_cliff_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep10_shorts",
+        "mp4_name": "BOOZATHINK_EP10_Wage_Cliff_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP10_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP10_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  진짜 시급 14,271원 해부",
+            "부자생각  ·  사장 월급 382만 탈출법",
+        ],
+        "scenes": [
+            {
+                "id": "ep10_s1_staff_earns_more",
+                "asset": ASSETS_DIR / "ep10_s1_staff_earns_more.jpg",
+                "voice": (
+                    "월 매출 삼천오백만 원 나오는 동네 카페에서 제일 돈을 많이 가져가는 사람이 누군지 아세요? "
+                    "사장님이 아닙니다! 주 육 일 하루 열두 시간 일한 사장님 통장엔 백구십이만 원이 남았는데, 주 오 일 칼퇴하는 직원은 이백이십사만 원을 가져갑니다!"
+                ),
+                "step_tag": "부자생각 충격 정산서 · EP.10",
+                "headline": "월 매출 3,500만 카페에서<br><span class='hl'>칼퇴 직원</span>이 사장보다 <span class='hl'>+32만 원</span> 더 번다?!",
+                "bubble": "“한 달 312시간 갈아 넣은 내 시급은 6,154원인데 직원이 저보다 더 가져갑니다!”",
+                "note_badge": "동네 카페 실제 손익 역전",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "칼퇴 직원 세전 224만 원 vs 주 6일 사장님 실수령 192만 원!",
+                "note_body": "원가·월세·수수료·인건비 다 빼면 매출 3,500만 원 중 남는 돈은 단 5.5%뿐입니다.",
+                "sub_first": ("월 매출 3,500만 원 찍히는 동네 카페!", "누가 제일 돈을 많이 가져갈까요?"),
+                "sub_second": ("주 6일 갈려 넣은 사장은 192만 원인데", "칼퇴 직원은 224만 원을 받아갑니다!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep10_s2_real_wage_14270",
+                "asset": ASSETS_DIR / "ep10_s2_real_wage_14270.jpg",
+                "voice": (
+                    "당장 내년 일 월 일 일부터는 격차가 더 벌어집니다! 최저시급 만 칠백 원에 국민연금 십 퍼센트 인상까지 겹쳐서, "
+                    "주 십오 시간을 넘기는 순간 주휴수당과 사대보험을 합친 진짜 시급은 만 사천이백칠십일 원, 퇴직금까지 더하면 만 오천삼백사십일 원입니다! "
+                    "일주일 딱 삼십 분 차이로 월 육십팔만 원이 구십삼만 원으로 이십오만 원씩 뜁니다!"
+                ),
+                "step_tag": "2027.1.1 확정 고시 해부",
+                "headline": "시급 10,700원? 통장에서 나가는<br><span class='hl'>진짜 시급 14,271원</span> · 30분 차이 <span class='hl'>+25만</span>!",
+                "bubble": "“시급만 오르는 게 아니라 국민연금 10%랑 장기요양보험이 같이 뛰는 거였군요!”",
+                "note_badge": "주 14.5h vs 15h 절벽",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "주 14.5시간(월 68만) → 주 15시간(월 93만) 매달 +25만 점프!",
+                "note_body": "1년 근속 퇴직금(8.3%)까지 포함하면 풀타임 1명당 월 267만 원이 빠져나갑니다.",
+                "sub_first": ("주 15시간 넘는 순간 주휴+국민연금 10%", "통장 실제 시급은 14,271원으로 점프!"),
+                "sub_second": ("주 14.5시간 68만 vs 주 15시간 93만 원", "단 30분 차이로 매달 25만 원이 갈립니다!"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep10_s3_cliff_and_turnaround",
+                "asset": ASSETS_DIR / "ep10_s3_cliff_and_turnaround.jpg",
+                "voice": (
+                    "일 월 급여 터지기 전인 십이 월에 피크타임 집중 교대 근무표로 바꾸고 스마트상점 국비 칠십 퍼센트 보조 테이블오더로 동선을 줄이면 이십사 일 만에 본전을 뽑고 사장님 월급이 삼백팔십이만 원으로 회복됩니다! "
+                    "검색창에 부자생각을 쳐서 우리 매장 내년 인건비부터 삼 초 만에 계산해 보세요!"
+                ),
+                "step_tag": "12월 근무표·무인화 탈출 공식",
+                "headline": "피크 교대 + 국비 70% 무인화로<br>사장님 월급 <span class='hl'>192만 → 382만 원</span> 회복!",
+                "bubble": "“자부담 144만 원 테이블오더가 단 24일 만에 본전 뽑고 내 월급을 두 배로 살려주네요!”",
+                "note_badge": "1월 급여 전 3초 필수 점검",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com · 2026 vs 2027 주휴절벽 · 무인화 계산기",
+                "note_body": "검색창에 ‘부자생각’ — 12월 근로계약 갱신 전 우리 매장 상승액과 본전 기간을 확인하세요!",
+                "sub_first": ("피크타임 교대 + 국비 70% 테이블오더로", "24일 만에 본전 뽑고 월급 382만 회복!"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "1월 급여 나가기 전 3초 만에 계산하세요!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1390,8 +1536,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)
