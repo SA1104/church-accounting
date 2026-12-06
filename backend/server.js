@@ -41,6 +41,16 @@ app.disable('x-powered-by');
 app.set('trust proxy', true);
 app.set('etag', 'strong');
 
+// Express 4 비동기 라우트 예외 포착 래퍼 (일시적 DB/네트워크 순단 시 프로세스 재시작·503 방지)
+const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[unhandledRejection]', reason && reason.stack ? reason.stack : reason);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err && err.stack ? err.stack : err);
+});
+
 // ── 1. 헬스체크: 어떤 미들웨어보다 먼저, 즉시 200 ──
 app.get('/__platform_health_check__', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -131,7 +141,7 @@ app.get('/start-guide', (req, res) => {
 });
 
 // 필요한 계산기 신청 · 우선 제작 투표
-app.get('/requests', async (req, res) => {
+app.get('/requests', asyncRoute(async (req, res) => {
   const items = await db.getPublicToolRequests();
   const v = requestsViews.requestsView(items);
   send(res, {
@@ -143,10 +153,10 @@ app.get('/requests', async (req, res) => {
     current: 'requests',
     noCache: true
   });
-});
+}));
 
 // 업종별 평균 비용 · 세율 · 금리 공개 기준표
-app.get('/datasets', async (req, res) => {
+app.get('/datasets', asyncRoute(async (req, res) => {
   const liveIdx = await datasetsViews.buildLiveBenchmarkDataset(db);
   const v = datasetsViews.datasetsView(liveIdx);
   send(res, {
@@ -157,7 +167,7 @@ app.get('/datasets', async (req, res) => {
     body: v.body,
     current: 'datasets'
   });
-});
+}));
 
 // 사업자 대출 · 정책자금 전략 라운지
 app.get('/funding', (req, res) => {
@@ -354,7 +364,7 @@ function isLoginBlocked(ip) {
   return rec.n > 8;
 }
 
-app.get('/admin', async (req, res) => {
+app.get('/admin', asyncRoute(async (req, res) => {
   if (!isAdminAuthed(req)) {
     return send(res, { title: '관리자 로그인', path: '/admin', body: adminViews.loginView(req.query.err ? '패스코드가 올바르지 않습니다.' : ''), noindex: true, noCache: true, skipAnalytics: true });
   }
@@ -385,7 +395,7 @@ app.get('/admin', async (req, res) => {
     notice: req.query.msg || ''
   };
   send(res, { title: 'Site Kit 상황판', path: '/admin', body: adminViews.dashboardView(summary, content, envStatus), noindex: true, noCache: true, skipAnalytics: true });
-});
+}));
 
 app.get('/admin/exclude-device', (req, res) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
@@ -411,13 +421,13 @@ app.post('/admin/toggle-owner-exclude', express.urlencoded({ extended: false, li
   res.redirect(303, '/admin?msg=' + (enable ? 'excluded_on' : 'excluded_off'));
 });
 
-app.post('/admin/reset-traffic', express.urlencoded({ extended: false, limit: '2kb' }), async (req, res) => {
+app.post('/admin/reset-traffic', express.urlencoded({ extended: false, limit: '2kb' }), asyncRoute(async (req, res) => {
   if (!isAdminAuthed(req)) return res.redirect(303, '/admin');
   await db.resetTrafficLogs();
   res.redirect(303, '/admin?msg=traffic_reset');
-});
+}));
 
-app.post('/admin/save-adsense', express.urlencoded({ extended: false, limit: '4kb' }), async (req, res) => {
+app.post('/admin/save-adsense', express.urlencoded({ extended: false, limit: '4kb' }), asyncRoute(async (req, res) => {
   if (!isAdminAuthed(req)) return res.redirect(303, '/admin');
   const rawAds = String((req.body && req.body.adsense_client) || '').trim();
   const rawGsc = String((req.body && req.body.gsc_token) || '').trim();
@@ -439,7 +449,7 @@ app.post('/admin/save-adsense', express.urlencoded({ extended: false, limit: '4k
     }
   }
   res.redirect(303, '/admin?msg=adsense_saved');
-});
+}));
 
 app.post('/admin/login', express.urlencoded({ extended: false, limit: '4kb' }), (req, res) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
@@ -589,11 +599,11 @@ app.post('/api/biz/benchmark', async (req, res) => {
 });
 app.get('/api/biz/benchmark', (req, res) => res.status(405).json({ ok: false, error: 'use POST with {calculator, industry, metric}' }));
 
-app.get('/api/biz/db-status', async (req, res) => {
+app.get('/api/biz/db-status', asyncRoute(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const s = await db.rlsStatus();
   res.json({ ...s, migrated: db.state().migrated, startedAt: STARTED_AT, simulators: layout.CALCULATORS.length, articles: content.articles.length, dataVerifiedAt: facts.VERIFIED_AT });
-});
+}));
 app.use('/api', (req, res) => res.status(404).json({ ok: false, error: 'not found' }));
 
 // 404

@@ -276,6 +276,7 @@ async function tryPg(dbUrl, ref) {
     connectionString: dbUrl,
     ssl: local ? false : { rejectUnauthorized: false },
     max: 4,
+    keepAlive: true,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000
   });
