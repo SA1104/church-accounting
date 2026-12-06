@@ -51,10 +51,15 @@ process.on('uncaughtException', (err) => {
   console.error('[uncaughtException]', err && err.stack ? err.stack : err);
 });
 
-// ── 1. 헬스체크: 어떤 미들웨어보다 먼저, 즉시 200 ──
+// ── 1. 헬스체크 & ads.txt (리디렉션 홉 없이 www/apex 양쪽 모두 즉시 200 OK 응답 — IAB ads.txt 규격 준수) ──
 app.get('/__platform_health_check__', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.status(200).json({ status: 'healthy' });
+});
+app.get('/ads.txt', (req, res, next) => {
+  const ads = layout.normalizeAdSenseClient(process.env.ADSENSE_CLIENT || db.getSiteConfig('adsense_client') || layout.DEFAULT_ADSENSE_CLIENT);
+  if (!ads) return next();
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=300').send(`google.com, ${ads.pub}, DIRECT, f08c47fec0942fa0\n`);
 });
 
 app.use(compression({ threshold: 512 }));
@@ -304,11 +309,6 @@ app.get('/rss.xml', (req, res) => { res.type('application/rss+xml; charset=utf-8
 app.get('/robots.txt', (req, res) => { res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.robots()); });
 app.get('/llms.txt', (req, res) => { res.type('text/markdown; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(seo.llms(content)); });
 app.get('/llms-full.txt', (req, res) => res.redirect(301, '/llms.txt'));
-app.get('/ads.txt', (req, res, next) => {
-  const ads = layout.normalizeAdSenseClient(process.env.ADSENSE_CLIENT || db.getSiteConfig('adsense_client') || layout.DEFAULT_ADSENSE_CLIENT);
-  if (!ads) return next();
-  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=300').send(`google.com, ${ads.pub}, DIRECT, f08c47fec0942fa0\n`);
-});
 
 // ── Admin (Site-Kit 상황판 · 검색엔진 완전 비노출) ──
 function makeAdminToken() {
