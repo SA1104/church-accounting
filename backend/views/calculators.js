@@ -40,10 +40,11 @@ function toggle(key, label, on, hint) {
 function o(key, text, cls) { return `<span data-out="${key}"${cls ? ` class="${cls}"` : ''}>${text}</span>`; }
 
 function actions() {
-  return `<p class="free-save-tip">저장해 둔 계산 영수증 이미지와 공유 링크는 언제든 다시 열어 조건을 비교하실 수 있습니다.</p>
+  return `<p class="free-save-tip">저장해 둔 계산 영수증 이미지와 요약 공유 링크는 카톡·단톡방에 붙여넣거나 언제든 다시 열어 비교하실 수 있습니다.</p>
 <div class="calc-actions" role="group" aria-label="결과 공유">
-  <button type="button" class="btn btn-primary" data-action="copy-link">${icon('link', 16)} 내 매장 시뮬레이션 링크 복사</button>
-  <button type="button" class="btn" data-action="receipt">${icon('receipt', 16)} 손익 계산 영수증 이미지 저장</button>
+  <button type="button" class="btn btn-primary" data-action="share-summary">${icon('share', 16)} 카톡·동업자 핵심 요약 공유</button>
+  <button type="button" class="btn" data-action="copy-link">${icon('link', 16)} 시뮬레이션 링크 복사</button>
+  <button type="button" class="btn" data-action="receipt">${icon('receipt', 16)} 손익 영수증 이미지 저장</button>
   <button type="button" class="btn btn-ghost" data-action="reset">초기화</button>
   <span class="toast" role="status" aria-live="polite" data-toast></span>
 </div>`;
@@ -558,6 +559,193 @@ ${range('sunk', '권리금+인테리어+설비 (보증금 제외)', 0, 50000, 20
   return pageShell(calc, q, form, out, guide, faq, ctx.byCategory['delivery-store-profit'] || [], `※ 법제처 현행 상가건물 임대차보호법 시행령 기준액 반영 (검증일 ${facts.VERIFIED_AT})`, { r });
 }
 
+/* ───────────────────────── 7. 프랜차이즈 가맹점 vs 개인 독립매장 3년 비교 ───────────────────────── */
+function franchiseVsInd(q, ctx) {
+  const calc = {
+    ...CALCULATORS.find((c) => c.slug === 'franchise-vs-independent'),
+    lead: '가맹비·교육비·본사 지정 인테리어 단가 차이부터 매달 빠져나가는 본사 필수물류 마진(차액가맹금), 월 로열티, 광고분담금까지 빠짐없이 넣어 비교합니다. 초기 창업비를 모두 회수하고 3년(36개월) 뒤 통장에 실제로 얼마가 남는지, 가맹점이 간판값 본전을 뽑으려면 매출이 최소 몇 % 더 나와야 하는지 역산합니다.'
+  };
+  const biz = qs(q, 'biz', Object.keys(E.FRANCHISE_PRESETS), 'coffee');
+  const P = E.FRANCHISE_PRESETS[biz];
+  const s = {
+    biz,
+    deposit: qv(q, 'deposit', P.deposit),
+    frFee: qv(q, 'frFee', P.frFee),
+    frEdu: qv(q, 'frEdu', P.frEdu),
+    frGuar: qv(q, 'frGuar', P.frGuar),
+    frInt: qv(q, 'frInt', P.frInt),
+    indInt: qv(q, 'indInt', P.indInt),
+    indSub: qv(q, 'indSub', P.indSub),
+    frSales: qv(q, 'frSales', P.frSales),
+    indRatio: qv(q, 'indRatio', P.indRatio),
+    frCogs: qv(q, 'frCogs', P.frCogs),
+    indCogs: qv(q, 'indCogs', P.indCogs),
+    varFee: qv(q, 'varFee', P.varFee),
+    frRoyFixed: qv(q, 'frRoyFixed', P.frRoyFixed),
+    frRoyPct: qv(q, 'frRoyPct', P.frRoyPct),
+    frAd: qv(q, 'frAd', P.frAd),
+    indMkt: qv(q, 'indMkt', P.indMkt),
+    rentMaint: qv(q, 'rentMaint', P.rentMaint),
+    labor: qv(q, 'labor', P.labor),
+    frRenew: qv(q, 'frRenew', P.frRenew),
+    vat: q.vat === '0' ? 0 : 1
+  };
+  const r = E.franchiseVsInd(s);
+  const winTxt = r.winner === 'independent' ? `개인 독립매장 +${won(r.diff36)} 우위` : `프랜차이즈 가맹점 +${won(r.diff36)} 우위`;
+  const form = `
+<fieldset><legend>1. 업종 표준 모델 선택 & 초기 창업비</legend>
+${seg('biz', '비교할 업종 (클릭 시 공정위 정보공개서·현장 평균 세팅)', [['coffee', '저가·테이크아웃 커피'], ['chicken', '치킨·피자 배달'], ['korean', '한식·분식 홀'], ['unmanned', '무인 매장']], s.biz)}
+<div class="biz-feedback"><span data-out="bizTip">${esc(r.tip)}</span></div>
+${range('deposit', '상가 임대보증금 (공통·환급자산)', 0, 20000, 500, s.deposit, '만원')}
+${range('frFee', '가맹점 가맹비 (소멸성)', 0, 3000, 50, s.frFee, '만원')}
+${range('frEdu', '가맹점 교육비·개점지원비', 0, 2000, 50, s.frEdu, '만원')}
+${range('frInt', '가맹점 본사 지정 인테리어·설비 합계', 1000, 30000, 100, s.frInt, '만원')}
+${range('indInt', '개인매장 실비 인테리어·설비 합계', 1000, 25000, 100, s.indInt, '만원')}
+${range('indSub', '개인매장 스마트상점 국비보조 차감', 0, 500, 10, s.indSub, '만원', '키오스크 등 최대 500만')}
+</fieldset>
+<fieldset><legend>2. 매출 격차 & 원가율(본사 물류마진) 비교</legend>
+${range('frSales', '가맹점 예상 월매출', 300, 15000, 100, s.frSales, '만원')}
+${range('indRatio', '가맹점 대비 개인매장 예상 매출 비율', 40, 130, 1, s.indRatio, '%', '예: 80%면 가맹의 8할 매출')}
+${range('frCogs', '가맹점 원가율 (본사 차액가맹금 포함)', 15, 75, 1, s.frCogs, '%')}
+${range('indCogs', '개인매장 직거래 식자재·원가율', 15, 75, 1, s.indCogs, '%')}
+${range('varFee', '카드·배달중개 등 매출 연동 수수료율', 0, 25, 0.5, s.varFee, '%')}
+</fieldset>
+<fieldset><legend>3. 로열티 · 마케팅 · 공통 고정비</legend>
+${range('frRoyFixed', '가맹점 월 고정 로열티', 0, 200, 5, s.frRoyFixed, '만원')}
+${range('frRoyPct', '가맹점 매출 비례 로열티', 0, 10, 0.5, s.frRoyPct, '%')}
+${range('frAd', '가맹점 월 본사 광고·판촉 분담금', 0, 200, 5, s.frAd, '만원')}
+${range('indMkt', '개인매장 자체 마케팅비 (플레이스·당근 등)', 0, 300, 5, s.indMkt, '만원')}
+${range('rentMaint', '월 임대료 + 관리비·공과금 (공통)', 50, 2000, 10, s.rentMaint, '만원')}
+${range('labor', '월 직원·알바 총인건비 (공통)', 0, 3000, 20, s.labor, '만원')}
+${range('frRenew', '3년차 가맹 간판·리뉴얼 추가 비용', 0, 3000, 100, s.frRenew, '만원', '없으면 0원')}
+${toggle('vat', '일반과세 부가가치세 순납부액 반영', s.vat === 1, '과세매출-과세매입 기준')}
+</fieldset>`;
+
+  const out = `
+<div class="card result-hero" data-status="${r.status}">
+  <p class="rh-label">초기 창업비 회수 후 3년(36개월) 통장 잔고 승자</p>
+  <p class="rh-value tnum">${o('winHero', winTxt)}</p>
+  <p class="rh-sub">가맹 3년 순현금 <strong class="tnum">${o('frNet36', won(r.frNet36))}</strong> vs 개인 3년 순현금 <strong class="tnum">${o('indNet36', won(r.indNet36))}</strong></p>
+</div>
+<div class="card"><h2 class="card-h">초기 매몰 창업비 · 월 실수익 · 원금회수 개월 수 정면 비교</h2>
+<div class="kpi-grid tnum">
+  <div><span>가맹점 매몰 창업비</span><strong>${o('frSunk', won(r.frSunkKRW))}</strong></div>
+  <div><span>개인매장 매몰 창업비</span><strong>${o('indSunk', won(r.indSunkKRW))}</strong></div>
+  <div><span>가맹점 월 순수익 (회수기간)</span><strong>${o('frMonthly', won(r.frMonthlyNet) + ' (' + (r.frPayback != null ? fmt(r.frPayback, 1) + '개월' : '적자') + ')')}</strong></div>
+  <div class="hl"><span>개인매장 월 순수익 (회수기간)</span><strong>${o('indMonthly', won(r.indMonthlyNet) + ' (' + (r.indPayback != null ? fmt(r.indPayback, 1) + '개월' : '적자') + ')')}</strong></div>
+</div>
+<div class="chart" data-chart="cross36" role="img" aria-label="프랜차이즈 가맹점과 개인 독립매장의 36개월 누적 순현금 교차 그래프"></div></div>
+<div class="card killer"><h2 class="card-h">간판값 본전 뽑는 손익분기 매출 역산 & 3년 본사 귀속 비용</h2>
+<p class="killer-text" data-out-html="beSalesHtml">개인 독립매장이 월 <strong class="tnum">${won(r.indSalesKRW)}</strong>을 팔 때, 프랜차이즈 가맹점이 높은 초기 창업비와 물류마진·로열티를 모두 이기고 3년 누적 순수익에서 역전하려면 월 최소 <strong class="tnum">${r.breakEvenFrSalesKRW != null ? won(r.breakEvenFrSalesKRW) : '-'}</strong>(개인 매장 대비 <strong class="tnum">${r.breakEvenSalesMultiple != null ? pct(r.breakEvenSalesMultiple, 0) : '-'}</strong>) 이상 매출을 올려야 합니다.</p>
+<p class="killer-text sub" data-out-html="drainHtml">3년 동안 가맹비·교육비·로열티 및 직거래 대비 추가 물류원가(차액가맹금 추정)로 본사 측에 더 지출되는 누적 브랜드 비용은 약 <strong class="tnum">${won(r.totalFrBrandDrain36)}</strong>입니다.</p></div>`;
+
+  const guide = `
+<h2>프랜차이즈 vs 개인 창업, 왜 ‘월 매출’만 보고 계약하면 실패할까요?</h2>
+<p>유명 프랜차이즈는 오픈 초기 브랜드 인지도 덕분에 개인 매장보다 15~30% 높은 매출로 출발하는 경우가 많습니다. 하지만 통장에 실제로 남는 3년 누적 현금은 <strong>① 보증금을 제외한 초기 매몰 창업비 격차(가맹비·교육비·평당 인테리어 마진)</strong>와 <strong>② 본사 필수품목 공급가에 녹아 있는 차액가맹금(원가율 5~9%p 상승) + 로열티</strong>를 빼고 계산해야 정확히 드러납니다.</p>
+<div class="formula">3년(36개월) 실질 순현금 = (월 세후 영업순이익 × 36개월) − 초기 매몰 창업비(가맹비+교육비+인테리어·설비) − 재계약·리뉴얼 비용</div>
+<h2>업종별 가맹점 vs 개인 독립매장 핵심 체크포인트</h2>
+<table><thead><tr><th>점검 항목</th><th>프랜차이즈 가맹점</th><th>개인 독립매장</th><th>계약 전 필수 확인</th></tr></thead><tbody>
+<tr><td><strong>초기 시설·가맹비</strong></td><td>가맹비·교육비 소멸 + 평당 지정 시공비 높음</td><td>분리 발주 및 스마트상점 보조금으로 25~35% 절감</td><td>공정위 정보공개서 ‘인테리어 평당 비용’ 확인</td></tr>
+<tr><td><strong>식자재·물류 원가</strong></td><td>필수물류 차액가맹금 포함으로 원가율 상승</td><td>도매시장·식자재 플랫폼 직거래로 원가 절감</td><td>정보공개서 ‘평균 차액가맹금 비율’ 필독</td></tr>
+<tr><td><strong>마케팅·집객력</strong></td><td>오픈 첫날부터 브랜드 검색·배달앱 유입 확보</td><td>네이버 플레이스·당근·인스타 자체 브랜딩 필수</td><td>상권 내 동일 브랜드 출점 거리 제한 확인</td></tr>
+</tbody></table>
+<p>구체적인 30대 세부 업종별 12개월 계절 현금흐름은 <a href="/calculators/startup-master">창업 풀코스 A-to-Z 시뮬레이터</a>에서, 가맹사업 원금회수 기준은 <a href="/bible/franchise-startup-payback">프랜차이즈 창업 원금회수 바이블</a>에서 함께 점검하세요.</p>`;
+
+  const faq = [
+    { q: '차액가맹금(본사 물류마진)은 어디서 확인할 수 있나요?', a: '공정거래위원회 가맹사업거래(franchise.ftc.go.kr)에 등록된 각 브랜드의 정보공개서에서 가맹점당 평균 차액가맹금 지급 금액과 매출 대비 비율을 무료로 열람할 수 있습니다.' },
+    { q: '상가 임차보증금과 계약이행보증금은 왜 매몰 창업비에서 빼나요?', a: '상가 보증금과 본사 계약이행보증금은 계약 종료 시 돌려받는 환급성 자산인 반면, 가맹비·교육비·인테리어·주방설비는 영업이익으로 회수해야 하는 매몰 비용이기 때문입니다.' },
+    { q: '개인 매장이 프랜차이즈보다 유리해지는 핵심 조건은 무엇인가요?', a: '레시피와 플레이스 마케팅을 스스로 구축해 프랜차이즈 매출의 80~85% 이상만 달성할 수 있다면, 낮은 초기 시공비와 5~8%p 낮은 직거래 원가율 덕분에 3년 누적 순현금에서 개인 매장이 앞서는 경우가 많습니다.' },
+    { q: '프랜차이즈가 더 유리한 경우는 언제인가요?', a: '초보 창업자라 자체 메뉴 개발이 어렵고, 브랜드 파워 덕분에 개인 매장 대비 125~135% 이상의 압도적 매출 격차를 3년 내내 유지할 수 있는 검증된 상권일 때 유리합니다.' }
+  ];
+  return pageShell(calc, q, form, out, guide, faq, ctx.byCategory['labor-tax-franchise'] || [], `※ 공정거래위원회 가맹사업 정보공개서 표준 항목 및 부가가치세법 반영 (검증일 ${facts.VERIFIED_AT})`, { r });
+}
+
+/* ───────────────────────── 8. 적자·만기 매장 버티기 vs 권리금 양도 vs 정부지원 안전폐업 3갈래 비교 ───────────────────────── */
+function storeExit(q, ctx) {
+  const calc = {
+    ...CALCULATORS.find((c) => c.slug === 'store-exit-turnaround'),
+    lead: '매달 적자가 쌓이는 매장을 두고 “남은 계약기간 그냥 버틸까, 몇 달 기다려 권리금 받고 넘길까, 아니면 희망리턴패키지 철거비 600만 원과 지역신보 15년 분할상환 특례를 받고 지금 안전하게 정리할까?”를 원 단위로 판독합니다. 권리금 기타소득세(8.8% 원천징수)·중개보수·양도 대기 적자까지 모두 반영해 손익분기 최소 권리금을 역산합니다.'
+  };
+  const s = {
+    monthlyLoss: qv(q, 'monthlyLoss', 250),
+    remainMonths: qv(q, 'remainMonths', 12),
+    deposit: qv(q, 'deposit', 3000),
+    pyeong: qv(q, 'pyeong', 24),
+    demoSupply: qv(q, 'demoSupply', 800),
+    hopeEligible: q.hopeEligible === '0' ? 0 : 1,
+    keyMoney: qv(q, 'keyMoney', 1500),
+    transferWait: qv(q, 'transferWait', 3),
+    brokerPct: qv(q, 'brokerPct', 5),
+    guarLoan: qv(q, 'guarLoan', 5000),
+    umbrella: qv(q, 'umbrella', 1200)
+  };
+  const r = E.storeExit(s);
+  const form = `
+<fieldset><legend>1. 현재 매장 적자 & 남은 임대차·보증금</legend>
+${range('monthlyLoss', '현재 월 평균 순적자 (임대·인건비 포함)', 0, 1500, 10, s.monthlyLoss, '만원', '매달 메우는 생돈')}
+${range('remainMonths', '남은 임대차 계약 기간', 1, 24, 1, s.remainMonths, '개월', '평균 폐업지연 16.7개월')}
+${range('deposit', '남아 있는 상가 임차보증금', 0, 20000, 100, s.deposit, '만원')}
+${range('umbrella', '노란우산공제 누적 납입 원금', 0, 10000, 50, s.umbrella, '만원', '폐업 시 압류방지 통장 수령')}
+</fieldset>
+<fieldset><legend>2. 원상복구 철거비 & 희망리턴패키지 (착공 전 사전승인)</legend>
+${range('pyeong', '매장 전용면적', 5, 80, 1, s.pyeong, '평')}
+${range('demoSupply', '원상복구 철거 견적 공급가액 (VAT 별도)', 0, 2500, 50, s.demoSupply, '만원', '부가세 10% 자동 가산')}
+${toggle('hopeEligible', '착공 전 희망리턴 점포철거비 지원 적용 (최대 600만원)', s.hopeEligible === 1, '선철거 시 0원 주의!')}
+</fieldset>
+<fieldset><legend>3. 권리금 양도 조건 & 지역신보 보증대출 잔액</legend>
+${range('keyMoney', '양도 성사 시 예상 권리금', 0, 15000, 100, s.keyMoney, '만원')}
+${range('transferWait', '양수인 구할 때까지 예상 대기 기간', 0, 12, 1, s.transferWait, '개월', '대기 중에도 월 적자 발생')}
+${range('brokerPct', '권리금 양도 중개·컨설팅 수수료율', 0, 10, 0.5, s.brokerPct, '%')}
+${range('guarLoan', '지역신용보증재단 보증부 대출 잔액', 0, 15000, 100, s.guarLoan, '만원', '연체 전 15년 분할 전환')}
+</fieldset>`;
+
+  const out = `
+<div class="card result-hero" data-status="${r.status}">
+  <p class="rh-label">현금 손실을 가장 적게 막고 재기 종잣돈을 지키는 1순위 선택</p>
+  <p class="rh-value tnum">${o('bestLabel', esc(r.bestLabel))}</p>
+  <p class="rh-sub">확보 가능 재기 현금 <strong class="tnum">${o('bestCash', won(r.bestCashKRW))}</strong> · 무작정 버티기 대비 <strong class="tnum">${o('savedVsHold', '+' + won(r.cashSavedVsHoldKRW))}</strong> 방어</p>
+</div>
+<div class="card"><h2 class="card-h">3갈래 선택지별 손에 남는 현금 (보증금 + 노란우산 + 권리금 − 적자·철거·세금)</h2>
+<div class="kpi-grid tnum">
+  <div><span>① 만기까지 그냥 버티기</span><strong>${o('pathACash', won(r.pathACashKRW))}</strong></div>
+  <div><span>② 대기 후 권리금 양도</span><strong>${o('pathBCash', won(r.pathBCashKRW))}</strong></div>
+  <div class="hl"><span>③ 즉시 정석 안전폐업</span><strong>${o('pathCCash', won(r.pathCCashKRW))}</strong></div>
+  <div><span>16.7개월 지연 시 누적적자</span><strong>${o('delay167', '−' + won(r.avgDelay167LossKRW))}</strong></div>
+</div>
+<div class="chart" data-chart="exitBars" role="img" aria-label="버티기, 권리금 양도, 정부지원 안전폐업 3갈래 회수 현금 비교 차트"></div></div>
+<div class="card killer"><h2 class="card-h">손익분기 최소 권리금 역산 & 철거비·세금 원 단위 해부</h2>
+<p class="killer-text" data-out-html="beKeyHtml">양수인을 구하는 <strong class="tnum">${r.transferWait}개월</strong> 동안 빠져나갈 대기 적자(<strong class="tnum">${won(r.waitLossKRW)}</strong>)와 권리금 기타소득세 원천징수 8.8%(<strong class="tnum">${won(r.keyTaxWithheldKRW)}</strong>)·수수료(<strong class="tnum">${won(r.brokerFeeKRW)}</strong>)를 모두 감안하면, 최소 <strong class="tnum">${won(r.breakEvenKeyMoneyKRW)}</strong> 이상의 권리금을 받을 수 없을 때는 지체 없이 <strong>희망리턴패키지 사전 승인 후 안전폐업</strong>하는 편이 현금이 더 남습니다.</p>
+<p class="killer-text sub" data-out-html="demoHtml">철거 견적 총액 <strong class="tnum">${won(r.demoTotalKRW)}</strong>(VAT <strong class="tnum">${won(r.demoVatKRW)}</strong> 포함) 중 착공 전 희망리턴 승인 시 국비 <strong class="tnum">${won(r.hopeGrantKRW)}</strong>을 지원받아 사장님 실자부담은 <strong class="tnum">${won(r.demoSelfPayKRW)}</strong>(${r.lossMonthlyKRW > 0 ? '적자 중단 ' + fmt(r.demoPaybackMonths, 1) + '개월 만에 회수' : '부가세 등 실비'})으로 줄어듭니다.</p></div>
+<div class="card"><h2 class="card-h">연체 단 하루도 찍히기 전! 지역신보 폐업 특례보증 (종전 7년 vs 개편 15년)</h2>
+<div class="kpi-grid tnum">
+  <div><span>미신청·연체 시 일시상환 압박</span><strong>${o('guarLoanOut', won(r.guarLoanKRW))}</strong></div>
+  <div><span>종전 최대 7년 분할 월 상환액</span><strong>${o('pmt7yr', won(r.pmt7yrKRW) + '/월')}</strong></div>
+  <div class="hl"><span>개편 15년 특례 · 앞 2년 거치</span><strong>${o('pmt15Grace', won(r.pmt15yrGraceKRW) + '/월 (이자만)')}</strong></div>
+  <div class="hl"><span>이후 13년 분할 + 고객 보증료</span><strong>${o('pmt15Amort', won(r.pmt15yrAmortKRW) + '/월 · 보증료 0원')}</strong></div>
+</div>
+<p class="killer-text sub" style="margin:8px 0 0" data-out="guarNote">폐업 신고 전·연체 발생 전에 관할 지역신용보증재단(보증드림) 폐업자 특례보증을 신청하면 첫 2년 동안 매달 약 ${won(r.first2YrMonthlyReliefKRW)}의 상환 현금 유출을 줄이고 고객 보증료(연 약 ${won(r.oldAnnualGuarFeeKRW)})도 전액 정부가 지원합니다.</p></div>`;
+
+  const guide = `
+<h2>폐업 결심 후 평균 16.7개월을 버티다 종잣돈까지 잃는 이유</h2>
+<p>중소기업중앙회 실태조사에 따르면 소상공인이 폐업을 결심하고 실제 문을 닫기까지 평균 <strong>16.7개월</strong>이 걸립니다. 원상복구 철거비와 보증부 대출 일시상환 요구가 두려워 적자 매장을 붙잡고 있는 사이 상가 임차보증금과 노란우산 퇴직금까지 모두 잠식되기 때문입니다. 핵심은 <strong>① 망치 대기 전(착공 전) 희망리턴패키지 사전 승인</strong>과 <strong>② 이자 연체 전 지역신보 15년 폐업 특례보증 전환</strong>입니다.</p>
+<div class="formula">손익분기 최소 권리금 = max(0, (양도 대기기간 적자 − 희망리턴 적용 후 철거 실자부담) ÷ (1 − 기타소득세 원천징수 8.8% − 중개수수료율))</div>
+<h2>권리금 양도 vs 정석 안전폐업 세무·행정 필수 순서표</h2>
+<table><thead><tr><th>단계</th><th>권리금 받고 양도할 때</th><th>정부지원 받고 안전폐업할 때</th></tr></thead><tbody>
+<tr><td><strong>1단계 (착수 전)</strong></td><td>임대인에게 신규 임차인 주선 통지(계약 만료 6개월~종료 시까지 권리금 보호)</td><td>철거업자 공사 시작 전 <strong>소상공인24 희망리턴패키지</strong> 신청·현장 실사 승인</td></tr>
+<tr><td><strong>2단계 (금융·세금)</strong></td><td>양수인이 권리금의 <strong>8.8% 원천징수</strong> 후 지급 (60% 필요경비 의제 인정)</td><td>연체·체납 0일 상태에서 관할 <strong>지역신보 최대 15년(2년 거치+13년) 특례보증</strong> 접수</td></tr>
+<tr><td><strong>3단계 (마무리)</strong></td><td>양도 후 폐업일 다음 달 25일 부가가치세 확정신고 및 다음 해 5월 종소세 정산</td><td>노란우산 <strong>‘폐업 사유’ 공제금 청구</strong>로 저율 퇴직소득세 &amp; <strong>압류방지 희망통장</strong> 수령</td></tr>
+</tbody></table>
+<p>철거비 증빙 서류와 폐업 체크리스트는 <a href="/bible/hope-return-package-closure">희망리턴패키지 600만 원 &amp; 폐업 바이블</a>에서, 바뀐 15년 특례보증 전후 비교는 <a href="/policy-radar">정책·금리 변화 레이더</a>에서 확인하세요.</p>`;
+
+  const faq = [
+    { q: '건물주가 빨리 비워달라고 해서 철거부터 먼저 끝냈는데 희망리턴 600만 원을 받을 수 있나요?', a: '받을 수 없습니다. 희망리턴패키지 점포철거비 지원은 반드시 철거 착공 전 소상공인24에 신청해 전담 인력의 철거 전 현장 확인과 사전 승인이 떨어진 뒤 공사를 시작해야 지급됩니다.' },
+    { q: '희망리턴패키지 철거비 지원에 부가가치세 10%도 포함되나요?', a: '아닙니다. 부가가치세는 국비 지원 대상에서 제외되므로 공급가액 기준으로 전용면적 평당 단가 및 최대 600만 원 한도까지 지원되며, 부가세 10%와 한도 초과분은 사업자 본인 부담입니다.' },
+    { q: '권리금을 받을 때 왜 8.8%를 떼고 받나요? 돌려받을 수도 있나요?', a: '소득세법상 점포 권리금은 기타소득으로 분류되어 60%를 필요경비로 자동 공제한 뒤 나머지 40%에 22%(지방세 포함) 세율을 곱한 8.8%를 양수인이 원천징수합니다. 당해 매장 영업이 적자(결손)였다면 다음 해 5월 종합소득세 합산 신고 시 원천징수된 8.8% 세금의 상당액을 환급받을 수 있습니다.' },
+    { q: '지역신보 15년 분할상환 특례는 연체가 찍힌 뒤에도 신청되나요?', a: '안 됩니다. 이자 연체나 국세·지방세 체납이 발생하기 전 정상 상환 중인 상태에서 만기 도래 전·폐업 시점에 신청해야 최대 15년(2년 거치 후 13년 분할) 및 고객 보증료 전액 정부 지원 혜택을 받을 수 있습니다.' }
+  ];
+  return pageShell(calc, q, form, out, guide, faq, ctx.byCategory['policy-funds-grants'] || [], `※ 중소벤처기업부 희망리턴패키지 공고·신용보증재단중앙회 15년 특례·소득세법 제21조 반영 (검증일 ${facts.VERIFIED_AT})`, { r });
+}
+
 function index() {
   const crumbs = [{ name: '홈', path: '/' }, { name: '전체 시뮬레이터', path: '/calculators' }];
   const master = CALCULATORS[0];
@@ -568,9 +756,9 @@ function index() {
     { q: '계산 결과에 부가가치세와 종합소득세, 4대보험도 반영되나요?', a: '반영됩니다. 단순 매출에서 재료비만 빼는 개략식 계산이 아니라 일반·간이과세 부가가치세, 신용카드 발행세액공제(1.3%), 8단계 종합소득세 누진세율, 주 15시간 이상 근무 시 발생하는 주휴수당과 사업주 부담 4대보험 요율을 현행 및 차기 확정 고시 기준으로 정밀 산출합니다.' }
   ];
   const body = `<div class="container">${breadcrumbHtml(crumbs)}
-<header class="page-head"><span class="eyebrow">${icon('sliders', 16)} BoozaThink 시뮬레이터 허브</span><h1>창업 풀코스부터 상황별 정밀 계산까지</h1><p class="lead">처음 창업하는 분을 위한 12개월 계절 손익 풀코스 설계부터, 운영 중 상황별로 즉시 점검하는 6대 정밀 계산기까지 한곳에 모았습니다.</p>${freeOpenBanner('hero')}</header>
+<header class="page-head"><span class="eyebrow">${icon('sliders', 16)} BoozaThink 시뮬레이터 허브</span><h1>창업 풀코스부터 상황별 정밀 계산까지</h1><p class="lead">처음 창업하는 분을 위한 12개월 계절 손익 풀코스 설계부터, 프랜차이즈 vs 개인창업 3년 비교, 매장 양도 vs 안전폐업 판독까지 9대 정밀 계산기를 한곳에 모았습니다.</p>${freeOpenBanner('hero')}</header>
 <a class="cat-calc card" href="/calculators/${master.slug}" style="padding:26px;margin-bottom:26px"><span class="ico-box">${icon(master.iconKey, 22)}</span><div><span class="pill">예비창업 · 신규출점 추천</span><h2 style="margin:6px 0 4px;font-size:21px">${esc(master.name)}</h2><p>${esc(master.desc)}</p></div><span class="cc-cta">풀코스 설계 시작 →</span></a>
-<h2 style="font-size:20px;margin:0 0 14px">상황별로 골라 쓰는 6대 정밀 손익·세무 계산기</h2>
+<h2 style="font-size:20px;margin:0 0 14px">상황별로 골라 쓰는 8대 정밀 손익·세무·재기 계산기</h2>
 <div class="calc-grid calc-grid-6">${parts.map((c) => `<a class="calc-card card" href="/calculators/${c.slug}"><span class="ico-box">${icon(c.iconKey, 20)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="cc-cta">계산 시작 →</span></a>`).join('')}</div>
 
 <section class="sec prose" style="margin-top:32px">
@@ -589,4 +777,4 @@ ${faqHtml(faq)}
   return { body, jsonld: [breadcrumbLd(crumbs), { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('/calculators/' + c.slug), name: c.name })) }, faqLd(faq)] };
 }
 
-module.exports = { delivery, seller, policy, labor, vatIncome, storeLease, index, programCards };
+module.exports = { delivery, seller, policy, labor, vatIncome, storeLease, franchiseVsInd, storeExit, index, programCards };

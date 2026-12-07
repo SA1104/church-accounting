@@ -1042,6 +1042,260 @@
     };
   }
 
+  /* ───────── 9. 프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기 ───────── */
+  var FRANCHISE_PRESETS = {
+    coffee: {
+      name: '저가·테이크아웃 커피 (12평)', benchInd: 'cafe',
+      deposit: 3000, frFee: 500, frEdu: 300, frGuar: 200, frInt: 7800, indInt: 5400, indSub: 168,
+      frSales: 2400, indRatio: 82, frCogs: 38, indCogs: 31, varFee: 5.0,
+      frRoyFixed: 25, frRoyPct: 0, frAd: 15, indMkt: 45, rentMaint: 230, labor: 420, frRenew: 0,
+      tip: '저가커피 가맹점은 원두·시럽·컵홀더 본사 필수물류(차액가맹금) 비중으로 원가율이 개인 직거래 대비 5~8%p 높은 경우가 많습니다.'
+    },
+    chicken: {
+      name: '치킨·피자 배달전문 (15평)', benchInd: 'food',
+      deposit: 2000, frFee: 1000, frEdu: 300, frGuar: 300, frInt: 5800, indInt: 3900, indSub: 150,
+      frSales: 3200, indRatio: 78, frCogs: 46, indCogs: 38, varFee: 14.0,
+      frRoyFixed: 0, frRoyPct: 2.0, frAd: 30, indMkt: 75, rentMaint: 170, labor: 380, frRenew: 0,
+      tip: '치킨 프랜차이즈는 브랜드 인지도 덕분에 초기 주문 수는 높지만, 본사 물류원가(44~48%)와 배달앱 중개·배달비(14%+) 이중 공제를 반드시 따져봐야 합니다.'
+    },
+    korean: {
+      name: '한식·분식 홀+배달 (22평)', benchInd: 'food',
+      deposit: 4000, frFee: 1100, frEdu: 400, frGuar: 300, frInt: 9200, indInt: 6400, indSub: 250,
+      frSales: 3600, indRatio: 85, frCogs: 41, indCogs: 34, varFee: 8.0,
+      frRoyFixed: 33, frRoyPct: 1.0, frAd: 20, indMkt: 50, rentMaint: 310, labor: 650, frRenew: 0,
+      tip: '홀 중심 외식업은 평당 본사 지정 인테리어 단가 차이가 초기 투자금 회수 기간을 8~14개월 이상 벌려놓는 핵심 변수입니다.'
+    },
+    unmanned: {
+      name: '무인 아이스크림·사진관·카페 (12평)', benchInd: 'retail',
+      deposit: 2000, frFee: 300, frEdu: 150, frGuar: 100, frInt: 4600, indInt: 3200, indSub: 160,
+      frSales: 1100, indRatio: 90, frCogs: 56, indCogs: 49, varFee: 3.5,
+      frRoyFixed: 15, frRoyPct: 0, frAd: 5, indMkt: 15, rentMaint: 160, labor: 40, frRenew: 0,
+      tip: '무인 매장은 매출 규모가 작아 월 15~25만 원의 고정 로열티와 도매 직거래 원가 차이(5~7%p)가 3년 누적 순수익을 크게 좌우합니다.'
+    }
+  };
+
+  function franchiseVsInd(p) {
+    var bizKey = FRANCHISE_PRESETS[p.biz] ? p.biz : 'coffee';
+    var preset = FRANCHISE_PRESETS[bizKey];
+    var deposit = Math.max(0, n(p.deposit, preset.deposit));
+    var frFee = Math.max(0, n(p.frFee, preset.frFee));
+    var frEdu = Math.max(0, n(p.frEdu, preset.frEdu));
+    var frGuar = Math.max(0, n(p.frGuar, preset.frGuar));
+    var frInt = Math.max(0, n(p.frInt, preset.frInt));
+    var indInt = Math.max(0, n(p.indInt, preset.indInt));
+    var indSub = Math.max(0, Math.min(500, n(p.indSub, preset.indSub)));
+
+    var frSales = Math.max(100, n(p.frSales, preset.frSales));
+    var indRatio = clamp(n(p.indRatio, preset.indRatio), 30, 150);
+    var frCogs = clamp(n(p.frCogs, preset.frCogs), 5, 85);
+    var indCogs = clamp(n(p.indCogs, preset.indCogs), 5, 85);
+    var varFee = clamp(n(p.varFee, preset.varFee), 0, 35);
+
+    var frRoyFixed = Math.max(0, n(p.frRoyFixed, preset.frRoyFixed));
+    var frRoyPct = clamp(n(p.frRoyPct, preset.frRoyPct), 0, 15);
+    var frAd = Math.max(0, n(p.frAd, preset.frAd));
+    var indMkt = Math.max(0, n(p.indMkt, preset.indMkt));
+    var rentMaint = Math.max(0, n(p.rentMaint, preset.rentMaint));
+    var labor = Math.max(0, n(p.labor, preset.labor));
+    var frRenew = Math.max(0, n(p.frRenew, preset.frRenew));
+    var vatOn = String(p.vat) !== '0';
+
+    // 초기 매몰 창업비 (환급받는 상가보증금·이행보증금 제외)
+    var frSunkKRW = (frFee + frEdu + frInt) * 10000;
+    var indSunkKRW = Math.max(0, indInt - indSub) * 10000;
+    var sunkDiffKRW = frSunkKRW - indSunkKRW;
+    var frTotalInitKRW = frSunkKRW + (deposit + frGuar) * 10000;
+    var indTotalInitKRW = indSunkKRW + deposit * 10000;
+
+    var rentKRW = rentMaint * 10000;
+    var laborKRW = labor * 10000;
+
+    // 프랜차이즈 월 손익
+    var frSalesKRW = frSales * 10000;
+    var frCogsKRW = frSalesKRW * (frCogs / 100);
+    var frVarFeeKRW = frSalesKRW * (varFee / 100);
+    var frRoyaltyKRW = frRoyFixed * 10000 + frSalesKRW * (frRoyPct / 100) + frAd * 10000;
+    var frTaxableInKRW = frCogsKRW + frVarFeeKRW + frRoyaltyKRW + rentKRW;
+    var frVatKRW = vatOn ? Math.max(0, (frSalesKRW - frTaxableInKRW) / 11) : 0;
+    var frMonthlyNet = frSalesKRW - frCogsKRW - frVarFeeKRW - frRoyaltyKRW - rentKRW - laborKRW - frVatKRW;
+    var frMarginPct = frSalesKRW > 0 ? (frMonthlyNet / frSalesKRW) * 100 : 0;
+
+    // 개인 독립매장 월 손익
+    var indSalesKRW = frSalesKRW * (indRatio / 100);
+    var indCogsKRW = indSalesKRW * (indCogs / 100);
+    var indVarFeeKRW = indSalesKRW * (varFee / 100);
+    var indMktKRW = indMkt * 10000;
+    var indTaxableInKRW = indCogsKRW + indVarFeeKRW + indMktKRW + rentKRW;
+    var indVatKRW = vatOn ? Math.max(0, (indSalesKRW - indTaxableInKRW) / 11) : 0;
+    var indMonthlyNet = indSalesKRW - indCogsKRW - indVarFeeKRW - indMktKRW - rentKRW - laborKRW - indVatKRW;
+    var indMarginPct = indSalesKRW > 0 ? (indMonthlyNet / indSalesKRW) * 100 : 0;
+
+    // 본사 귀속 숨은 비용(물류 차액가맹금 추정 + 로열티 + 광고분담금, 동일 매출 기준)
+    var hiddenLogisticsGapMonthly = Math.max(0, frSalesKRW * ((frCogs - indCogs) / 100));
+    var totalFrBrandDrain36 = (hiddenLogisticsGapMonthly + frRoyaltyKRW) * 36 + (frFee + frEdu + frRenew) * 10000;
+
+    var frPayback = frMonthlyNet > 0 ? frSunkKRW / frMonthlyNet : null;
+    var indPayback = indMonthlyNet > 0 ? indSunkKRW / indMonthlyNet : null;
+
+    var frRenewKRW = frRenew * 10000;
+    var frNet36 = frMonthlyNet * 36 - frSunkKRW - frRenewKRW;
+    var indNet36 = indMonthlyNet * 36 - indSunkKRW;
+    var winner = indNet36 >= frNet36 ? 'independent' : 'franchise';
+    var diff36 = Math.abs(indNet36 - frNet36);
+
+    // 3년 누적 순수익 역전 손익분기 프랜차이즈 필요 월매출 역산
+    var reqFrMonthlyNet = (indNet36 + frSunkKRW + frRenewKRW) / 36;
+    var cmPreVat = 1 - (frCogs + varFee + frRoyPct) / 100;
+    var fixWithVat = (frRoyFixed + frAd) * 10000 + rentKRW;
+    var breakEvenFrSalesKRW = null;
+    if (cmPreVat > 0.02) {
+      if (vatOn) {
+        var preTaxTarget = (reqFrMonthlyNet + laborKRW) * 1.1 + fixWithVat;
+        breakEvenFrSalesKRW = Math.max(0, preTaxTarget / cmPreVat);
+      } else {
+        breakEvenFrSalesKRW = Math.max(0, (reqFrMonthlyNet + laborKRW + fixWithVat) / cmPreVat);
+      }
+    }
+    var breakEvenSalesMultiple = (breakEvenFrSalesKRW != null && indSalesKRW > 0) ? (breakEvenFrSalesKRW / indSalesKRW) * 100 : null;
+
+    var cum = [];
+    for (var m = 0; m <= 36; m++) {
+      cum.push({
+        m: m,
+        fr: frMonthlyNet * m - frSunkKRW - (m === 36 ? frRenewKRW : 0),
+        ind: indMonthlyNet * m - indSunkKRW
+      });
+    }
+
+    var status = Math.max(frNet36, indNet36) <= 0 ? 'danger' : (Math.max(frNet36, indNet36) >= 50000000 ? 'safe' : 'caution');
+
+    return {
+      biz: bizKey, bizName: preset.name, benchInd: preset.benchInd, tip: preset.tip, vatOn: vatOn,
+      deposit: deposit, frFee: frFee, frEdu: frEdu, frGuar: frGuar, frInt: frInt, indInt: indInt, indSub: indSub, frRenew: frRenew,
+      frSunkKRW: frSunkKRW, indSunkKRW: indSunkKRW, sunkDiffKRW: sunkDiffKRW,
+      frTotalInitKRW: frTotalInitKRW, indTotalInitKRW: indTotalInitKRW,
+      frSalesKRW: frSalesKRW, indSalesKRW: indSalesKRW, indRatio: indRatio,
+      frCogs: frCogs, indCogs: indCogs, varFee: varFee,
+      frRoyaltyKRW: frRoyaltyKRW, indMktKRW: indMktKRW, rentKRW: rentKRW, laborKRW: laborKRW,
+      frVatKRW: frVatKRW, indVatKRW: indVatKRW,
+      frMonthlyNet: frMonthlyNet, indMonthlyNet: indMonthlyNet,
+      frMarginPct: frMarginPct, indMarginPct: indMarginPct,
+      hiddenLogisticsGapMonthly: hiddenLogisticsGapMonthly, totalFrBrandDrain36: totalFrBrandDrain36,
+      frPayback: frPayback, indPayback: indPayback,
+      frNet36: frNet36, indNet36: indNet36, winner: winner, diff36: diff36,
+      breakEvenFrSalesKRW: breakEvenFrSalesKRW, breakEvenSalesMultiple: breakEvenSalesMultiple,
+      cum: cum, status: status
+    };
+  }
+
+  /* ───────── 10. 적자·만기 매장 3갈래 비교기 (그냥 버티기 vs 권리금 양도 vs 정부지원 안전폐업) ───────── */
+  function monthlyAmortPmt(P, annualPct, years) {
+    if (P <= 0 || years <= 0) return 0;
+    var r = (annualPct / 100) / 12;
+    var m = years * 12;
+    if (r <= 0) return P / m;
+    return P * r / (1 - Math.pow(1 + r, -m));
+  }
+
+  function storeExit(p) {
+    var monthlyLoss = Math.max(0, n(p.monthlyLoss, 250));     // 만원 (현재 월 순적자)
+    var remainMonths = clamp(Math.round(n(p.remainMonths, 12)), 1, 36); // 남은 계약 개월
+    var deposit = Math.max(0, n(p.deposit, 3000));            // 상가 임차보증금 (만원)
+    var pyeong = clamp(Math.round(n(p.pyeong, 24)), 3, 150);  // 전용 평수
+    var demoSupply = Math.max(0, n(p.demoSupply, 800));       // 철거 견적 공급가 (만원, VAT 별도)
+    var hopeEligible = String(p.hopeEligible) !== '0';        // 착공 전 희망리턴 사전승인 (최대 600만)
+    var keyMoney = Math.max(0, n(p.keyMoney, 1500));          // 예상 양도 권리금 (만원)
+    var transferWait = clamp(n(p.transferWait, 3), 0, 18);    // 양수인 매칭 대기 개월
+    var brokerPct = clamp(n(p.brokerPct, 5), 0, 15);          // 권리금 양도 중개·컨설팅 수수료율 (%)
+    var guarLoan = Math.max(0, n(p.guarLoan, 5000));          // 지역신보 보증부 대출 잔액 (만원)
+    var umbrella = Math.max(0, n(p.umbrella, 1200));          // 노란우산 누적 납입 원금 (만원)
+
+    var lossMonthlyKRW = monthlyLoss * 10000;
+    var depositKRW = deposit * 10000;
+    var umbrellaKRW = umbrella * 10000;
+    var guarLoanKRW = guarLoan * 10000;
+
+    // 1) 철거비 & 희망리턴패키지 (공급가 기준 평당 한도·최대 600만원, 부가세 10%는 자부담)
+    var demoSupplyKRW = demoSupply * 10000;
+    var demoVatKRW = Math.round(demoSupplyKRW * 0.10);
+    var demoTotalKRW = demoSupplyKRW + demoVatKRW;
+    var hopeCapByPyeongKRW = Math.min(6000000, pyeong * 250000); // 전용 평당 최대 25만~최대 600만원 한도 반영 (24평 이상 600만 풀한도)
+    var hopeGrantKRW = hopeEligible ? Math.min(demoSupplyKRW, hopeCapByPyeongKRW) : 0;
+    var demoSelfPayKRW = demoTotalKRW - hopeGrantKRW;
+    var demoPaybackMonths = lossMonthlyKRW > 0 ? (demoSelfPayKRW / lossMonthlyKRW) : 0;
+
+    // 2) 권리금 기타소득세 원천징수 (60% 필요경비 의제 -> 과세대상 40% × 22%(국세20%+지방세2%) = 8.8%)
+    var keyMoneyKRW = keyMoney * 10000;
+    var keyTaxWithheldKRW = Math.round(keyMoneyKRW * 0.088);
+    var keySeparateTaxOk = keyMoneyKRW <= 7500000; // 기타소득금액 300만원(권리금 750만원) 이하 분리과세 선택 가능
+    var brokerFeeKRW = Math.round(keyMoneyKRW * (brokerPct / 100));
+    var netKeyMoneyKRW = Math.max(0, keyMoneyKRW - keyTaxWithheldKRW - brokerFeeKRW);
+
+    // 3) 3갈래 순회수 가용 현금 비교 (보증금 + 노란우산 + 권리금실수령 - 대기/누적적자 - 철거실부담)
+    // 경로 A: 남은 계약기간 그냥 버티다 만기 일반폐업 (선철거·미신청 가정)
+    var holdLossKRW = lossMonthlyKRW * remainMonths;
+    var avgDelay167LossKRW = Math.round(lossMonthlyKRW * 16.7); // 중기중앙회 평균 폐업지연 16.7개월 비교용
+    var pathACashKRW = depositKRW + umbrellaKRW - holdLossKRW - demoTotalKRW;
+    var pathAAfterLumpDebtKRW = pathACashKRW - guarLoanKRW;
+
+    // 경로 B: transferWait 개월 대기 후 권리금 받고 양도 (원상복구 철거 면제)
+    var waitLossKRW = Math.round(lossMonthlyKRW * transferWait);
+    var pathBCashKRW = depositKRW + umbrellaKRW + netKeyMoneyKRW - waitLossKRW;
+
+    // 경로 C: 즉시 정석 순서 안전폐업 (착공 전 희망리턴 + 연체 전 15년 특례 + 노란우산 압류방지 희망통장)
+    var pathCCashKRW = depositKRW + umbrellaKRW - demoSelfPayKRW;
+
+    // 4) 지역신보 폐업 특례보증: 종전 최대 7년(4.2% + 연 보증료 0.9%) vs 개편 최대 15년(앞 2년 거치 3.5% 이자만 + 이후 13년 분할 + 고객 보증료 0원)
+    var pmt7yrKRW = monthlyAmortPmt(guarLoanKRW, 4.2, 7);
+    var oldAnnualGuarFeeKRW = Math.round(guarLoanKRW * 0.009);
+    var pmt15yrGraceKRW = Math.round(guarLoanKRW * (0.035 / 12));
+    var pmt15yrAmortKRW = monthlyAmortPmt(guarLoanKRW, 3.5, 13);
+    var first2YrMonthlyReliefKRW = Math.max(0, (pmt7yrKRW + oldAnnualGuarFeeKRW / 12) - pmt15yrGraceKRW);
+
+    // 5) 손익분기 최소 권리금 역산: pathBCash >= pathCCash 가 되려면 netKeyMoney - waitLoss >= -demoSelfPay
+    var netTakeRate = Math.max(0.05, 1 - 0.088 - (brokerPct / 100));
+    var rawNeedNetKey = waitLossKRW - demoSelfPayKRW;
+    var breakEvenKeyMoneyKRW = rawNeedNetKey > 0 ? Math.ceil(rawNeedNetKey / netTakeRate) : 0;
+
+    // 최적 경로 판정
+    var bestKey = 'safe_close';
+    var bestCashKRW = pathCCashKRW;
+    if (pathBCashKRW > bestCashKRW && pathBCashKRW >= pathACashKRW) {
+      bestKey = 'transfer';
+      bestCashKRW = pathBCashKRW;
+    } else if (pathACashKRW > bestCashKRW && pathACashKRW > pathBCashKRW) {
+      bestKey = 'hold';
+      bestCashKRW = pathACashKRW;
+    }
+    var bestLabel = bestKey === 'transfer'
+      ? '권리금 양도 우위 (' + transferWait + '개월 내 양수인 매칭 시)'
+      : (bestKey === 'safe_close' ? '즉시 정석 안전폐업 우위 (희망리턴 + 15년 특례)' : '계약 만기까지 영업 유지');
+    var cashSavedVsHoldKRW = bestCashKRW - pathACashKRW;
+
+    var status = bestKey === 'safe_close' ? (lossMonthlyKRW >= 2000000 ? 'danger' : 'caution') : 'safe';
+
+    return {
+      monthlyLoss: monthlyLoss, remainMonths: remainMonths, deposit: deposit, pyeong: pyeong,
+      demoSupply: demoSupply, hopeEligible: hopeEligible, keyMoney: keyMoney,
+      transferWait: transferWait, brokerPct: brokerPct, guarLoan: guarLoan, umbrella: umbrella,
+      lossMonthlyKRW: lossMonthlyKRW, depositKRW: depositKRW, umbrellaKRW: umbrellaKRW, guarLoanKRW: guarLoanKRW,
+      demoSupplyKRW: demoSupplyKRW, demoVatKRW: demoVatKRW, demoTotalKRW: demoTotalKRW,
+      hopeCapByPyeongKRW: hopeCapByPyeongKRW, hopeGrantKRW: hopeGrantKRW, demoSelfPayKRW: demoSelfPayKRW,
+      demoPaybackMonths: demoPaybackMonths,
+      keyMoneyKRW: keyMoneyKRW, keyTaxWithheldKRW: keyTaxWithheldKRW, keySeparateTaxOk: keySeparateTaxOk,
+      brokerFeeKRW: brokerFeeKRW, netKeyMoneyKRW: netKeyMoneyKRW,
+      holdLossKRW: holdLossKRW, avgDelay167LossKRW: avgDelay167LossKRW, waitLossKRW: waitLossKRW,
+      pathACashKRW: pathACashKRW, pathAAfterLumpDebtKRW: pathAAfterLumpDebtKRW,
+      pathBCashKRW: pathBCashKRW, pathCCashKRW: pathCCashKRW,
+      pmt7yrKRW: pmt7yrKRW, oldAnnualGuarFeeKRW: oldAnnualGuarFeeKRW,
+      pmt15yrGraceKRW: pmt15yrGraceKRW, pmt15yrAmortKRW: pmt15yrAmortKRW,
+      first2YrMonthlyReliefKRW: first2YrMonthlyReliefKRW,
+      breakEvenKeyMoneyKRW: breakEvenKeyMoneyKRW,
+      bestKey: bestKey, bestLabel: bestLabel, bestCashKRW: bestCashKRW,
+      cashSavedVsHoldKRW: cashSavedVsHoldKRW, status: status
+    };
+  }
+
   /* ───────── 인라인 미니 계산기 ───────── */
   function fmt(v, d) {
     if (v == null || !Number.isFinite(v)) return '-';
@@ -1197,6 +1451,30 @@
         var altFee = P * (v.alt / 100);
         return [['연환산 실질금리(APR)', pct(apr, 2), apr >= 12 ? 'bad' : (apr >= 7 ? 'warn' : 'good')], ['반복 이용 시 연 수수료', won(annFee), 'bad'], ['저금리 한도대출 연 이자', won(altFee), 'good'], ['전환 시 연간 절감액', won(Math.max(0, annFee - altFee)), 'good']];
       }
+    },
+    'exit-keymoney': {
+      inputs: [['loss', '현재 월 적자', 50, 1000, 50, '만원'], ['wait', '권리금 양도 대기기간', 1, 12, 1, '개월'], ['demo', '철거 견적(공급가)', 200, 2000, 50, '만원'], ['key', '예상 양도 권리금', 0, 10000, 100, '만원']],
+      calc: function (v) {
+        var r = storeExit({ monthlyLoss: v.loss, transferWait: v.wait, demoSupply: v.demo, keyMoney: v.key, pyeong: 24, hopeEligible: 1, brokerPct: 5 });
+        return [
+          ['권리금 실수령(세금8.8%+복비 차감)', won(r.netKeyMoneyKRW)],
+          ['희망리턴 600만 적용 철거 자부담', won(r.demoSelfPayKRW), 'good'],
+          ['안전폐업보다 유리한 최소 권리금', won(r.breakEvenKeyMoneyKRW), 'warn'],
+          ['유리한 선택', r.pathBCashKRW >= r.pathCCashKRW ? '권리금 양도 (+' + won(r.pathBCashKRW - r.pathCCashKRW) + ')' : '즉시 안전폐업 (+' + won(r.pathCCashKRW - r.pathBCashKRW) + ')', 'good']
+        ];
+      }
+    },
+    'franchise-vs-ind': {
+      inputs: [['frSales', '가맹점 예상 월매출', 1000, 8000, 100, '만원'], ['indRatio', '개인매장 매출 비율', 50, 120, 2, '%'], ['frCogs', '가맹점 원가율(물류포함)', 25, 65, 1, '%'], ['indCogs', '개인 직거래 원가율', 20, 60, 1, '%']],
+      calc: function (v) {
+        var r = franchiseVsInd({ biz: 'coffee', frSales: v.frSales, indRatio: v.indRatio, frCogs: v.frCogs, indCogs: v.indCogs });
+        return [
+          ['가맹점 3년 회수후 순현금', won(r.frNet36), r.frNet36 >= r.indNet36 ? 'good' : 'warn'],
+          ['개인매장 3년 회수후 순현금', won(r.indNet36), r.indNet36 >= r.frNet36 ? 'good' : 'warn'],
+          ['3년 본사 귀속 총비용(물류차액+로열티)', won(r.totalFrBrandDrain36), 'bad'],
+          ['3년 최종 승자', (r.winner === 'independent' ? '개인매장 +' : '가맹점 +') + won(r.diff36), 'good']
+        ];
+      }
     }
   };
 
@@ -1211,8 +1489,10 @@
   return {
     WEEKS: WEEKS, WAGE_YEARS: WAGE_YEARS, MIN_WAGE_2026: MIN_WAGE_2026, MIN_WAGE_2027: MIN_WAGE_2027, INS: INS, INS_TOTAL: INS_TOTAL,
     DELIVERY_PLANS: DELIVERY_PLANS, DELIVERY_BIZ_SPECS: DELIVERY_BIZ_SPECS, MARKETS: MARKETS, VAT_INDS: VAT_INDS, LEASE_CAPS: LEASE_CAPS, REGION_GUARANTEE: REGION_GUARANTEE,
+    FRANCHISE_PRESETS: FRANCHISE_PRESETS,
     STARTUP_REGIONS: STARTUP_REGIONS, GROUP_LOCATION_REC: GROUP_LOCATION_REC, defaultCategoriesForProfile: defaultCategoriesForProfile,
     delivery: delivery, seller: seller, policy: policy, labor: labor, vatIncome: vatIncome, storeLease: storeLease,
+    franchiseVsInd: franchiseVsInd, storeExit: storeExit,
     startupMaster: startupMaster, loanDiagnose: loanDiagnose,
     weeklyPay: weeklyPay, staffMonthly: staffMonthly, amortInterest: amortInterest, progressiveTax: progressiveTax,
     MINI: MINI, mini: mini, fmt: fmt, won: won, pct: pct, manwon: manwon

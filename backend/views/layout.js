@@ -19,10 +19,12 @@ const CALCULATORS = [
   { slug: 'labor-automation', short: '주휴수당 절벽 · 무인화 회수', name: '알바 주휴수당 15시간 절벽 vs 테이블오더·키오스크 원금회수 계산기', iconKey: 'clock', desc: '최신 최저임금·4대보험 고시 기준 주 15시간 인건비 절벽과 무인기기 도입 시 원금회수 개월 수를 비교합니다.', category: 'labor-tax-franchise' },
   { slug: 'vat-income-tax', short: '부가세 · 종소세 · 세후 실수령', name: '개인사업자 부가세(간이·일반) & 종합소득세·노란우산 실수령 계산기', iconKey: 'tax', desc: '간이·일반 부가세 비교부터 종합소득세 8단계 세율, 노란우산 절세액, 세후 월 실수령액까지 통합 계산합니다.', category: 'labor-tax-franchise' },
   { slug: 'store-rent-breakeven', short: '상가 환산보증금 · 손익분기', name: '상가 월세·환산보증금 5% 상한 판독 & 매장 손익분기점·권리금 회수 계산기', iconKey: 'store', desc: '상가임대차보호법 환산보증금(5% 상한 여부), 일매출 손익분기점(BEP), 권리금·시설비 회수 기간을 진단합니다.', category: 'delivery-store-profit' },
+  { slug: 'franchise-vs-independent', short: '프랜차이즈 vs 개인창업 3년 비교', name: '프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기', iconKey: 'layers', desc: '가맹비·본사 물류마진(차액가맹금)·로열티·인테리어 비용을 모두 반영해 3년 뒤 통장에 어디가 더 남는지 비교합니다.', category: 'labor-tax-franchise' },
+  { slug: 'store-exit-turnaround', short: '버티기 · 권리금양도 · 안전폐업 비교', name: '적자·만기 매장 버티기 vs 권리금 양도 vs 희망리턴·15년 분할 안전폐업 비교기', iconKey: 'shield', desc: '권리금 세금(8.8%)·양도 대기 적자와 희망리턴 철거비 600만원·지역신보 15년 특례 중 현금이 가장 많이 남는 선택을 역산합니다.', category: 'policy-funds-grants' },
   { slug: 'policy-funds', short: '정책자금 · 저금리 대환 매칭', name: '소상공인 정책자금 · 4.5% 대환대출 · 스마트상점 보조금 매칭기', iconKey: 'bank', desc: '업종·업력·매출 조건에 맞는 정책자금을 매칭하고 고금리 대환 이자 절감액과 보조금 자부담을 계산합니다.', category: 'policy-funds-grants' }
 ];
 
-const ASSET_V = '20261202a';
+const ASSET_V = '20261207b';
 const DEFAULT_ADSENSE_CLIENT = 'ca-pub-3437939703644829';
 const DEFAULT_NAVER_VERIFICATION = '27265533a7799520006f9152a715533ca129b6e3';
 
@@ -131,6 +133,7 @@ function gnb(categories, current) {
       </ul>
     </nav>
     <div class="gnb-actions">
+      <button class="gnb-search-btn" id="search-toggle" type="button" aria-label="계산기 및 가이드 통합 검색" title="통합 검색 (단축키 / 또는 Ctrl+K)">${icon('search', 16)}<span class="gnb-search-lbl">검색</span><kbd class="gnb-kbd">/</kbd></button>
       <button class="icon-btn" id="theme-toggle" type="button" aria-label="다크 모드 전환" title="라이트/다크 모드"><span class="i-sun">${icon('sun', 17)}</span><span class="i-moon">${icon('moon', 17)}</span></button>
       <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gnb-nav">☰</button>
     </div>
@@ -163,7 +166,7 @@ function footer(categories) {
     <div class="f-col"><h3>기준 자료 · 이용 안내</h3><ul><li><a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 · 부자생각</a></li><li><a href="/datasets">업종별 평균 비용 · 세율 기준표</a></li><li><a href="/about">서비스 소개 & 데이터 원칙</a></li><li><a href="/privacy-policy">개인정보처리방침</a></li><li><a href="/terms-of-service">이용약관 · 면책고지</a></li><li><a href="/contact">제휴 · 오류 제보</a></li></ul></div>
   </div>
   <div class="footer-src">
-    <p><strong>공식 데이터 출처 및 각주</strong> · 소상공인시장진흥공단 · 공정거래위원회 · 국세청 · 고용노동부(현행 및 차기 확정 최저임금 고시 반영) · 한국은행·은행연합회·금융투자협회 공시 지표 · 법제처(상가건물 임대차보호법) · 중소기업중앙회 (최신 검증 기준일 ${facts.VERIFIED_AT} · 77개 핵심 수식 자동 검산 완료)</p>
+    <p><strong>공식 데이터 출처 및 각주</strong> · 소상공인시장진흥공단 · 공정거래위원회 · 국세청 · 고용노동부(현행 및 차기 확정 최저임금 고시 반영) · 한국은행·은행연합회·금융투자협회 공시 지표 · 법제처(상가건물 임대차보호법) · 중소기업중앙회 (최신 검증 기준일 ${facts.VERIFIED_AT} · 100개 핵심 수식 자동 검산 완료)</p>
     <p class="f-legal">본 플랫폼의 시뮬레이션 결과는 최신 공개 법령·고시 요율에 기반한 참고용 추정치이며 세무·노무·법률·금융 자문이나 대출 승인을 보장하지 않습니다. 중요한 의사결정 전에는 반드시 계약서·공고문 확인 및 전문가 상담을 진행하세요. · <a href="/about">소개</a> · <a href="/privacy-policy">개인정보처리방침</a> · <a href="/terms-of-service">이용약관</a> · <a href="/contact">문의</a></p>
     <p class="f-copy">© ${year} BoozaThink Lab. Crafted with field experience & precision modeling.</p>
   </div>
@@ -259,6 +262,25 @@ ${opts.skipAnalytics ? '' : seasonBar()}
 ${opts.body}
 </main>
 ${footer(categories)}
+<div class="bt-search-backdrop" id="bt-search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bt-search-title">
+  <div class="bt-search-panel card">
+    <div class="bt-search-head">
+      ${icon('search', 18)}
+      <input type="search" id="bt-search-input" placeholder="무엇이 궁금하신가요? (예: 폐업 15년, 권리금 세금, 프랜차이즈, 주휴수당, 노란우산, 배민...)" aria-label="부자생각 통합 키워드 검색" autocomplete="off">
+      <button type="button" class="btn-xs" id="bt-search-close">닫기 (ESC)</button>
+    </div>
+    <div class="bt-search-tags" id="bt-search-tags">
+      <span class="bt-tag-hint">인기 검색:</span>
+      <button type="button" class="chip" data-q="폐업 15년">폐업 15년·철거 600만</button>
+      <button type="button" class="chip" data-q="권리금">권리금 세금·양도</button>
+      <button type="button" class="chip" data-q="프랜차이즈">프랜차이즈 vs 개인</button>
+      <button type="button" class="chip" data-q="주휴수당">주휴수당 15시간</button>
+      <button type="button" class="chip" data-q="노란우산">노란우산 600만</button>
+      <button type="button" class="chip" data-q="대환">4.5% 대환대출</button>
+    </div>
+    <div class="bt-search-results" id="bt-search-results" role="listbox" aria-id="bt-search-title"></div>
+  </div>
+</div>
 <script src="/js/app.js?v=${ASSET_V}" defer></script>
 ${analyticsScript}
 ${scripts}

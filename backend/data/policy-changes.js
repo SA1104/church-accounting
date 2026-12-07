@@ -6,7 +6,7 @@
  * - 주의: 유튜브 제목·썸네일·훅 문구에는 플랫폼 스팸 오인 단어(무료·이벤트·할인·특가 등)를 절대 사용하지 않는다.
  */
 
-const RADAR_VERIFIED_AT = '2026-12-03';
+const RADAR_VERIFIED_AT = '2026-12-07';
 
 const RADAR_CATEGORIES = [
   { id: 'all', label: '전체 변화 (8건)' },

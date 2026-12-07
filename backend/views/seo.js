@@ -161,7 +161,7 @@ function llms(ctx) {
 - [업종별 비용 · 법정 세율 · 금리 요약 기준표](${abs('/datasets')})
 - [필요한 계산기 신청 · 투표](${abs('/requests')})
 
-## 7대 실전 시뮬레이터
+## 9대 실전 시뮬레이터
 ${CALCULATORS.map((c) => `- [${c.name}](${abs('/calculators/' + c.slug)}): ${c.desc}`).join('\n')}
 
 ## 카테고리

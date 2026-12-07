@@ -1,6 +1,8 @@
 'use strict';
 const { esc, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SITE, freeOpenBanner } = require('./layout');
 const { icon } = require('./icons');
+const { SEED_TOOL_IDEAS } = require('../data/tool-requests-seed');
+const LAUNCHED_MAP = Object.fromEntries(SEED_TOOL_IDEAS.filter((x) => x.launchedHref).map((x) => [x.slug, x.launchedHref]));
 
 function requestsView(items) {
   const list = Array.isArray(items) ? items : [];
@@ -31,21 +33,31 @@ function requestsView(items) {
     <p class="sec-desc">많은 사장님이 공감해 주신 순서대로 먼저 제작해 공개합니다. 필요한 항목의 버튼을 눌러 순위를 올려주세요.</p>
 
     <div class="req-grid" id="vote-list">
-      ${list.map((it, idx) => `
+      ${list.map((it, idx) => {
+        const launchedHref = LAUNCHED_MAP[it.slug] || (it.status === 'launched' ? '/calculators' : '');
+        const isLaunched = Boolean(launchedHref || it.status === 'launched');
+        const statusHtml = isLaunched
+          ? `<span class="req-launched-badge">${icon('check', 13)} 제작 완료 · 정식 오픈!</span>`
+          : (it.status === 'building' ? '<span class="fit">차기 우선 제작 진행 중</span>' : '<span style="font-size:12px;color:var(--text-3);font-weight:700">공감 모으는 중</span>');
+        const footHtml = isLaunched
+          ? `<a class="btn btn-primary" href="${esc(launchedHref)}" style="width:100%">완성된 계산기 바로 열기 (${Number(it.votes || 0).toLocaleString('ko-KR')}명 공감 반영) →</a>`
+          : `<button type="button" class="btn btn-vote" data-vote-btn="${esc(it.slug)}">
+              <span>나도 이 계산기 필요해요</span>
+              <strong class="tnum" data-vote-cnt="${esc(it.slug)}">+${Number(it.votes || 0).toLocaleString('ko-KR')}</strong>
+            </button>`;
+        return `
       <article class="card req-card" data-req-card="${esc(it.slug)}">
         <div class="req-card-top">
           <span class="pill">${idx + 1}위 · ${esc(it.category_label)}</span>
-          ${it.status === 'building' ? '<span class="fit">우선 제작 진행 중</span>' : '<span style="font-size:12px;color:var(--text-3);font-weight:700">공감 모으는 중</span>'}
+          ${statusHtml}
         </div>
         <h3>${esc(it.title)}</h3>
         <p>${esc(it.desc_text)}</p>
         <div class="req-card-foot">
-          <button type="button" class="btn btn-vote" data-vote-btn="${esc(it.slug)}">
-            <span>나도 이 계산기 필요해요</span>
-            <strong class="tnum" data-vote-cnt="${esc(it.slug)}">+${Number(it.votes || 0).toLocaleString('ko-KR')}</strong>
-          </button>
+          ${footHtml}
         </div>
-      </article>`).join('')}
+      </article>`;
+      }).join('')}
     </div>
   </section>
 

@@ -15,7 +15,7 @@ let Pool = null;
 try { ({ Pool } = require('pg')); } catch (e) { Pool = null; }
 
 const TARGET_PROJECT_REF = 'feifwkwxqpipyozgqcfg';
-const CALCS = ['startup-master', 'delivery-margin', 'seller-roas', 'policy-funds', 'labor-automation', 'vat-income-tax', 'store-rent-breakeven', 'loan-diagnose'];
+const CALCS = ['startup-master', 'delivery-margin', 'seller-roas', 'policy-funds', 'labor-automation', 'vat-income-tax', 'store-rent-breakeven', 'franchise-vs-independent', 'store-exit-turnaround', 'loan-diagnose'];
 const METRICS = {
   'startup-master': { col: 'net_margin_pct', label: '세후 순수익률', unit: '%', higherIsBetter: true, seed: { mean: 17.5, sd: 6.8 } },
   'delivery-margin': { col: 'net_margin_pct', label: '순마진율', unit: '%', higherIsBetter: true, seed: { mean: 16.8, sd: 7.5 } },
@@ -24,6 +24,8 @@ const METRICS = {
   'labor-automation': { col: 'payback_months', label: '원금회수 기간', unit: '개월', higherIsBetter: false, seed: { mean: 9.4, sd: 4.2 } },
   'vat-income-tax': { col: 'eff_tax_rate', label: '매출 대비 총세부담률', unit: '%', higherIsBetter: false, seed: { mean: 8.6, sd: 3.8 } },
   'store-rent-breakeven': { col: 'rent_ratio_pct', label: '매출 대비 임차료율', unit: '%', higherIsBetter: false, seed: { mean: 11.8, sd: 4.5 } },
+  'franchise-vs-independent': { col: 'payback_months', label: '초기 창업비 회수기간', unit: '개월', higherIsBetter: false, seed: { mean: 19.5, sd: 6.4 } },
+  'store-exit-turnaround': { col: 'monthly_saving_krw', label: '정리·양도 현금 방어액', unit: '원', higherIsBetter: true, seed: { mean: 18500000, sd: 9500000 } },
   'loan-diagnose': { col: 'monthly_saving_krw', label: '추정 추가 한도', unit: '만원', higherIsBetter: true, seed: { mean: 6500, sd: 3200 } }
 };
 const INDUSTRIES = ['food', 'cafe', 'retail', 'online', 'mfg', 'service', 'rent', 'etc'];
@@ -48,7 +50,7 @@ const DDL_STEPS = [
   `ALTER TABLE public.biz_simulator_runs ADD COLUMN IF NOT EXISTS rent_ratio_pct NUMERIC(8,2)`,
   `ALTER TABLE public.biz_simulator_runs ADD COLUMN IF NOT EXISTS meta JSONB NOT NULL DEFAULT '{}'::jsonb`,
   `ALTER TABLE public.biz_simulator_runs DROP CONSTRAINT IF EXISTS biz_simulator_runs_calculator_check`,
-  `ALTER TABLE public.biz_simulator_runs ADD CONSTRAINT biz_simulator_runs_calculator_check CHECK (calculator IN ('startup-master','delivery-margin','seller-roas','policy-funds','labor-automation','vat-income-tax','store-rent-breakeven','loan-diagnose'))`,
+  `ALTER TABLE public.biz_simulator_runs ADD CONSTRAINT biz_simulator_runs_calculator_check CHECK (calculator IN ('startup-master','delivery-margin','seller-roas','policy-funds','labor-automation','vat-income-tax','store-rent-breakeven','franchise-vs-independent','store-exit-turnaround','loan-diagnose'))`,
   `CREATE INDEX IF NOT EXISTS biz_simulator_runs_calc_ind_idx ON public.biz_simulator_runs (calculator, industry, created_at DESC)`,
 
   `CREATE TABLE IF NOT EXISTS public.biz_page_events (
@@ -239,7 +241,8 @@ async function seedCuratedTools() {
        ON CONFLICT (slug) DO UPDATE SET
          category_label = EXCLUDED.category_label,
          title = EXCLUDED.title,
-         desc_text = EXCLUDED.desc_text`,
+         desc_text = EXCLUDED.desc_text,
+         status = EXCLUDED.status`,
       [it.slug, it.categoryLabel, it.title, it.desc, it.baseVotes, it.status]
     );
   }
@@ -583,7 +586,7 @@ async function collectEvent(payload, reqMeta) {
   const refInfo = classifyReferrer(payload.ref, utmSource);
   const refSource = refInfo.source === 'internal' ? 'direct' : refInfo.source;
   const pageType = classifyPageType(rawPath);
-  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
+  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'share_summary', 'site_search', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
   const eventName = mode === 'action' && ALLOWED_EVENTS.includes(payload.event) ? payload.event : 'pageview';
   const VALID_PERSONAS = ['first-founder', 'delivery-owner', 'ecommerce-seller', 'growth-borrower', 'unmanned-njob', 'tax-reboot-owner'];
   const effectivePath = (eventName === 'persona_pick' && VALID_PERSONAS.includes(payload.persona))

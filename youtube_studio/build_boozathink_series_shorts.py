@@ -680,6 +680,79 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep11": {
+        "out_dir": STUDIO_DIR / "output" / "ep11_closure_order_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep11_shorts",
+        "mp4_name": "BOOZATHINK_EP11_Closure_Order_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP11_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP11_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  안전 폐업 황금 순서 3단계",
+            "부자생각  ·  연체 전 내 매장 5초 매칭",
+        ],
+        "scenes": [
+            {
+                "id": "ep11_s1_closure_delay_shock",
+                "asset": ASSETS_DIR / "ep11_s1_closure_delay_shock.jpg",
+                "voice": (
+                    "매달 적자가 나는데도 가게 문을 닫기까지 평균 십육점칠 개월이 걸린다는 통계 보셨나요? "
+                    "철거비 팔백팔십만 원과 보증재단 오천만 원 한 번에 갚으라 할까 봐 못 닫는 건데, 철거부터 먼저 하고 연체 찍힌 뒤에 가면 지원금이 전부 영 원이 됩니다!"
+                ),
+                "step_tag": "부자생각 안전 퇴로 · EP.11",
+                "headline": "적자 가게 접는데 <span class='hl'>5,880만 원</span> 공포?!<br>순서 거꾸로 밟으면 <span class='hl'>지원금 0원</span> 탈락!",
+                "bubble": "“건물주 재촉에 철거업자부터 불렀다가 희망리턴 철거비 600만 원을 한 푼도 못 받았어요!”",
+                "note_badge": "16.7개월 폐업 지연 탈출",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "선철거·연체 후 방문 = 0원 vs 정석 순서 = 600만+15년!",
+                "note_body": "월 250만 원 적자로 16.7개월 버티면 4,175만 원 생돈이 추가로 증발합니다.",
+                "sub_first": ("적자인데도 문을 못 닫고 16.7개월!", "철거비·보증대출 일시상환 공포 때문인데"),
+                "sub_second": ("철거부터 하고 연체 찍힌 뒤 찾아가면", "지원금 600만 원과 분할상환이 다 막힙니다!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep11_s2_golden_3step_order",
+                "asset": ASSETS_DIR / "ep11_s2_golden_3step_order.jpg",
+                "voice": (
+                    "살아나는 정석 순서는 딱 세 단계입니다! 첫째, 망치 대기 전에 철거 견적서만 받아 희망리턴패키지 최대 육백만 원 사전 승인을 먼저 받으세요. "
+                    "둘째, 단 하루도 연체가 찍히기 전에 지역신보 폐업 특례를 신청하면 종전 칠 년이던 상환이 최대 십오 년으로 늘고, 앞 이 년은 월 이자 십오만 원대만 내며 보증료도 정부가 전액 내줍니다! "
+                    "셋째, 노란우산은 폐업 사유로 청구해 압류방지 희망통장으로 지키세요!"
+                ),
+                "step_tag": "황금 폐업·재기 순서 3단계",
+                "headline": "① 착공 전 <span class='hl'>600만</span> 승인 ② 연체 전 <span class='hl'>15년</span><br>③ 노란우산 <span class='hl'>희망통장</span> 종잣돈 보호!",
+                "bubble": "“7년이던 상환이 15년으로 늘고 앞 2년은 월 이자 15만 원에 보증료까지 0원이군요!”",
+                "note_badge": "개편 특례 핵심 3단계",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "보증 5,000만 원: 앞 2년 월 약 14.6만(이자만) + 보증료 0원",
+                "note_body": "단 하루라도 연체·체납이 찍히기 전에 만기 30일 전 먼저 접수하는 것이 생명입니다.",
+                "sub_first": ("1단계 착공 전 희망리턴 600만 원 승인!", "2단계 연체 전 15년 분할+보증료 0원!"),
+                "sub_second": ("3단계 노란우산 폐업 사유 희망통장으로", "압류 걱정 없이 재기 종잣돈을 지키세요!"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep11_s3_radar_policy_check",
+                "asset": ASSETS_DIR / "ep11_s3_radar_policy_check.jpg",
+                "voice": (
+                    "사점오 퍼센트 대환으로 적자를 줄여 더 버틸 매장인지, 희망리턴과 십오 년 특례로 출혈을 멈출 시점인지 고민되시죠? "
+                    "연체 찍히기 전에 검색창에 부자생각을 쳐서 내 매장 안전 순서부터 오 초 만에 확인하세요!"
+                ),
+                "step_tag": "버틸까 접을까 5초 숫자 진단",
+                "headline": "대환으로 버틸까 · 특례로 정리할까?<br>연체 전 <span class='hl'>부자생각</span>에서 5초 판독!",
+                "bubble": "“보증 잔액 넣으니까 7년 vs 15년 월 상환액이랑 희망리턴 서류가 한눈에 뜨네요!”",
+                "note_badge": "정책 · 금리 레이더 즉시 매칭",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com/policy-radar · 대환 · 전환 · 폐업 15년 비교",
+                "note_body": "검색창에 ‘부자생각’ — 단 하루라도 연체가 발생하기 전에 내 매장 안전 루트를 확인하세요!",
+                "sub_first": ("대환·전환보증으로 버틸지 정리할지", "감정이 아닌 원 단위 숫자로 비교하세요!"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "연체 찍히기 전 안전 순서부터 5초 확인!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1536,8 +1609,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)

@@ -9,9 +9,10 @@ const SEED_TOOL_IDEAS = [
     slug: 'franchise-vs-independent',
     categoryLabel: '창업 비교',
     title: '프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기',
-    desc: '가맹비·교육비·본사 물류마진·로열티·강제 리모델링 비용까지 다 넣었을 때, 유명 프랜차이즈와 내 브랜드 개인 매장 중 3년 뒤 통장에 어디가 더 남는지 비교합니다.',
+    desc: '가맹비·교육비·본사 물류마진(차액가맹금)·로열티·리모델링 비용까지 다 넣었을 때, 유명 프랜차이즈와 내 브랜드 개인 매장 중 3년 뒤 통장에 어디가 더 남는지 비교합니다.',
     baseVotes: 142,
-    status: 'building'
+    status: 'launched',
+    launchedHref: '/calculators/franchise-vs-independent'
   },
   {
     slug: 'severance-annual-leave',
@@ -19,7 +20,7 @@ const SEED_TOOL_IDEAS = [
     title: '직원 · 알바 1년 이상 근무 시 퇴직금 · 연차수당 월별 적립 계산기',
     desc: '1년 딱 채우고 퇴사할 때 목돈으로 나가는 퇴직금과 미사용 연차수당을 매달 얼마씩 미리 떼어두어야 당황하지 않는지 계산합니다.',
     baseVotes: 118,
-    status: 'voting'
+    status: 'building'
   },
   {
     slug: 'co-founder-equity-split',
@@ -32,10 +33,11 @@ const SEED_TOOL_IDEAS = [
   {
     slug: 'store-exit-transfer-vs-close',
     categoryLabel: '양도 · 정리',
-    title: '가게 권리금 받고 넘기기 vs 정부 철거지원금 받고 정리하기 비교기',
-    desc: '권리금 양도 시 내는 기타소득세·중개수수료와, 폐업 시 희망리턴패키지 철거비 지원금(최대 600만원)·원상복구 비용 중 어느 쪽이 손해를 줄이는지 따져봅니다.',
+    title: '가게 권리금 받고 넘기기 vs 정부 철거지원금·15년 특례 받고 정리하기 비교기',
+    desc: '권리금 양도 기타소득세(8.8%)·양도 대기 적자와 희망리턴패키지 철거비 지원금(최대 600만원)·지역신보 15년 분할상환 중 현금이 더 남는 퇴로를 역산합니다.',
     baseVotes: 89,
-    status: 'voting'
+    status: 'launched',
+    launchedHref: '/calculators/store-exit-turnaround'
   },
   {
     slug: 'corp-conversion-breakeven',

@@ -1,6 +1,12 @@
-/* BoozaThink Global UI — Theme, Navigation, Slider Track Fill */
+/* BoozaThink Global UI — Theme, Navigation, Slider Track Fill, Instant Search Modal, Page Summary Share */
 (function () {
   'use strict';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
   function syncRangeFill(el) {
     if (!el || el.type !== 'range') return;
@@ -65,8 +71,179 @@
     });
   });
 
+  // ── Instant Site-Wide Search Modal (/ or Ctrl+K) ──
+  var searchModal = document.getElementById('bt-search-modal');
+  var searchBtn = document.getElementById('search-toggle');
+  var searchClose = document.getElementById('bt-search-close');
+  var searchInp = document.getElementById('bt-search-input');
+  var searchRes = document.getElementById('bt-search-results');
+  var searchTags = document.getElementById('bt-search-tags');
+  var searchIdx = null;
+  var searchLoading = false;
+
+  function loadSearchIndex(cb) {
+    if (searchIdx) { cb(searchIdx); return; }
+    if (searchLoading) return;
+    searchLoading = true;
+    fetch('/api/search-index').then(function (r) { return r.json(); }).then(function (d) {
+      searchLoading = false;
+      searchIdx = (d && Array.isArray(d.items)) ? d.items : [];
+      cb(searchIdx);
+    }).catch(function () {
+      searchLoading = false;
+      searchIdx = [];
+      cb(searchIdx);
+    });
+  }
+
+  function renderSearchResults(q) {
+    if (!searchRes) return;
+    loadSearchIndex(function (items) {
+      var raw = String(q || '').trim().toLowerCase();
+      var tokens = raw ? raw.split(/\s+/).filter(Boolean) : [];
+      var scored = [];
+      items.forEach(function (it) {
+        if (!tokens.length) {
+          if (it.kind === '정밀 시뮬레이터' || it.kind === '핵심 서비스') scored.push({ it: it, sc: it.kind === '정밀 시뮬레이터' ? 20 : 10 });
+          return;
+        }
+        var titleL = (it.title || '').toLowerCase();
+        var subL = (it.sub || '').toLowerCase();
+        var kwL = (it.kw || '').toLowerCase();
+        var badgeL = (it.badge || '').toLowerCase();
+        var sc = 0;
+        var allMatch = true;
+        tokens.forEach(function (tk) {
+          var hit = 0;
+          if (titleL.indexOf(tk) >= 0) hit += 15;
+          if (badgeL.indexOf(tk) >= 0) hit += 8;
+          if (subL.indexOf(tk) >= 0) hit += 6;
+          if (kwL.indexOf(tk) >= 0) hit += 4;
+          if (!hit) allMatch = false;
+          sc += hit;
+        });
+        if (allMatch && sc > 0) {
+          if (it.kind === '정밀 시뮬레이터') sc += 5;
+          scored.push({ it: it, sc: sc });
+        }
+      });
+      scored.sort(function (a, b) { return b.sc - a.sc; });
+      var top = scored.slice(0, 12);
+      if (!top.length) {
+        searchRes.innerHTML = '<div class="bt-sr-empty">일치하는 결과가 없습니다. <strong>폐업, 권리금, 프랜차이즈, 주휴수당, 노란우산, 부가세, 배달</strong> 같은 단어로 검색하거나 <a href="/requests">원하는 계산기를 직접 신청</a>해 보세요.</div>';
+        return;
+      }
+      searchRes.innerHTML = top.map(function (row) {
+        var it = row.it;
+        var isCalc = it.kind === '정밀 시뮬레이터';
+        return '<a class="bt-sr-item' + (isCalc ? ' is-calc' : '') + '" href="' + esc(it.href) + '">' +
+          '<div class="bt-sr-top"><span class="pill">' + esc(it.badge) + '</span><span class="bt-sr-kind">' + esc(it.kind) + '</span></div>' +
+          '<strong>' + esc(it.title) + '</strong>' +
+          '<p>' + esc(it.sub) + '</p>' +
+        '</a>';
+      }).join('');
+    });
+  }
+
+  function openSearch(prefill) {
+    if (!searchModal) return;
+    searchModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (searchInp) {
+      if (typeof prefill === 'string') searchInp.value = prefill;
+      renderSearchResults(searchInp.value);
+      setTimeout(function () { searchInp.focus(); }, 20);
+    }
+    if (window.BTTrack) window.BTTrack('site_search');
+  }
+
+  function closeSearch() {
+    if (!searchModal || searchModal.hidden) return;
+    searchModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  window.BTOpenSearch = openSearch;
+
+  if (searchBtn) searchBtn.addEventListener('click', function () { openSearch(); });
+  if (searchClose) searchClose.addEventListener('click', closeSearch);
+  if (searchModal) {
+    searchModal.addEventListener('click', function (e) {
+      if (e.target === searchModal) closeSearch();
+    });
+  }
+  if (searchInp) {
+    searchInp.addEventListener('input', function () { renderSearchResults(searchInp.value); });
+    searchInp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && searchRes) {
+        var first = searchRes.querySelector('a.bt-sr-item');
+        if (first) window.location.href = first.getAttribute('href');
+      }
+    });
+  }
+  if (searchTags) {
+    searchTags.addEventListener('click', function (e) {
+      var chip = e.target.closest('[data-q]');
+      if (!chip || !searchInp) return;
+      searchInp.value = chip.getAttribute('data-q');
+      renderSearchResults(searchInp.value);
+      searchInp.focus();
+    });
+  }
+
+  document.querySelectorAll('[data-open-search]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      openSearch(el.getAttribute('data-open-search') || '');
+    });
+  });
+
+  // ── Page-Level KakaoTalk / Group-Chat Summary Share (Articles & Policy Radar) ──
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-share-page]');
+    if (!btn) return;
+    var mode = btn.getAttribute('data-share-page');
+    var title = btn.getAttribute('data-share-title') || document.title;
+    var summary = btn.getAttribute('data-share-summary') || '';
+    var url = window.location.href;
+    var text = '[부자생각 핵심 브리핑]\n• ' + title + (summary ? '\n• 핵심: ' + summary : '') + '\n▶ 자세히 보기 & 내 매장 계산: ' + url;
+    var toast = btn.parentElement && btn.parentElement.querySelector('[data-share-toast]');
+    function notify(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      setTimeout(function () { toast.textContent = ''; }, 3200);
+    }
+    if (window.BTTrack) window.BTTrack('share_summary');
+    if (mode === 'native' && navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+      navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      return;
+    }
+    var payload = mode === 'url' ? url : text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        notify(mode === 'url' ? '페이지 링크가 복사되었습니다!' : '카톡·단톡방에 붙여넣을 핵심 요약과 링크가 복사되었습니다!');
+      });
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = payload;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); notify('복사되었습니다!'); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  });
+
   document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    var inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (!inInput && e.key === '/')) {
+      e.preventDefault();
+      openSearch();
+      return;
+    }
     if (e.key === 'Escape') {
+      closeSearch();
       document.querySelectorAll('.has-dd.open').forEach(function (li) {
         li.classList.remove('open');
         var b = li.querySelector('.dd-btn');

@@ -55,6 +55,7 @@ function home(ctx) {
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg" href="/calculators/startup-master">${icon('compass', 17)} 창업 풀코스 A-to-Z 설계</a>
         <a class="btn btn-lg" href="/funding">${icon('bank', 17)} 사업자 대출 · 최저금리 진단</a>
+        <button class="btn btn-lg" type="button" data-open-search="">${icon('search', 17)} 키워드 빠른 검색</button>
       </div>
       <ul class="hero-stats tnum">
         <li><strong>${CALCULATORS.length}종</strong><span>실전 시뮬레이터</span></li>
@@ -74,6 +75,77 @@ function home(ctx) {
 </section>
 
 <div class="container">
+  <section class="triage-box" aria-label="10초 고민별 빠른 진단">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <span class="pill">${icon('sliders', 13)} 10초 고민별 바로가기 · 신규 계산기 2종 오픈</span>
+        <h2 style="margin:6px 0 0;font-size:20px;letter-spacing:-0.02em">오늘 사장님께 가장 급한 숫자부터 바로 찍어보세요</h2>
+      </div>
+      <button type="button" class="btn btn-sm" data-open-search="">${icon('search', 15)} 전체 키워드 검색 (/)</button>
+    </div>
+    <div class="triage-grid">
+      <a class="triage-item" href="/calculators/franchise-vs-independent">
+        <small>신규 출시 · 투표 1위</small>
+        <strong>프랜차이즈 vs 개인창업</strong>
+        <span>물류마진·로열티 빼고 3년 뒤 어디가 더 남을까?</span>
+      </a>
+      <a class="triage-item" href="/calculators/store-exit-turnaround">
+        <small>신규 출시 · 안전 퇴로</small>
+        <strong>버티기 vs 양도 vs 안전폐업</strong>
+        <span>권리금 세금 8.8% vs 철거 600만+15년 분할 역산</span>
+      </a>
+      <a class="triage-item" href="/calculators/labor-automation?year=2027&amp;hours=20&amp;staff=2">
+        <small>2027 확정 고시 반영</small>
+        <strong>주휴 15시간 · 진짜 시급</strong>
+        <span>시급 10,700원+4대보험 절벽 vs 무인화 회수</span>
+      </a>
+      <a class="triage-item" href="/calculators/delivery-margin">
+        <small>배달 · 포장 역전</small>
+        <strong>배달앱 1주문 순수익</strong>
+        <span>수수료·배달비·부가세 뺀 진짜 마진과 메뉴가 역산</span>
+      </a>
+      <a class="triage-item" href="/policy-radar">
+        <small>과거 기준 vs 현재 기준</small>
+        <strong>바뀐 정책 · 금리 레이더</strong>
+        <span>4.5% 고정대환 · 배달비 30만 · 노란우산 600만</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>화제의 3분 실전 브리핑 — 영상 속 숫자, 내 가게 조건으로 바로 대입하기</h2>
+      <a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 @BoozaThink 전체 보기 →</a>
+    </div>
+    <p class="sec-desc">부자생각 유튜브·쇼츠에서 다룬 실제 사례의 기본값이 그대로 세팅되어 있습니다. 클릭 한 번으로 내 매장 평수·매출·대출액으로 바꿔 계산해 보세요.</p>
+    <div class="yt-hub-grid">
+      <a class="yt-hub-card" href="/calculators/store-exit-turnaround?monthlyLoss=250&amp;pyeong=24&amp;demoSupply=800&amp;guarLoan=5000&amp;hopeEligible=1">
+        <span class="yt-pill">최신 브리핑 · 안전 퇴로</span>
+        <h3>“적자 가게 접는데 당장 5,880만 원?” 순서 하나로 갈리는 철거 600만 + 15년 분할</h3>
+        <p>평균 16.7개월 폐업 지연의 출혈을 멈추는 착공 전 희망리턴 사전 승인과 연체 전 지역신보 15년 특례 비교</p>
+        <span class="cc-cta">24평 식당 사례 그대로 계산 →</span>
+      </a>
+      <a class="yt-hub-card" href="/calculators/labor-automation?year=2027&amp;wage=10700&amp;hours=20&amp;staff=2&amp;cut=14.5">
+        <span class="yt-pill">인건비 브리핑 · 2027 고시</span>
+        <h3>“알바생이 사장보다 더 가져갑니다” 2027 시급 10,700원의 진짜 체감 인건비 해부</h3>
+        <p>주휴수당·4대보험·연차·퇴직 적립까지 얹힌 주 15시간 절벽과 시간표 재설계·테이블오더 회수 개월 수</p>
+        <span class="cc-cta">내 매장 시간표 대입하기 →</span>
+      </a>
+      <a class="yt-hub-card" href="/calculators/franchise-vs-independent?biz=coffee&amp;frSales=2400&amp;indRatio=82">
+        <span class="yt-pill">창업 비교 · 요청 1위</span>
+        <h3>유명 저가커피 가맹점 월매출 2,400만 vs 내 브랜드 개인카페 1,968만, 3년 뒤 승자는?</h3>
+        <p>초기 인테리어 단가 차이와 본사 물류 차액가맹금·로열티를 모두 뺀 36개월 통장 잔고 정면 승부</p>
+        <span class="cc-cta">업종별 3년 실수익 비교 →</span>
+      </a>
+      <a class="yt-hub-card" href="/policy-radar#pr-impact-sim">
+        <span class="yt-pill">연말 필수 · 정책 레이더</span>
+        <h3>기준금리 3.25% 시대, 가만히 있으면 연 142만 원 손해 vs 챙기면 +268만 원 방어</h3>
+        <p>4.5% 고정금리 대환, 영세 배달·택배비 30만 원, 노란우산 소득공제 600만 원 상향 과거 vs 현재 비교</p>
+        <span class="cc-cta">과거 vs 현재 체감기 열기 →</span>
+      </a>
+    </div>
+  </section>
+
   <section class="sec">
     <div class="sec-head"><h2>지금 내 상황에 딱 맞는 곳부터 시작해 보세요</h2><a href="/start-guide">창업 첫 1년 순서표 보기 →</a></div>
     <div class="calc-grid calc-grid-6">
@@ -141,7 +213,7 @@ function home(ctx) {
     </div>
   </section>
 
-  <section class="sec"><div class="sec-head"><h2>상황별로 즉시 검증하는 6대 정밀 계산기</h2><a href="/calculators">전체 보기 →</a></div>
+  <section class="sec"><div class="sec-head"><h2>상황별로 즉시 검증하는 8대 정밀 계산기</h2><a href="/calculators">전체 보기 →</a></div>
     <div class="calc-grid calc-grid-6">${partCalcs.map((c) => `<a class="calc-card card" href="/calculators/${c.slug}"><span class="ico-box">${icon(c.iconKey, 20)}</span><h3>${esc(c.short)}</h3><p>${esc(c.desc)}</p><span class="cc-cta">바로 계산 →</span></a>`).join('')}</div>
   </section>
 
@@ -217,6 +289,17 @@ ${breadcrumbHtml(crumbs)}
     ${cases}
   </div>
   <div class="cta-box card"><div><strong style="display:inline-flex;align-items:center;gap:6px">${icon(calc.iconKey, 17)} 내 숫자로 정밀하게 계산해 보세요</strong><p>${esc(calc.name)}</p></div><a class="btn btn-primary" href="${esc(a.miniCalc.cta.href)}">시뮬레이터 열기 →</a></div>
+  <div class="share-strip" aria-label="가이드 핵심 요약 공유">
+    <div class="share-strip-copy">
+      <strong>동업자 · 주변 사장님께 이 핵심 기준을 공유해 보세요</strong>
+      <span>클릭 한 번으로 핵심 요약과 시뮬레이터 연결 링크가 카톡·단톡방용으로 복사됩니다.</span>
+    </div>
+    <div class="share-strip-btns">
+      <button type="button" class="btn btn-primary btn-sm" data-share-page="native" data-share-title="${esc(a.title)}" data-share-summary="${esc((a.summary && a.summary[0]) || a.description)}">${icon('share', 15)} 카톡 · 요약 공유</button>
+      <button type="button" class="btn btn-sm" data-share-page="url">${icon('link', 15)} 링크 복사</button>
+      <span class="toast" role="status" aria-live="polite" data-share-toast></span>
+    </div>
+  </div>
   ${faqHtml(a.faq)}
   <aside class="trust-box"><h2>자료 출처 및 기준일 안내</h2>
     <p><strong>데이터 검증 기준일:</strong> ${fmtDate(a.updatedAt)} · <strong>작성·검수:</strong> BoozaThink 손익 연구소 편집팀 (실무 경험 + 수식 검산 교차 확인)</p>
@@ -264,7 +347,7 @@ function about(ctx) {
 <h2>편집 및 수식 검증 4대 원칙</h2>
 <ol>
   <li><strong>공식 출처 우선 및 기준 연도 각주 표기:</strong> 모든 요율과 한도는 정부 부처 고시·법령, 금융권 및 플랫폼 공식 공시를 1차 출처로 삼으며, 본문과 계산기 하단 주석에 적용 기준 연도와 검증일(${facts.VERIFIED_AT})을 투명하게 표기합니다.</li>
-  <li><strong>77개 자동 수식 검산 통과 후 배포:</strong> 창업 12개월 계절 현금흐름, 부가세·종합소득세 누진세율, 주휴수당·4대보험, 원리금균등상환, 대출 한도 산식까지 모든 계산 로직은 77개 자동화 검산 테스트를 100% 통과한 상태에서만 배포됩니다.</li>
+  <li><strong>100개 자동 수식 검산 통과 후 배포:</strong> 창업 12개월 계절 현금흐름, 부가세·종합소득세 누진세율, 주휴수당·4대보험, 프랜차이즈 3년 순현금, 권리금 양도 vs 안전폐업 손익분기까지 모든 계산 로직은 100개 자동화 검산 테스트를 100% 통과한 상태에서만 배포됩니다.</li>
   <li><strong>민감 입력값 무저장 휘발 원칙:</strong> 이용자가 입력하는 개별 매출·원가·보증금·대출액은 서버 데이터베이스에 원본 저장되지 않으며, A·B·C안 조건 비교 슬롯은 이용자 브라우저 로컬 저장소에만 보관됩니다.</li>
   <li><strong>편집 독립성 및 비(非)중개 원칙 준수:</strong> 불법 대출 브로커 알선이나 허위·과장 수익 보장 광고를 일절 배제하며, 광고 영역은 본문·계산 결과 영역과 명확히 구분합니다.</li>
 </ol>

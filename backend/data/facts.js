@@ -5,7 +5,7 @@
  * - 날짜(시스템 시각)에 따라 연말 전환기 안내 및 2027년 도래 시 기본값 자동 전환을 수행한다.
  */
 
-const VERIFIED_AT = '2026-12-03';
+const VERIFIED_AT = '2026-12-07';
 
 function currentYearMode(now) {
   const d = now || new Date();

@@ -218,6 +218,37 @@ const bannedYtWords = /(무료|이벤트|할인|특가)/;
 const ytClean = POLICY_CHANGES.every((p) => p.youtubeBrief && !bannedYtWords.test(p.youtubeBrief.hookTitle + ' ' + p.youtubeBrief.thumbCopy));
 equal(ytClean, true, '유튜브·쇼츠 브리핑 제목·썸네일 내 스팸 오인 금지어(무료·이벤트·할인·특가) 0건 확인');
 
+console.log('\n=== 11. v2.8 프랜차이즈 vs 개인 독립매장 3년 비교 & 양도 vs 안전폐업 3갈래 역산 검산 ===');
+const fvi = E.franchiseVsInd({ biz: 'coffee', frSales: 2400, indRatio: 82 });
+equal(fvi.frSunkKRW, 86000000, '저가커피 가맹 매몰 창업비(가맹500+교육300+시공7,800) = 8,600만원');
+equal(fvi.indSunkKRW, 52320000, '저가커피 개인 매몰 창업비(5,400-국비보조168) = 5,232만원');
+equal(fvi.indSalesKRW, 19680000, '가맹 2,400만원 대비 개인 82% 매출 = 1,968만원');
+equal(fvi.winner, 'franchise', '개인 매출 82% 구간에서는 가맹 3년 순현금 근소 우위');
+const fvi86 = E.franchiseVsInd({ biz: 'coffee', frSales: 2400, indRatio: 86 });
+equal(fvi86.winner, 'independent', '개인 매출이 가맹의 86%(2,064만원) 이상이면 낮은 초기비·직거래 원가로 개인매장 3년 순현금 역전');
+const fviBeCheck = E.franchiseVsInd({ biz: 'coffee', frSales: fvi.breakEvenFrSalesKRW / 10000, indRatio: 82 * (24000000 / fvi.breakEvenFrSalesKRW) });
+approx(fviBeCheck.frNet36, fvi.indNet36, 50, '손익분기 가맹 월매출 역산값 재대입 시 개인 3년 순현금과 정확히 일치');
+equal(fvi.cum.length, 37, '프랜차이즈 vs 개인 0~36개월(37포인트) 누적 현금 배열 생성');
+const evFr = simGuard.evaluateSimulatorPayload({ slug: 'franchise-vs-independent', state: { biz: 'chicken' } });
+equal(evFr.ok && evFr.r.biz === 'chicken', true, '프랜차이즈 vs 개인 시뮬레이터 서버 블랙박스 연산 검증');
+
+const ex = E.storeExit({ monthlyLoss: 250, remainMonths: 12, deposit: 3000, pyeong: 24, demoSupply: 800, hopeEligible: 1, keyMoney: 1500, transferWait: 3, brokerPct: 5, guarLoan: 5000, umbrella: 1200 });
+equal(ex.demoTotalKRW, 8800000, '24평 식당 철거 공급가 800만 + 부가세 80만 = 총 880만원');
+equal(ex.hopeGrantKRW, 6000000, '착공 전 희망리턴 승인 시 공급가 기준 최대 600만원 국비 지원');
+equal(ex.demoSelfPayKRW, 2800000, '희망리턴 적용 후 사장님 실제 철거 자부담 280만원 일치');
+const exNoHope = E.storeExit({ demoSupply: 800, pyeong: 24, hopeEligible: 0 });
+equal(exNoHope.hopeGrantKRW === 0 && exNoHope.demoSelfPayKRW === 8800000, true, '선철거 미승인 시 희망리턴 지원금 0원 및 880만원 전액 자부담');
+equal(ex.keyTaxWithheldKRW, 1320000, '권리금 1,500만원 × 8.8%(60% 필요경비 공제 후 22%) 기타소득세 원천징수 132만원 일치');
+equal(ex.avgDelay167LossKRW, 41750000, '월 250만원 적자 × 평균 폐업지연 16.7개월 = 4,175만원 추가 손실 일치');
+equal(ex.pmt15yrGraceKRW, Math.round(50000000 * 0.035 / 12), '보증대출 5,000만원 15년 특례 앞 2년 거치기간 월 이자 145,833원 일치');
+const exBeCheck = E.storeExit({ monthlyLoss: 250, pyeong: 24, demoSupply: 800, hopeEligible: 1, transferWait: 6, brokerPct: 5, keyMoney: ex.breakEvenKeyMoneyKRW > 0 ? E.storeExit({ monthlyLoss: 250, pyeong: 24, demoSupply: 800, hopeEligible: 1, transferWait: 6, brokerPct: 5 }).breakEvenKeyMoneyKRW / 10000 : 0 });
+approx(exBeCheck.pathBCashKRW, exBeCheck.pathCCashKRW, 50, '손익분기 최소 권리금 재대입 시 양도 회수현금과 즉시 안전폐업 현금 일치');
+const evExit = simGuard.evaluateSimulatorPayload({ slug: 'store-exit-turnaround', state: { monthlyLoss: 250, pyeong: 24 } });
+equal(evExit.ok && evExit.r.hopeGrantKRW === 6000000, true, '양도 vs 안전폐업 시뮬레이터 서버 블랙박스 연산 검증');
+const miniExit = E.mini('exit-keymoney', { loss: 250, wait: 3, demo: 800, key: 1500 });
+const miniFr = E.mini('franchise-vs-ind', { frSales: 2400, indRatio: 82, frCogs: 38, indCogs: 31 });
+equal(miniExit.length === 4 && miniFr.length === 4, true, '신규 인라인 미니계산기 2종(exit-keymoney, franchise-vs-ind) 정상 동작');
+
 console.log(`\n========================================`);
 console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
 console.log(`========================================`);

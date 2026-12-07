@@ -761,6 +761,42 @@
       });
     });
 
+    function buildSummaryShareText(url) {
+      var rec = (lastResult && lastResult.receipt) || {};
+      var lines = ['[부자생각 손익·자금 진단 결과]'];
+      if (rec.subtitle) lines.push('• 항목: ' + rec.subtitle);
+      if (rec.heroLabel && rec.heroValue) lines.push('• 핵심 판정: ' + rec.heroLabel + ' → ' + rec.heroValue);
+      if (rec.heroSub) lines.push('• 세부 지표: ' + rec.heroSub);
+      lines.push('▶ 내 조건 그대로 계산기 열기: ' + url);
+      return lines.join('\n');
+    }
+
+    var shareSumBtn = rootEl.querySelector('[data-action="share-summary"]');
+    if (shareSumBtn) {
+      shareSumBtn.addEventListener('click', function () {
+        var url = buildFullShareUrl();
+        syncUrl();
+        var summaryTxt = buildSummaryShareText(url);
+        var rec = (lastResult && lastResult.receipt) || {};
+        if (root.BTTrack) root.BTTrack('share_summary', { calculator: config.slug });
+        if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+          navigator.share({
+            title: rec.subtitle || document.title,
+            text: summaryTxt,
+            url: url
+          }).catch(function () {});
+          return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summaryTxt).then(function () {
+            showToast('카톡·단톡방에 바로 붙여넣을 핵심 진단 요약과 링크가 복사되었습니다!');
+          }).catch(function () { fallbackCopy(summaryTxt); });
+        } else {
+          fallbackCopy(summaryTxt);
+        }
+      });
+    }
+
     var copyBtn = rootEl.querySelector('[data-action="copy-link"]');
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {

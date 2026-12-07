@@ -214,6 +214,10 @@ function evaluateSimulatorPayload(body) {
       return { ok: true, r: E.vatIncome(s) };
     case 'store-rent-breakeven':
       return { ok: true, r: E.storeLease(s) };
+    case 'franchise-vs-independent':
+      return { ok: true, r: E.franchiseVsInd(s) };
+    case 'store-exit-turnaround':
+      return { ok: true, r: E.storeExit(s) };
     case 'loan-diagnose':
       return { ok: true, r: E.loanDiagnose(s) };
     case 'mini': {

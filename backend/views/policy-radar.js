@@ -152,6 +152,17 @@ function policyRadarView(q) {
               <tbody id="pr-sim-tbody"></tbody>
             </table>
           </div>
+          <div class="share-strip" style="margin-top:14px">
+            <div class="share-strip-copy">
+              <strong>주변 사장님·단톡방에 바뀐 정책·금리 레이더 공유하기</strong>
+              <span>폐업 15년 분할·배달비 30만원·노란우산 600만원 전후 비교표를 바로 알려주세요.</span>
+            </div>
+            <div class="share-strip-btns">
+              <button type="button" class="btn btn-primary btn-sm" data-share-page="native" data-share-title="사업자 정책·금리 변화 레이더 (과거 vs 현재 비교)" data-share-summary="폐업 보증 7년→최대 15년 연장(보증료 0원), 4.5% 고정대환, 배달·택배비 30만원, 노란우산 600만원 상향 전후 비교">${icon('share', 15)} 카톡 · 요약 공유</button>
+              <a class="btn btn-sm" href="/calculators/store-exit-turnaround">${icon('shield', 15)} 양도 vs 안전폐업 계산기 →</a>
+              <span class="toast" role="status" aria-live="polite" data-share-toast></span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

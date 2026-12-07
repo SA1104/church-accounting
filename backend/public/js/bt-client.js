@@ -36,6 +36,13 @@
     'cp-rg': { name: '쿠팡 로켓그로스', feeRate: 11.88, logistics: 'rg', defLogi: 3100 }
   };
 
+  var FRANCHISE_PRESETS = {
+    coffee: { name: '저가·테이크아웃 커피 (12평)', benchInd: 'cafe', deposit: 3000, frFee: 500, frEdu: 300, frGuar: 200, frInt: 7800, indInt: 5400, indSub: 168, frSales: 2400, indRatio: 82, frCogs: 38, indCogs: 31, varFee: 5.0, frRoyFixed: 25, frRoyPct: 0, frAd: 15, indMkt: 45, rentMaint: 230, labor: 420, frRenew: 0 },
+    chicken: { name: '치킨·피자 배달전문 (15평)', benchInd: 'food', deposit: 2000, frFee: 1000, frEdu: 300, frGuar: 300, frInt: 5800, indInt: 3900, indSub: 150, frSales: 3200, indRatio: 78, frCogs: 46, indCogs: 38, varFee: 14.0, frRoyFixed: 0, frRoyPct: 2.0, frAd: 30, indMkt: 75, rentMaint: 170, labor: 380, frRenew: 0 },
+    korean: { name: '한식·분식 홀+배달 (22평)', benchInd: 'food', deposit: 4000, frFee: 1100, frEdu: 400, frGuar: 300, frInt: 9200, indInt: 6400, indSub: 250, frSales: 3600, indRatio: 85, frCogs: 41, indCogs: 34, varFee: 8.0, frRoyFixed: 33, frRoyPct: 1.0, frAd: 20, indMkt: 50, rentMaint: 310, labor: 650, frRenew: 0 },
+    unmanned: { name: '무인 아이스크림·사진관·카페 (12평)', benchInd: 'retail', deposit: 2000, frFee: 300, frEdu: 150, frGuar: 100, frInt: 4600, indInt: 3200, indSub: 160, frSales: 1100, indRatio: 90, frCogs: 56, indCogs: 49, varFee: 3.5, frRoyFixed: 15, frRoyPct: 0, frAd: 5, indMkt: 15, rentMaint: 160, labor: 40, frRenew: 0 }
+  };
+
   var cache = new Map();
   var inflight = {};
 
@@ -103,6 +110,7 @@
     DELIVERY_PLANS: DELIVERY_PLANS,
     DELIVERY_BIZ_SPECS: DELIVERY_BIZ_SPECS,
     MARKETS: MARKETS,
+    FRANCHISE_PRESETS: FRANCHISE_PRESETS,
     evalSim: evalSim,
     fetchProfileDefaults: fetchProfileDefaults
   };

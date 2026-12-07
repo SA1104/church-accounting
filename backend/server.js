@@ -30,6 +30,7 @@ const rates = require('./lib/rates');
 const db = require('./lib/db');
 const simGuard = require('./lib/sim-guard');
 const facts = require('./data/facts');
+const { POLICY_CHANGES } = require('./data/policy-changes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 10000;
@@ -250,7 +251,9 @@ const CALC_ROUTES = {
   'policy-funds': { view: calcViews.policy, title: '소상공인 정책자금 매칭기 — 4.5% 대환대출 · 스마트상점 보조금 계산', desc: '업종·업력·매출·고금리 대출로 소진공·중진공·지역신보·희망리턴패키지 지원사업을 매칭하고 4.5% 대환 이자 절감액과 스마트상점 자부담을 계산합니다.' },
   'labor-automation': { view: calcViews.labor, title: '최저시급 주휴수당 15시간 절벽 vs 테이블오더 무인화 원금회수 계산기', desc: '최신 최저임금 및 4대보험 확정 고시 기준 주 14.5시간 vs 15시간 인건비 절벽과 무인기기 도입 시 원금회수 개월 수를 비교합니다.' },
   'vat-income-tax': { view: calcViews.vatIncome, title: '개인사업자 부가세(간이·일반) & 종합소득세·노란우산 실수령 계산기', desc: '간이·일반과세 부가가치세 비교(4,800만 면제·1억400만 기준·카드 1.3% 공제)부터 종합소득세 8단계 누진세율, 노란우산 절세액, 세후 월 실수령액까지 통합 계산합니다.' },
-  'store-rent-breakeven': { view: calcViews.storeLease, title: '상가 월세·환산보증금 5% 상한 판독 & 매장 손익분기점·권리금 회수 계산기', desc: '상가건물 임대차보호법 지역별 환산보증금(서울 9억·과밀 6.9억 등) 5% 상한 보호 여부와 일 손익분기 매출(BEP), 권리금·인테리어 원금회수 기간을 계산합니다.' }
+  'store-rent-breakeven': { view: calcViews.storeLease, title: '상가 월세·환산보증금 5% 상한 판독 & 매장 손익분기점·권리금 회수 계산기', desc: '상가건물 임대차보호법 지역별 환산보증금(서울 9억·과밀 6.9억 등) 5% 상한 보호 여부와 일 손익분기 매출(BEP), 권리금·인테리어 원금회수 기간을 계산합니다.' },
+  'franchise-vs-independent': { view: calcViews.franchiseVsInd, title: '프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기', desc: '가맹비·교육비·본사 지정 인테리어 단가와 본사 물류 차액가맹금·로열티를 모두 반영해 3년(36개월) 창업비 회수 후 통장에 남는 순현금과 손익분기 매출을 비교합니다.' },
+  'store-exit-turnaround': { view: calcViews.storeExit, title: '적자·만기 매장 버티기 vs 권리금 양도 vs 희망리턴·15년 분할 안전폐업 비교기', desc: '권리금 기타소득세(8.8%)·양도 대기 적자와 희망리턴 철거비 600만원·지역신보 15년 분할상환 특례 중 현금이 가장 많이 남는 퇴로와 손익분기 권리금을 계산합니다.' }
 };
 app.get('/calculators/:slug', (req, res, next) => {
   const r = CALC_ROUTES[req.params.slug];
@@ -288,6 +291,8 @@ app.get('/bible/:slug', (req, res, next) => {
   });
 });
 app.get('/article/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIComponent(req.params.slug)));
+app.get('/articles', (req, res) => res.redirect(301, '/bible'));
+app.get('/articles/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIComponent(req.params.slug)));
 
 // 법적 페이지
 const LEGAL = {
@@ -482,13 +487,66 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
     app: 'BoozaThink 2.0',
-    version: '2.7.0',
+    version: '2.8.0',
     simulators: layout.CALCULATORS.length,
     articles: content.articles.length,
     branch: process.env.RENDER_GIT_BRANCH || 'main',
     commitSha: process.env.RENDER_GIT_COMMIT || 'local',
     startedAt: STARTED_AT
   });
+});
+
+let cachedSearchIndex = null;
+function buildSearchIndex() {
+  if (cachedSearchIndex) return cachedSearchIndex;
+  const items = [];
+  layout.CALCULATORS.forEach((c) => {
+    items.push({
+      kind: '정밀 시뮬레이터',
+      badge: '계산기',
+      title: c.name,
+      sub: c.desc,
+      href: '/calculators/' + c.slug,
+      kw: [c.short, c.slug, '계산기 시뮬레이터'].join(' ')
+    });
+  });
+  [
+    { badge: '정책·금리', title: '사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준)', sub: '기준금리 3.25%, 폐업 15년 분할, 배달비 30만원, 노란우산 600만원, 2027 최저시급 비교', href: '/policy-radar', kw: '정책 금리 변화 과거 현재 15년 특례보증 배달비 노란우산 최저임금' },
+    { badge: '대출·자금', title: '사업자 대출 · 정책자금 전략 라운지 (최저금리 한도 진단)', sub: '정책자금·지역신보 이차보전·4.5% 대환·1금융 담보/신용 금리 사다리 진단', href: '/funding', kw: '대출 한도 금리 정책자금 소진공 지역신보 보증서 대환' },
+    { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },
+    { badge: '상권·지도', title: '우리 동네 상권 · 입지 · 주변 경쟁가게 지도 분석', sub: '반경 내 동종 경쟁점 수, 소비 연령대, 피크 시간대 및 입지 전략', href: '/commercial-area', kw: '상권 입지 지도 경쟁점 유동인구 자리' },
+    { badge: '세무 달력', title: '사업자 12개월 세무 · 노무 · 정책자금 생존 달력', sub: '1월·7월 부가세, 3월 스마트상점, 5월 종소세, 12월 노란우산 월별 마감일', href: '/calendar', kw: '달력 캘린더 신고기한 부가세 종소세 마감' },
+    { badge: '공식 기준표', title: '30대 업종 평균 비용 · 법정 세율 · 4대보험 · 환산보증금 기준표', sub: '시뮬레이터 공식 데이터 근거 및 세율·임대차 상한 요약', href: '/datasets', kw: '기준표 데이터 세율 4대보험 환산보증금 원가율' }
+  ].forEach((hub) => items.push({ kind: '핵심 서비스', ...hub }));
+
+  POLICY_CHANGES.forEach((pc) => {
+    items.push({
+      kind: '정책·금리 변화',
+      badge: pc.deltaBadge || pc.categoryLabel,
+      title: pc.title,
+      sub: pc.impactHeadline,
+      href: '/policy-radar#' + pc.id,
+      kw: [pc.categoryLabel, pc.pastRule, pc.currentRule].join(' ')
+    });
+  });
+
+  content.articles.forEach((a) => {
+    const cat = content.categoryBySlug[a.category];
+    items.push({
+      kind: '실전 바이블',
+      badge: cat ? cat.short : '가이드',
+      title: a.title,
+      sub: a.description,
+      href: '/bible/' + a.slug,
+      kw: (a.keywords || []).concat(a.summary || []).join(' ')
+    });
+  });
+  cachedSearchIndex = items;
+  return items;
+}
+
+app.get('/api/search-index', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=600').json({ ok: true, items: buildSearchIndex() });
 });
 
 app.get('/api/fx', (req, res) => { res.set('Cache-Control', 'public, max-age=300').json(fx.publicRates()); });
