@@ -4,6 +4,7 @@ const simGuard = require('../lib/sim-guard');
 const { esc, CALCULATORS, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SITE, freeOpenBanner } = require('./layout');
 const { icon } = require('./icons');
 const facts = require('../data/facts');
+const monetizeSlot = require('./monetize-slot');
 
 const won = E.won, pct = E.pct, fmt = E.fmt, manwon = E.manwon;
 
@@ -74,6 +75,7 @@ function pageShell(calc, q, formHtml, outHtml, guideHtml, faq, related, footnote
       ${outHtml}
       ${benchBox()}
       ${actions()}
+      ${monetizeSlot.renderCalcMonetizeBlock(calc.slug)}
     </div>
   </section>
   <article class="prose calc-guide">

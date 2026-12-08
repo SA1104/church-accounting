@@ -5,6 +5,7 @@ const { icon } = require('./icons');
 const facts = require('../data/facts');
 const { PERSONAS } = require('../data/start-timeline');
 const { POLICY_CHANGES, RADAR_VERIFIED_AT } = require('../data/policy-changes');
+const monetizeSlot = require('./monetize-slot');
 
 function fmtDate(d) { const [y, m, dd] = String(d).split('-'); return `${y}년 ${Number(m)}월 ${Number(dd)}일`; }
 
@@ -300,6 +301,7 @@ ${breadcrumbHtml(crumbs)}
       <span class="toast" role="status" aria-live="polite" data-share-toast></span>
     </div>
   </div>
+  ${monetizeSlot.renderArticleAdSlot()}
   ${faqHtml(a.faq)}
   <aside class="trust-box"><h2>자료 출처 및 기준일 안내</h2>
     <p><strong>데이터 검증 기준일:</strong> ${fmtDate(a.updatedAt)} · <strong>작성·검수:</strong> BoozaThink 손익 연구소 편집팀 (실무 경험 + 수식 검산 교차 확인)</p>
@@ -463,7 +465,7 @@ function contact() {
 </ol>
 <h2>제휴 기준 및 개인정보 보호 안내</h2>
 <ul>
-  <li><strong>편집 독립성 엄수:</strong> 소상공인에게 불법 중개수수료를 요구하는 대출 브로커, 수익을 허위·과장 보장하는 창업 컨설팅, 기사형 유료 홍보글(뒷광고) 요청은 일절 수락하지 않습니다.</li>
+  <li><strong>편집 독립성 엄수:</strong> 소상공인에게 불법 중개수수료를 요구하는 대출 브로커, 수익을 허위·과장 보장하는 창업 컨설팅, 기사형 유료 홍보글(뒷광고) 요청은 일절 수락하지 않습니다. 공식 B2B 제휴·스폰서십·시뮬레이터 위젯 도입 기준은 <a href="/partners">공식 제휴 · 스폰서십 미디어킷</a>에서 확인하실 수 있습니다.</li>
   <li><strong>신규 계산기 아이디어 제안:</strong> 새로운 업종 추가나 차기 계산기 제작 요청은 <a href="/requests">필요한 계산기 신청 · 투표</a> 페이지에서도 이메일 없이 바로 남기실 수 있습니다.</li>
   <li><strong>이메일 문의 및 권리 행사:</strong> 온라인 양식 외 전자우편(<a href="mailto:${SITE.email}">${SITE.email}</a>)으로도 문의하실 수 있으며, 접수된 정보는 회신 및 팩트 검증 목적으로만 이용된 뒤 <a href="/privacy-policy">개인정보처리방침</a>에 따라 파기됩니다.</li>
 </ul>

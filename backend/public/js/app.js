@@ -234,6 +234,58 @@
     }
   });
 
+  // ── Monetization Affiliate Click & Pre-Demand Lead Form Handler ──
+  document.addEventListener('click', function (e) {
+    var mClick = e.target.closest('[data-monetize-click]');
+    if (mClick && window.BTTrack) {
+      window.BTTrack('monetize_click');
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    var mf = e.target.closest('[data-monetize-form]');
+    if (!mf) return;
+    e.preventDefault();
+    var trackId = mf.getAttribute('data-monetize-form') || '';
+    var trackTitle = mf.getAttribute('data-monetize-title') || '';
+    var memoEl = mf.querySelector('input[name="memo"]');
+    var emailEl = mf.querySelector('input[name="email"]');
+    var hpEl = mf.querySelector('input[name="website"]');
+    var btn = mf.querySelector('button[type="submit"]');
+    var toast = mf.querySelector('[data-monetize-toast]');
+    var memo = (memoEl && memoEl.value || '').trim();
+    var email = (emailEl && emailEl.value || '').trim();
+    if (memo.length < 4) {
+      if (toast) toast.textContent = '지역·업종·필요 조건을 간단히 적어 주세요.';
+      return;
+    }
+    if (btn) btn.disabled = true;
+    if (toast) toast.textContent = '신청 접수 중...';
+    fetch('/api/biz/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: 'monetize-lead',
+        email: email,
+        page_url: window.location.href,
+        website: hpEl ? hpEl.value : '',
+        message: '[' + trackId + ' · ' + trackTitle + '] ' + memo
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (btn) btn.disabled = false;
+      if (d && d.ok) {
+        if (window.BTTrack) window.BTTrack('monetize_lead');
+        if (toast) toast.textContent = '정상 접수되었습니다! 검증된 조건·안내 자료가 준비되는 즉시 이메일로 전달해 드립니다.';
+        mf.reset();
+      } else {
+        if (toast) toast.textContent = (d && d.error) ? d.error : '이메일 주소를 정확히 입력해 주세요.';
+      }
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      if (toast) toast.textContent = '일시적인 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+    });
+  });
+
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) || '';
     var inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);

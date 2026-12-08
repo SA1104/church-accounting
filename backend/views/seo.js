@@ -14,6 +14,7 @@ function allPaths(ctx) {
     { path: '/commercial-area', pri: '0.9', freq: 'weekly' },
     { path: '/calendar', pri: '0.85', freq: 'monthly' },
     { path: '/requests', pri: '0.8', freq: 'weekly' },
+    { path: '/partners', pri: '0.75', freq: 'monthly' },
     { path: '/datasets', pri: '0.85', freq: 'weekly' },
     { path: '/calculators', pri: '0.9', freq: 'weekly' },
     { path: '/bible', pri: '0.8', freq: 'weekly' }
@@ -172,6 +173,7 @@ ${ctx.articles.map((a) => `- [${a.title}](${abs('/bible/' + a.slug)}): ${a.descr
 
 ## 사이트 정보
 - [소개 및 편집 원칙](${abs('/about')})
+- [공식 B2B 제휴 · 스폰서십 · 위젯 안내](${abs('/partners')})
 - [개인정보처리방침](${abs('/privacy-policy')})
 - [이용약관 · 면책조항](${abs('/terms-of-service')})
 - [제휴·오류 제보](${abs('/contact')})

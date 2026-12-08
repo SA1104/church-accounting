@@ -7,6 +7,7 @@ const { PERSONAS } = require('../data/start-timeline');
 const { STARTUP_PROFILES } = require('../data/startup-profiles');
 const { SEED_TOOL_IDEAS } = require('../data/tool-requests-seed');
 const { POLICY_CHANGES, RADAR_VERIFIED_AT } = require('../data/policy-changes');
+const { MONETIZE_TRACKS, parseMonetizeConfig, OUTREACH_EMAIL_TEMPLATE } = require('../data/monetization-plan');
 const rates = require('../lib/rates');
 const E = require('../lib/calc-engine.js');
 
@@ -60,6 +61,7 @@ function resolvePageTitle(pathStr, ctx) {
   if (pathStr === '/calendar') return '[생존캘린더] 사업자 12개월 세무·자금 달력';
   if (pathStr === '/start-guide') return '[창업순서표] 개인사업자 D-60~1년 할 일 순서표';
   if (pathStr === '/requests') return '[고객제안] 필요한 계산기 신청 · 투표소';
+  if (pathStr === '/partners') return '[B2B미디어킷] 공식 제휴 · 스폰서십 안내';
   if (pathStr === '/datasets') return '[기준자료] 업종별 비용 · 세율 공개 기준표';
   if (pathStr === '/bible') return '실전 바이블 전체 목록';
   if (pathStr.startsWith('/start-guide/persona/')) {
@@ -147,6 +149,9 @@ function dashboardView(data, ctx, envStatus) {
   const hasExLoanPct = ls.total_meta > 0 ? Math.round((ls.has_existing_loan / ls.total_meta) * 100) : 0;
   const monSnap = readMonitorSnapshot();
   const mkt = rates.getMarketRatesSummary();
+  const mCfg = envStatus.monetizeCfg || parseMonetizeConfig('');
+  const monetizeLeads = (inquiries || []).filter((q) => q.category === 'monetize-lead');
+  const partnerProposals = (inquiries || []).filter((q) => q.category === 'partnership');
 
   return `
 <div class="container admin-wrap">
@@ -168,6 +173,106 @@ function dashboardView(data, ctx, envStatus) {
   ${envStatus.notice === 'traffic_reset' ? '<div class="callout" style="margin-bottom:16px;border-color:#059669;background:rgba(16,185,129,0.08)"><strong>초기화 완료:</strong> 이전 테스트 방문·계산기 실행 기록을 모두 0으로 비웠습니다. 이제부터는 사장님 기기를 제외한 <strong>100% 순수 외부 손님</strong>만 집계됩니다.</div>' : ''}
   ${envStatus.notice === 'adsense_saved' ? `<div class="callout" style="margin-bottom:16px;border-color:#2563eb;background:rgba(37,99,235,0.08)"><strong>애드센스 즉시 적용 완료 (${esc(envStatus.adsenseId)}):</strong> 모든 페이지 <code>&lt;head&gt;</code> 소유권 메타태그·스크립트와 <a href="/ads.txt" target="_blank">/ads.txt</a>가 활성화되었습니다! 이제 Google AdSense 화면에서 <strong>[검토 요청]</strong> 버튼만 누르시면 됩니다.</div>` : ''}
   ${envStatus.notice === 'adsense_invalid' ? '<div class="callout warn" style="margin-bottom:16px"><strong>형식 확인 필요:</strong> 게시자 ID는 <code>ca-pub-1234567890123456</code> 또는 <code>pub-1234567890123456</code> 형식으로 입력해 주세요.</div>' : ''}
+  ${envStatus.notice === 'monetize_saved' ? '<div class="callout" style="margin-bottom:16px;border-color:#059669;background:rgba(16,185,129,0.08)"><strong>수익화 스위치 저장 완료:</strong> 재배포 없이 전 시뮬레이터와 바이블 페이지에 새 수익화 설정이 즉시 반영되었습니다.</div>' : ''}
+
+  <section class="card admin-sec" id="monetize-tower" style="border:2.5px solid #d97706;margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <span class="pill" style="background:#fef3c7;color:#92400e;font-weight:800">
+          ${mCfg.mode === 'safe_off' ? '현재: 1단계 · 애드센스 심사 안전 모드 (외부 배너 0개)' : (mCfg.mode === 'lead_test' ? '현재: 2~3단계 · 자체 수요검증 리드 수집 활성 중' : '현재: 4단계 · 외부 CPA 제휴 / 실무키트 직결 활성 중')}
+        </span>
+        <h2 class="card-h" style="margin:8px 0 4px;font-size:19px">부자생각 수익화 컨트롤타워 (단계별 순서표 &amp; 원클릭 스위치)</h2>
+        <p style="margin:0;font-size:13.5px;color:var(--text-2);line-height:1.55">
+          처음부터 업체를 찾거나 유료 상품을 만들 필요가 없습니다. 아래 <strong>1단계 → 2단계 → 3단계 → 4단계 순서대로 스위치만 켜면</strong> 코드 수정이나 재배포 없이 사이트 전체 수익 장치가 작동합니다.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="pill tnum">사장님 견적·안내 리드 ${monetizeLeads.length}건 · B2B 입점문의 ${partnerProposals.length}건</span>
+        <a class="btn btn-sm" href="/partners" target="_blank">공식 제휴 미디어킷(/partners) 보기 ↗</a>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0">
+      <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+        <strong style="display:block;color:#059669;margin-bottom:4px">1단계 (지금 ~ 애드센스 승인 전)</strong>
+        아래 스위치를 <strong>[심사 안전 모드]</strong>로 두고 주 2~3회 유튜브·쇼츠만 올립니다. (외부 제휴 링크가 없어야 애드센스 1차 심사가 가장 빨리 통과됩니다.)
+      </div>
+      <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+        <strong style="display:block;color:#2563eb;margin-bottom:4px">2단계 (애드센스 승인 메일 받은 날)</strong>
+        애드센스에서 디스플레이 광고 단위 2개를 만들어 아래 <strong>[슬롯 번호]</strong> 칸에 붙여넣으면 9대 계산기 영수증 하단과 27편 바이블에 고단가 금융·세무 광고가 즉시 송출됩니다.
+      </div>
+      <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+        <strong style="display:block;color:#d97706;margin-bottom:4px">3단계 (업체 계약 전 수요부터 확인)</strong>
+        스위치를 <strong>[수요검증 리드 수집]</strong>으로 바꾸면 계산기 하단에 사전 안내 신청창이 열려, 한 달에 테이블오더·철거·세무 신청이 몇 건 들어오는지 숫자부터 모입니다.
+      </div>
+      <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+        <strong style="display:block;color:#7c3aed;margin-bottom:4px">4단계 (CPA 링크 · 실무키트 · B2B 계약)</strong>
+        모인 리드 건수를 근거로 아래 <strong>[업체 제안 메일 복사]</strong>로 세무법인·기기 업체와 단가 계약을 맺거나 CPA/스마트스토어 링크를 칸에 넣으면 즉시 수익 링크로 전환됩니다.
+      </div>
+    </div>
+
+    <form method="POST" action="/admin/save-monetize" style="display:grid;gap:12px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:800;margin-bottom:6px">A. 계산기 하단 실행 카드 작동 모드 선택</label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px">
+          <label style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1.5px solid ${mCfg.mode === 'safe_off' ? '#059669' : 'var(--line)'};background:var(--bg);cursor:pointer;font-size:13px">
+            <input type="radio" name="monetize_mode" value="safe_off"${mCfg.mode === 'safe_off' ? ' checked' : ''} style="margin-top:3px">
+            <span><strong>1단계 · 심사 안전 모드 (OFF)</strong><br><small style="color:var(--text-2)">애드센스 승인 전 권장 · 계산기 하단 제휴 카드 숨김</small></span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1.5px solid ${mCfg.mode === 'lead_test' ? '#d97706' : 'var(--line)'};background:var(--bg);cursor:pointer;font-size:13px">
+            <input type="radio" name="monetize_mode" value="lead_test"${mCfg.mode === 'lead_test' ? ' checked' : ''} style="margin-top:3px">
+            <span><strong>3단계 · 자체 수요검증 리드 수집 (ON)</strong><br><small style="color:var(--text-2)">업체 없이 내 사이트에서 먼저 고객 견적·안내 신청 수집</small></span>
+          </label>
+          <label style="display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1.5px solid ${mCfg.mode === 'affiliate_link' ? '#2563eb' : 'var(--line)'};background:var(--bg);cursor:pointer;font-size:13px">
+            <input type="radio" name="monetize_mode" value="affiliate_link"${mCfg.mode === 'affiliate_link' ? ' checked' : ''} style="margin-top:3px">
+            <span><strong>4단계 · 외부 CPA / 판매 링크 직결 (ON)</strong><br><small style="color:var(--text-2)">입력한 제휴 URL·스마트스토어 서식 링크로 즉시 이동</small></span>
+          </label>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:4px">B-1. [2단계 승인 후] 계산기 영수증 하단 애드센스 슬롯 번호 (선택)</label>
+          <input type="text" name="ad_slot_calc" value="${esc(mCfg.adSlotCalc || '')}" placeholder="승인 전에는 비워두세요 (예: 1234567890)" class="admin-input" style="font-size:13px">
+        </div>
+        <div>
+          <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:4px">B-2. [2단계 승인 후] 바이블 본문 하단 애드센스 슬롯 번호 (선택)</label>
+          <input type="text" name="ad_slot_article" value="${esc(mCfg.adSlotArticle || '')}" placeholder="승인 전에는 비워두세요 (예: 9876543210)" class="admin-input" style="font-size:13px">
+        </div>
+      </div>
+
+      <details style="padding:10px 12px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
+        <summary style="cursor:pointer;font-weight:800;color:var(--text)">C. 4대 고단가 계산기별 세부 ON/OFF 및 제휴·판매 링크 입력 (클릭하여 펼치기)</summary>
+        <div style="display:grid;gap:10px;margin-top:10px">
+          ${MONETIZE_TRACKS.map((t) => {
+            const tc = (mCfg.tracks && mCfg.tracks[t.id]) || { enabled: true, url: '', btnLabel: '' };
+            return `
+          <div style="padding:10px 12px;border-radius:9px;background:var(--bg-elev);border:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer">
+                <input type="checkbox" name="trk_on_${esc(t.id)}" value="1"${tc.enabled ? ' checked' : ''}>
+                <span>[${esc(t.badge)}] ${esc(t.title)}</span>
+              </label>
+              <small style="color:var(--good);font-weight:700">${esc(t.estUnitRevenue)}</small>
+            </div>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
+              <input type="url" name="trk_url_${esc(t.id)}" value="${esc(tc.url || '')}" placeholder="4단계 전환 시 연결할 제휴 CPA URL 또는 스마트스토어 링크 (비워두면 자체 이메일 신청 폼 작동)" class="admin-input" style="font-size:12.5px">
+              <input type="text" name="trk_lbl_${esc(t.id)}" value="${esc(tc.btnLabel || '')}" placeholder="버튼 문구 (기본: ${esc(t.affiliateDefaultLabel)})" class="admin-input" style="font-size:12.5px">
+            </div>
+          </div>`;
+          }).join('')}
+        </div>
+      </details>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary btn-sm">수익화 모드 · 슬롯 설정 즉시 저장</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" data-yt-copy="${esc(OUTREACH_EMAIL_TEMPLATE)}">B2B 파트너 역제안 이메일 문구 복사</button>
+          <span class="yt-copy-toast" style="font-size:12px;color:var(--good);font-weight:700"></span>
+        </div>
+      </div>
+    </form>
+  </section>
 
   <section class="card admin-sec" style="border:2px solid #2563eb;margin-bottom:18px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">

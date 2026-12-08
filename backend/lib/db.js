@@ -173,7 +173,7 @@ function getSiteConfig(key) {
 
 async function setSiteConfig(key, val) {
   const k = String(key || '').trim().slice(0, 64);
-  const v = String(val == null ? '' : val).trim().slice(0, 256);
+  const v = String(val == null ? '' : val).trim().slice(0, 4000);
   if (!k) return { ok: false };
   memSiteConfig[k] = v;
   if (state.connected && driver === 'pg' && pool) {
@@ -586,7 +586,7 @@ async function collectEvent(payload, reqMeta) {
   const refInfo = classifyReferrer(payload.ref, utmSource);
   const refSource = refInfo.source === 'internal' ? 'direct' : refInfo.source;
   const pageType = classifyPageType(rawPath);
-  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'share_summary', 'site_search', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
+  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'share_summary', 'site_search', 'monetize_click', 'monetize_lead', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
   const eventName = mode === 'action' && ALLOWED_EVENTS.includes(payload.event) ? payload.event : 'pageview';
   const VALID_PERSONAS = ['first-founder', 'delivery-owner', 'ecommerce-seller', 'growth-borrower', 'unmanned-njob', 'tax-reboot-owner'];
   const effectivePath = (eventName === 'persona_pick' && VALID_PERSONAS.includes(payload.persona))
@@ -645,7 +645,7 @@ async function collectEvent(payload, reqMeta) {
 
 /* ───────── 문의 · 상담 · 계산기 제안 접수 ───────── */
 async function createInquiry(body) {
-  const category = ['error', 'policy', 'partnership', 'funding-consult', 'commercial-unlock', 'tool-request', 'general'].includes(body.category) ? body.category : 'general';
+  const category = ['error', 'policy', 'partnership', 'monetize-lead', 'funding-consult', 'commercial-unlock', 'tool-request', 'general'].includes(body.category) ? body.category : 'general';
   const email = String(body.email || '').trim().slice(0, 120);
   const pageUrl = String(body.page_url || '').trim().slice(0, 300);
   const message = String(body.message || '').trim().slice(0, 3000);

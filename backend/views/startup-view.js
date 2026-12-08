@@ -5,6 +5,7 @@ const { STARTUP_PROFILES, STARTUP_GROUPS } = require('../data/startup-profiles')
 const { esc, CALCULATORS, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SITE, freeOpenBanner } = require('./layout');
 const { icon } = require('./icons');
 const facts = require('../data/facts');
+const monetizeSlot = require('./monetize-slot');
 
 const won = E.won, pct = E.pct, fmt = E.fmt, manwon = E.manwon;
 
@@ -435,6 +436,7 @@ function startupMasterView(q) {
         <button type="button" class="btn btn-ghost" data-action="reset">초기화</button>
         <span class="toast" role="status" aria-live="polite" data-toast></span>
       </div>
+      ${monetizeSlot.renderCalcMonetizeBlock('startup-master')}
     </div>
   </section>
 

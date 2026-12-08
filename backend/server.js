@@ -21,6 +21,7 @@ const commercialViews = require('./views/commercial');
 const calendarViews = require('./views/calendar');
 const startGuideViews = require('./views/start-guide');
 const requestsViews = require('./views/requests');
+const partnersViews = require('./views/partners');
 const datasetsViews = require('./views/datasets');
 const pages = require('./views/pages');
 const seo = require('./views/seo');
@@ -31,6 +32,7 @@ const db = require('./lib/db');
 const simGuard = require('./lib/sim-guard');
 const facts = require('./data/facts');
 const { POLICY_CHANGES } = require('./data/policy-changes');
+const { MONETIZE_TRACKS, parseMonetizeConfig } = require('./data/monetization-plan');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 10000;
@@ -294,6 +296,19 @@ app.get('/article/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIC
 app.get('/articles', (req, res) => res.redirect(301, '/bible'));
 app.get('/articles/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIComponent(req.params.slug)));
 
+// 공식 B2B 제휴 · 스폰서십 · 시뮬레이터 위젯 미디어킷
+app.get('/partners', (req, res) => {
+  const v = partnersViews.partnersView(content);
+  send(res, {
+    title: '공식 제휴 · 스폰서십 · 시뮬레이터 위젯 안내 — B2B 파트너 미디어킷',
+    description: '대한민국 예비창업자·자영업 사장님·이커머스 셀러 의사결정 플랫폼 부자생각(BoozaThink)의 공식 실행 파트너(CPA·스폰서십·위젯 라이선스) 입점 기준 및 제안 접수 안내입니다.',
+    path: '/partners',
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'partners'
+  });
+});
+
 // 법적 페이지
 const LEGAL = {
   about: [pages.about, 'BoozaThink 연구소 소개 · 편집 원칙 · 공공데이터 출처', 'BoozaThink 손익 연구소의 미션, 편집 원칙, 공식 공공데이터 참조 출처와 수식 검증 방식을 소개합니다.'],
@@ -395,6 +410,7 @@ app.get('/admin', asyncRoute(async (req, res) => {
     clarity: Boolean(process.env.CLARITY_PROJECT_ID),
     adsense: Boolean(activeAds),
     adsenseId: activeAds ? activeAds.caPub : '',
+    monetizeCfg: parseMonetizeConfig(db.getSiteConfig('monetize_cfg')),
     ownerExcluded,
     phoneEnrollUrl: `${layout.SITE.url}/admin/exclude-device?k=${makeOwnerDeviceSig()}`,
     notice: req.query.msg || ''
@@ -456,6 +472,27 @@ app.post('/admin/save-adsense', express.urlencoded({ extended: false, limit: '4k
   res.redirect(303, '/admin?msg=adsense_saved');
 }));
 
+app.post('/admin/save-monetize', express.urlencoded({ extended: false, limit: '16kb' }), asyncRoute(async (req, res) => {
+  if (!isAdminAuthed(req)) return res.redirect(303, '/admin');
+  const b = req.body || {};
+  const rawTracks = {};
+  MONETIZE_TRACKS.forEach((t) => {
+    rawTracks[t.id] = {
+      enabled: b['trk_on_' + t.id] === '1',
+      url: String(b['trk_url_' + t.id] || '').trim(),
+      btnLabel: String(b['trk_lbl_' + t.id] || '').trim()
+    };
+  });
+  const parsed = parseMonetizeConfig({
+    mode: String(b.monetize_mode || 'safe_off'),
+    adSlotCalc: String(b.ad_slot_calc || ''),
+    adSlotArticle: String(b.ad_slot_article || ''),
+    tracks: rawTracks
+  });
+  await db.setSiteConfig('monetize_cfg', JSON.stringify(parsed));
+  res.redirect(303, '/admin?msg=monetize_saved#monetize-tower');
+}));
+
 app.post('/admin/login', express.urlencoded({ extended: false, limit: '4kb' }), (req, res) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   if (isLoginBlocked(req.ip)) return res.status(429).type('text/plain').send('로그인 시도가 너무 많습니다. 10분 후 다시 시도해 주세요.');
@@ -487,7 +524,7 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
     app: 'BoozaThink 2.0',
-    version: '2.8.0',
+    version: '2.9.0',
     simulators: layout.CALCULATORS.length,
     articles: content.articles.length,
     branch: process.env.RENDER_GIT_BRANCH || 'main',
@@ -516,7 +553,8 @@ function buildSearchIndex() {
     { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },
     { badge: '상권·지도', title: '우리 동네 상권 · 입지 · 주변 경쟁가게 지도 분석', sub: '반경 내 동종 경쟁점 수, 소비 연령대, 피크 시간대 및 입지 전략', href: '/commercial-area', kw: '상권 입지 지도 경쟁점 유동인구 자리' },
     { badge: '세무 달력', title: '사업자 12개월 세무 · 노무 · 정책자금 생존 달력', sub: '1월·7월 부가세, 3월 스마트상점, 5월 종소세, 12월 노란우산 월별 마감일', href: '/calendar', kw: '달력 캘린더 신고기한 부가세 종소세 마감' },
-    { badge: '공식 기준표', title: '30대 업종 평균 비용 · 법정 세율 · 4대보험 · 환산보증금 기준표', sub: '시뮬레이터 공식 데이터 근거 및 세율·임대차 상한 요약', href: '/datasets', kw: '기준표 데이터 세율 4대보험 환산보증금 원가율' }
+    { badge: '공식 기준표', title: '30대 업종 평균 비용 · 법정 세율 · 4대보험 · 환산보증금 기준표', sub: '시뮬레이터 공식 데이터 근거 및 세율·임대차 상한 요약', href: '/datasets', kw: '기준표 데이터 세율 4대보험 환산보증금 원가율' },
+    { badge: 'B2B 제휴', title: '공식 제휴 · 스폰서십 · 시뮬레이터 위젯 도입 안내', sub: '세무·무인기기·철거·물류 실행 파트너 및 B2B 위젯 라이선스 문의', href: '/partners', kw: '제휴 광고 스폰서 입점 파트너 위젯' }
   ].forEach((hub) => items.push({ kind: '핵심 서비스', ...hub }));
 
   POLICY_CHANGES.forEach((pc) => {
