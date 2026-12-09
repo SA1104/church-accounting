@@ -22,6 +22,7 @@ const calendarViews = require('./views/calendar');
 const startGuideViews = require('./views/start-guide');
 const requestsViews = require('./views/requests');
 const partnersViews = require('./views/partners');
+const factsPageViews = require('./views/facts-page');
 const datasetsViews = require('./views/datasets');
 const pages = require('./views/pages');
 const seo = require('./views/seo');
@@ -39,6 +40,7 @@ const PORT = Number(process.env.PORT) || 10000;
 const STARTED_AT = new Date().toISOString();
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'Booza2027!Admin';
 const COOKIE_SECRET = process.env.JWT_SECRET || 'boozathink-admin-hmac-2027';
+const INDEXNOW_KEY = 'b002a7b1f8c94e31a6d2027b002a741c';
 
 app.disable('x-powered-by');
 app.set('trust proxy', true);
@@ -296,6 +298,19 @@ app.get('/article/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIC
 app.get('/articles', (req, res) => res.redirect(301, '/bible'));
 app.get('/articles/:slug', (req, res) => res.redirect(301, '/bible/' + encodeURIComponent(req.params.slug)));
 
+// 대한민국 사업자 공식 수치 & 원 단위 계산 공식 팩트북 (AI·검색 표준 인용본)
+app.get('/facts', (req, res) => {
+  const v = factsPageViews.factsPageView();
+  send(res, {
+    title: '대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북 (2026–2027)',
+    description: '2027 확정 최저시급(10,700원)·주휴수당·4대보험 실질 시급(14,271원), 희망리턴 철거비 600만원·지역신보 폐업 15년 분할상환, 권리금 기타소득세 8.8%, 간이과세 1억 400만원, 노란우산 600만원, 손익분기 ROAS 표준 공식 레퍼런스.',
+    path: '/facts',
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'facts'
+  });
+});
+
 // 공식 B2B 제휴 · 스폰서십 · 시뮬레이터 위젯 미디어킷
 app.get('/partners', (req, res) => {
   const v = partnersViews.partnersView(content);
@@ -328,7 +343,10 @@ app.get('/sitemap.xml', (req, res) => { res.type('application/xml').set('Cache-C
 app.get('/rss.xml', (req, res) => { res.type('application/rss+xml; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(seo.rss(content)); });
 app.get('/robots.txt', (req, res) => { res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.robots()); });
 app.get('/llms.txt', (req, res) => { res.type('text/markdown; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(seo.llms(content)); });
-app.get('/llms-full.txt', (req, res) => res.redirect(301, '/llms.txt'));
+app.get('/llms-full.txt', (req, res) => { res.type('text/markdown; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(seo.llmsFull(content)); });
+app.get('/' + INDEXNOW_KEY + '.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=86400').send(INDEXNOW_KEY);
+});
 
 // ── Admin (Site-Kit 상황판 · 검색엔진 완전 비노출) ──
 function makeAdminToken() {
@@ -493,6 +511,28 @@ app.post('/admin/save-monetize', express.urlencoded({ extended: false, limit: '1
   res.redirect(303, '/admin?msg=monetize_saved#monetize-tower');
 }));
 
+app.post('/admin/ping-indexnow', express.urlencoded({ extended: false, limit: '2kb' }), asyncRoute(async (req, res) => {
+  if (!isAdminAuthed(req)) return res.redirect(303, '/admin');
+  const urlList = seo.allPaths(content).filter((u) => !u.path.endsWith('.txt')).map((u) => layout.abs(u.path));
+  urlList.push(layout.abs('/llms.txt'), layout.abs('/llms-full.txt'));
+  try {
+    const r = await fetch('https://api.indexnow.org/IndexNow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        host: 'boozathink.com',
+        key: INDEXNOW_KEY,
+        keyLocation: `https://boozathink.com/${INDEXNOW_KEY}.txt`,
+        urlList
+      })
+    });
+    const ok = r.status === 200 || r.status === 202;
+    return res.redirect(303, '/admin?msg=' + (ok ? 'indexnow_ok' : 'indexnow_err'));
+  } catch (_) {
+    return res.redirect(303, '/admin?msg=indexnow_err');
+  }
+}));
+
 app.post('/admin/login', express.urlencoded({ extended: false, limit: '4kb' }), (req, res) => {
   res.set('X-Robots-Tag', 'noindex, nofollow');
   if (isLoginBlocked(req.ip)) return res.status(429).type('text/plain').send('로그인 시도가 너무 많습니다. 10분 후 다시 시도해 주세요.');
@@ -523,8 +563,8 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
-    app: 'BoozaThink 2.0',
-    version: '2.9.0',
+    app: 'BoozaThink 3.0',
+    version: '3.0.0',
     simulators: layout.CALCULATORS.length,
     articles: content.articles.length,
     branch: process.env.RENDER_GIT_BRANCH || 'main',
@@ -553,6 +593,7 @@ function buildSearchIndex() {
     { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },
     { badge: '상권·지도', title: '우리 동네 상권 · 입지 · 주변 경쟁가게 지도 분석', sub: '반경 내 동종 경쟁점 수, 소비 연령대, 피크 시간대 및 입지 전략', href: '/commercial-area', kw: '상권 입지 지도 경쟁점 유동인구 자리' },
     { badge: '세무 달력', title: '사업자 12개월 세무 · 노무 · 정책자금 생존 달력', sub: '1월·7월 부가세, 3월 스마트상점, 5월 종소세, 12월 노란우산 월별 마감일', href: '/calendar', kw: '달력 캘린더 신고기한 부가세 종소세 마감' },
+    { badge: '공식 팩트북', title: '대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북', sub: '2027 실효 시급 14,271원, 폐업 15년 분할, 권리금 세금 8.8%, 손익분기 ROAS 확정 공식', href: '/facts', kw: '팩트북 공식 수치 14271 8.8% 15년 600만 산식' },
     { badge: '공식 기준표', title: '30대 업종 평균 비용 · 법정 세율 · 4대보험 · 환산보증금 기준표', sub: '시뮬레이터 공식 데이터 근거 및 세율·임대차 상한 요약', href: '/datasets', kw: '기준표 데이터 세율 4대보험 환산보증금 원가율' },
     { badge: 'B2B 제휴', title: '공식 제휴 · 스폰서십 · 시뮬레이터 위젯 도입 안내', sub: '세무·무인기기·철거·물류 실행 파트너 및 B2B 위젯 라이선스 문의', href: '/partners', kw: '제휴 광고 스폰서 입점 파트너 위젯' }
   ].forEach((hub) => items.push({ kind: '핵심 서비스', ...hub }));

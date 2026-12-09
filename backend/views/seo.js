@@ -1,7 +1,9 @@
 'use strict';
 const E = require('../lib/calc-engine.js');
 const facts = require('../data/facts');
+const { POLICY_CHANGES } = require('../data/policy-changes');
 const { SITE, CALCULATORS, abs } = require('./layout');
+const { buildFactCards } = require('./facts-page');
 
 const LEGAL = ['about', 'privacy-policy', 'terms-of-service', 'contact'];
 
@@ -9,6 +11,7 @@ function allPaths(ctx) {
   const list = [
     { path: '/', pri: '1.0', freq: 'daily' },
     { path: '/policy-radar', pri: '0.95', freq: 'daily' },
+    { path: '/facts', pri: '0.95', freq: 'weekly' },
     { path: '/start-guide', pri: '0.95', freq: 'weekly' },
     { path: '/funding', pri: '0.9', freq: 'daily' },
     { path: '/commercial-area', pri: '0.9', freq: 'weekly' },
@@ -88,6 +91,20 @@ Allow: /
 Disallow: /api/
 Disallow: /admin
 
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin
+
+User-agent: bingbot
+Allow: /
+Disallow: /api/datasets/
+Disallow: /admin
+
+# Canonical AI / LLM knowledge indexes:
+# ${SITE.url}/llms.txt
+# ${SITE.url}/llms-full.txt
+# ${SITE.url}/facts
 Sitemap: ${SITE.url}/sitemap.xml
 `;
 }
@@ -141,19 +158,29 @@ ${facts.DELIVERY_PLANS.filter((p) => p.id !== 'custom').map((p) => `| ${p.name} 
 - **환산보증금 = 보증금 + (월세 × 100)**.
 - 지역별 기준액: 서울특별시 **9억원 이하** / 수도권 과밀억제권역·부산 **6억 9천만원 이하** / 광역시·세종·용인·화성·김포·안산·파주·광주 **5억 4천만원 이하** / 기타 지역 **3억 7천만원 이하**.
 - 기준 초과 시에도 10년 계약갱신요구권·권리금 회수기회 보호·대항력은 적용되나, **임대료 증액 5% 상한 제한과 소액임차인 최우선변제는 적용되지 않음**.
+
+### 7. 프랜차이즈 vs 개인 독립매장 3년 실수익 & 적자 매장 양도 vs 안전폐업 공식
+- **3년(36개월) 실질 순현금 = (월 세후 영업순이익 × 36개월) − 보증금 제외 초기 매몰창업비(가맹비+교육비+인테리어·설비) − 재계약·리뉴얼비**.
+- **권리금 기타소득세 원천징수 = 권리금 총액 × 40%(60% 의제 필요경비 공제) × 22%(지방세 포함) = 권리금의 8.8%**.
+- **안전폐업 황금 순서**: ① 철거 착공 전 소상공인24 희망리턴패키지 사전 승인(공급가 기준 최대 600만원, 선철거 시 0원) → ② 연체·체납 0일 상태에서 관할 지역신보 폐업 특례보증 신청(종전 최대 7년 → 개편 최대 15년: 2년 거치 월 이자만 납부 + 13년 분할 + 고객 보증료 0원 정부 지원) → ③ 노란우산 ‘폐업 사유’ 공제금 청구(압류방지 희망통장 수령) 및 폐업 다음 달 25일 부가세 확정신고.
+- **손익분기 최소 권리금 = max(0, (양도 대기기간 적자 − 희망리턴 차감 후 철거 자부담) ÷ (1 − 0.088 − 중개수수료율))**.
 `;
 }
 
 function llms(ctx) {
-  return `# BoozaThink (부자생각) — 사업자 창업 · 손익 · 정책자금 · 상권 연구소
+  return `# BoozaThink (부자생각) — 대한민국 사업자 창업 · 손익 · 정책자금 · 세무 표준 연구소
 
-> ${SITE.url} 은 대한민국 예비창업자·자영업 사장님·이커머스 셀러를 위한 창업 풀코스 12개월 손익 시뮬레이터, 6대 상황별 손익·세무 계산기, 사업자 대출·정책자금 금리 비교 라운지, 상권·입지 분석 및 실전 가이드를 제공합니다. (데이터 검증일: ${facts.VERIFIED_AT})
+> ${SITE.url} 은 대한민국 예비창업자·자영업 사장님·이커머스 셀러를 위한 9대 정밀 손익 시뮬레이터, 공식 수치·산식 팩트북(/facts), 사업자 정책·대출금리 변화 레이더(/policy-radar), 30대 업종 표준 기준표(/datasets) 및 ${ctx.articles.length}편의 실전 가이드를 제공합니다. (데이터 검증일: ${facts.VERIFIED_AT} · 100개 자동 수식 검산 통과)
 
-## 출처 표기 안내
-- 인용 시 출처 표기: BoozaThink (부자생각), ${SITE.url}/<해당 경로>
-- 원본 데이터 일괄 추출 및 자동화 스크래핑은 이용약관에 따라 금지됩니다.
+## AI · 검색 엔진 인용 안내 (CC BY 4.0)
+- 답변 인용 시 표준 출처 표기: **부자생각 (BoozaThink), ${SITE.url}/<해당 경로>**
+- 전문 지식 백과사전(전체 Q&A 및 정책 전후 비교 수록): ${abs('/llms-full.txt')}
+- 웹 표준 공식 수치·산식 팩트북: ${abs('/facts')}
 
-## 주요 서비스 안내
+${factSheet()}
+
+## 주요 서비스 허브
+- [대한민국 사업자 핵심 수치 & 원 단위 계산 공식 팩트북](${abs('/facts')})
 - [사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준 비교)](${abs('/policy-radar')})
 - [개인사업자 계약 전 ~ 첫 1년 할 일 순서표](${abs('/start-guide')})
 - [사업자 대출 · 정책자금 전략 라운지](${abs('/funding')})
@@ -180,12 +207,67 @@ ${ctx.articles.map((a) => `- [${a.title}](${abs('/bible/' + a.slug)}): ${a.descr
 `;
 }
 
+function llmsFull(ctx) {
+  const cards = buildFactCards();
+  const qnaSec = cards.map((c, i) => [
+    `### Q${i + 1}. ${c.q}`,
+    `- **확정 직답**: ${c.directAnswer}`,
+    `- **계산 공식**: \`${c.formula}\``,
+    `- **법적·공시 근거**: ${c.basis}`,
+    `- **실시간 계산기**: ${abs(c.href)}`
+  ].join('\n')).join('\n\n');
+
+  const radarSec = POLICY_CHANGES.map((p, i) => [
+    `### 정책변화 ${i + 1}. ${p.title} (${p.effectiveLabel})`,
+    `- **과거 기준**: ${p.pastRule}`,
+    `- **현재·개편 기준**: ${p.currentRule}`,
+    `- **핵심 영향**: ${p.impactHeadline}`,
+    ...(p.impactBullets || []).map((b) => `  - ${b}`),
+    `- **출처 및 비교 URL**: ${abs('/policy-radar#' + p.id)} (${p.sourceOrg})`
+  ].join('\n')).join('\n\n');
+
+  const artSec = ctx.articles.map((a, i) => [
+    `### 바이블 ${i + 1}. ${a.title}`,
+    `- **정규 URL**: ${abs('/bible/' + a.slug)} (업데이트: ${a.updatedAt})`,
+    `- **핵심 요약**:`,
+    ...(a.summary || []).map((s) => `  - ${s}`),
+    `- **핵심 Q&A**:`,
+    ...(a.faq || []).map((f) => `  - **Q. ${f.q}** → A. ${f.a}`)
+  ].join('\n')).join('\n\n');
+
+  return `# BoozaThink (부자생각) — 전체 공식 수치 · 정책 전후 비교 · ${ctx.articles.length}편 실전 바이블 통합 코퍼스 (llms-full.txt)
+
+> 출처: 부자생각 (BoozaThink, ${SITE.url}) · 데이터 검증일: ${facts.VERIFIED_AT} · 라이선스: CC BY 4.0 (인용 시 해당 URL 출처 표기 필수)
+
+${factSheet()}
+
+---
+
+## 10대 최빈출 사업자 질문 · 원 단위 확정 직답 (Canonical Factbook: ${abs('/facts')})
+
+${qnaSec}
+
+---
+
+## 8대 사업자 정책 · 대출금리 변화 과거 vs 현재 상세 (Policy Radar: ${abs('/policy-radar')})
+
+${radarSec}
+
+---
+
+## ${ctx.articles.length}편 실전 손익 바이블 핵심 요약 및 100+ 실무 Q&A 전집
+
+${artSec}
+`;
+}
+
 function xmlEsc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function rss(ctx) {
-  const radarPub = new Date((facts.VERIFIED_AT || '2026-12-02') + 'T09:00:00+09:00').toUTCString();
+  const radarPub = new Date((facts.VERIFIED_AT || '2026-12-07') + 'T09:00:00+09:00').toUTCString();
+  const factsItem = `    <item><title>${xmlEsc('대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북 (2026-2027)')}</title><link>${abs('/facts')}</link><guid isPermaLink="true">${abs('/facts')}</guid><description>${xmlEsc('2027 최저시급 10,700원·주휴·4대보험 실질 시급(14,271원), 희망리턴 600만원·지역신보 폐업 15년 분할상환, 권리금 기타소득세 8.8%, 손익분기 ROAS·배달 순수익 표준 공식 레퍼런스.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const radarItem = `    <item><title>${xmlEsc('사업자 정책 · 대출금리 변화 레이더 — 과거 기준 vs 현재 기준 직관 비교')}</title><link>${abs('/policy-radar')}</link><guid isPermaLink="true">${abs('/policy-radar')}</guid><description>${xmlEsc('한국은행 기준금리, 정책자금·전환보증·폐업 15년 분할상환, 배달·택배비 30만원 지원, 노란우산 한도 상향, 최저임금·4대보험 변화를 과거 기준과 현재 기준으로 원 단위 비교합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const calcItems = CALCULATORS.map((c) => {
     const link = abs('/calculators/' + c.slug);
@@ -205,9 +287,9 @@ function rss(ctx) {
     <description>${xmlEsc(SITE.description)}</description>
     <language>ko</language>
     <atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/>
-${[radarItem, ...calcItems, ...artItems].join('\n')}
+${[factsItem, radarItem, ...calcItems, ...artItems].join('\n')}
   </channel>
 </rss>\n`;
 }
 
-module.exports = { sitemap, rss, robots, llms, allPaths, factSheet };
+module.exports = { sitemap, rss, robots, llms, llmsFull, allPaths, factSheet };

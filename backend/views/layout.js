@@ -125,6 +125,7 @@ function gnb(categories, current) {
           <ul class="dd" id="dd-bible" role="menu">
             <li><a href="/policy-radar" role="menuitem"><span class="ico-box-sm">${icon('trendUp', 16)}</span><span><strong>정책 · 대출금리 변화 레이더 (과거 vs 현재)</strong><small>바뀐 금리·지원금·세법·최저시급 전후 비교 및 내 매장 영향 계산</small></span></a></li>
             <li><a href="/calendar" role="menuitem"><span class="ico-box-sm">${icon('clock', 16)}</span><span><strong>12개월 세무·자금 달력</strong><small>매달 챙길 부가세·종소세·정책자금 일정</small></span></a></li>
+            <li><a href="/facts" role="menuitem"><span class="ico-box-sm">${icon('check', 16)}</span><span><strong>대한민국 사업자 공식 수치 · 계산 공식 팩트북</strong><small>2026–2027 세법·인건비·폐업특례·수수료 원 단위 직답 표준본</small></span></a></li>
             <li><a href="/datasets" role="menuitem"><span class="ico-box-sm">${icon('layers', 16)}</span><span><strong>업종별 비용 · 세율 · 금리 공개 기준표</strong><small>법정 세율 · 최저임금 · 임대차 상한 공식 기준 열람</small></span></a></li>
             ${catItems}
             <li class="dd-all"><a href="/bible">실전 가이드 전체 보기 →</a></li>
@@ -163,7 +164,7 @@ function footer(categories) {
     </div>
     <div class="f-col"><h3>핵심 시뮬레이터</h3><ul>${CALCULATORS.slice(0, 5).map((c) => `<li><a href="/calculators/${c.slug}">${esc(c.short)}</a></li>`).join('')}<li><a href="/calculators">전체 계산기 보기</a></li><li><a href="/requests">필요한 계산기 신청 · 투표</a></li></ul></div>
     <div class="f-col"><h3>창업 · 자금 · 상권</h3><ul><li><a href="/start-guide">첫 창업 1년 할 일 순서표</a></li><li><a href="/policy-radar">정책 · 금리 변화 레이더 (과거vs현재)</a></li><li><a href="/funding">사업자 대출 · 정책자금 라운지</a></li><li><a href="/commercial-area">우리 동네 상권 · 지도 분석</a></li><li><a href="/calendar">12개월 세무 · 자금 달력</a></li>${categories.slice(0, 2).map((c) => `<li><a href="/category/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul></div>
-    <div class="f-col"><h3>기준 자료 · 이용 안내</h3><ul><li><a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 · 부자생각</a></li><li><a href="/datasets">업종별 평균 비용 · 세율 기준표</a></li><li><a href="/partners">공식 제휴 · 스폰서십 안내</a></li><li><a href="/about">서비스 소개 & 데이터 원칙</a></li><li><a href="/privacy-policy">개인정보처리방침</a></li><li><a href="/terms-of-service">이용약관 · 면책고지</a></li><li><a href="/contact">오류 제보 · 일반 문의</a></li></ul></div>
+    <div class="f-col"><h3>기준 자료 · 이용 안내</h3><ul><li><a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 · 부자생각</a></li><li><a href="/facts">사업자 공식 수치 · 산식 팩트북</a></li><li><a href="/datasets">업종별 평균 비용 · 세율 기준표</a></li><li><a href="/partners">공식 제휴 · 스폰서십 안내</a></li><li><a href="/about">서비스 소개 & 데이터 원칙</a></li><li><a href="/privacy-policy">개인정보처리방침</a></li><li><a href="/terms-of-service">이용약관 · 면책고지</a></li><li><a href="/contact">오류 제보 · 일반 문의</a></li></ul></div>
   </div>
   <div class="footer-src">
     <p><strong>공식 데이터 출처 및 각주</strong> · 소상공인시장진흥공단 · 공정거래위원회 · 국세청 · 고용노동부(현행 및 차기 확정 최저임금 고시 반영) · 한국은행·은행연합회·금융투자협회 공시 지표 · 법제처(상가건물 임대차보호법) · 중소기업중앙회 (최신 검증 기준일 ${facts.VERIFIED_AT} · 100개 핵심 수식 자동 검산 완료)</p>
@@ -247,6 +248,7 @@ ${opts.modified ? `<meta property="article:modified_time" content="${opts.modifi
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">
+<link rel="alternate" type="text/markdown" title="llms-full.txt" href="/llms-full.txt">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/css/app.css?v=${ASSET_V}">

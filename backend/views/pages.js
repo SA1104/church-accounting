@@ -318,6 +318,8 @@ ${breadcrumbHtml(crumbs)}
       image: abs('/img/og-image.png'), articleSection: cat.name, keywords: (a.keywords || []).join(', '), wordCount: a.charCount,
       author: { '@type': 'Organization', name: 'BoozaThink 손익 연구소', url: abs('/about') },
       publisher: { '@type': 'Organization', name: 'BoozaThink', url: SITE.url, logo: { '@type': 'ImageObject', url: abs('/img/apple-touch-icon.png') } },
+      isAccessibleForFree: true,
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.a-head .lead', '.tldr'] },
       citation: a.sources.map((s) => s.url)
     },
     breadcrumbLd(crumbs),

@@ -56,6 +56,7 @@ function resolvePageTitle(pathStr, ctx) {
   if (pathStr === '/') return '홈 (메인 랜딩)';
   if (pathStr === '/calculators') return '전체 시뮬레이터 허브';
   if (pathStr === '/policy-radar') return '[정책레이더] 정책 · 금리 변화 과거vs현재 비교';
+  if (pathStr === '/facts') return '[AI팩트북] 대한민국 사업자 공식 수치·계산 공식 팩트북';
   if (pathStr === '/funding') return '[자금라운지] 사업자 대출 · 정책자금 라운지';
   if (pathStr === '/commercial-area') return '[상권지도] 우리 동네 상권 · 지도 분석';
   if (pathStr === '/calendar') return '[생존캘린더] 사업자 12개월 세무·자금 달력';
@@ -174,6 +175,8 @@ function dashboardView(data, ctx, envStatus) {
   ${envStatus.notice === 'adsense_saved' ? `<div class="callout" style="margin-bottom:16px;border-color:#2563eb;background:rgba(37,99,235,0.08)"><strong>애드센스 즉시 적용 완료 (${esc(envStatus.adsenseId)}):</strong> 모든 페이지 <code>&lt;head&gt;</code> 소유권 메타태그·스크립트와 <a href="/ads.txt" target="_blank">/ads.txt</a>가 활성화되었습니다! 이제 Google AdSense 화면에서 <strong>[검토 요청]</strong> 버튼만 누르시면 됩니다.</div>` : ''}
   ${envStatus.notice === 'adsense_invalid' ? '<div class="callout warn" style="margin-bottom:16px"><strong>형식 확인 필요:</strong> 게시자 ID는 <code>ca-pub-1234567890123456</code> 또는 <code>pub-1234567890123456</code> 형식으로 입력해 주세요.</div>' : ''}
   ${envStatus.notice === 'monetize_saved' ? '<div class="callout" style="margin-bottom:16px;border-color:#059669;background:rgba(16,185,129,0.08)"><strong>수익화 스위치 저장 완료:</strong> 재배포 없이 전 시뮬레이터와 바이블 페이지에 새 수익화 설정이 즉시 반영되었습니다.</div>' : ''}
+  ${envStatus.notice === 'indexnow_ok' ? '<div class="callout" style="margin-bottom:16px;border-color:#2563eb;background:rgba(37,99,235,0.08)"><strong>AI · 검색엔진 실시간 색인(IndexNow) 전송 완료:</strong> Bing(ChatGPT Search · Copilot 검색 인덱스) 및 IndexNow 허브에 전체 페이지와 /facts · /llms-full.txt 최신본을 즉시 푸시했습니다!</div>' : ''}
+  ${envStatus.notice === 'indexnow_err' ? '<div class="callout warn" style="margin-bottom:16px"><strong>색인 전송 재시도 필요:</strong> 잠시 후 다시 버튼을 눌러 주세요.</div>' : ''}
 
   <section class="card admin-sec" id="monetize-tower" style="border:2.5px solid #d97706;margin-bottom:18px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
@@ -284,6 +287,13 @@ function dashboardView(data, ctx, envStatus) {
         <p style="margin:0;font-size:13.5px;color:var(--text-2);line-height:1.55">
           메타태그 전체(<code>&lt;meta ...&gt;</code>) 또는 코드값만 그대로 붙여넣고 저장하면 <strong>0.1초 만에 전 페이지 <code>&lt;head&gt;</code>와 <a href="/ads.txt" target="_blank">/ads.txt</a>에 즉시 반영</strong>됩니다.
         </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <form method="POST" action="/admin/ping-indexnow" style="margin:0">
+          <button type="submit" class="btn btn-primary btn-sm">AI · 검색엔진(ChatGPT·Bing) 전체 URL 실시간 색인 푸시</button>
+        </form>
+        <a class="btn btn-sm" href="/facts" target="_blank">AI 인용 팩트북(/facts) ↗</a>
+        <a class="btn btn-sm" href="/llms-full.txt" target="_blank">AI 코퍼스(/llms-full.txt) ↗</a>
       </div>
     </div>
     <form method="POST" action="/admin/save-adsense" style="display:grid;gap:10px;margin-top:12px">
