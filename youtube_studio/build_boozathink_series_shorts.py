@@ -753,6 +753,78 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep12": {
+        "out_dir": STUDIO_DIR / "output" / "ep12_franchise_vs_ind_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep12_shorts",
+        "mp4_name": "BOOZATHINK_EP12_Franchise_Vs_Ind_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP12_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP12_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  차액가맹금 8,288만 해부",
+            "부자생각  ·  도장 전 3년 잔고 5초 비교",
+        ],
+        "scenes": [
+            {
+                "id": "ep12_s1_130m_more_sales_lost",
+                "asset": ASSETS_DIR / "ep12_s1_130m_more_sales_lost.jpg",
+                "voice": (
+                    "삼 년 동안 커피를 일억 삼천만 원어치나 더 팔았는데, 실제 통장 잔고는 왜 졌을까요? "
+                    "월 이천사백만 원 파는 유명 저가커피 가맹점과 이천사십만 원 파는 개인카페를 삼 년 뒤 비교했더니, 개인카페 통장에 최대 이천육백육십이만 원이 더 남았습니다!"
+                ),
+                "step_tag": "부자생각 3년 잔고 승부 · EP.12",
+                "headline": "매출 <span class='hl'>1억 3천만 원</span> 더 팔았는데<br>통장 잔고는 <span class='hl'>개인카페 역전</span>?!",
+                "bubble": "“매달 360만 원씩 더 팔았는데 왜 3년 뒤 내 통장에는 돈이 덜 남아 있죠?!”",
+                "note_badge": "외형 매출 vs 3년 순현금",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "가맹 2,400만(1.22억) vs 개인 2,040만(1.34억) 역전!",
+                "note_body": "3년차 간판·리뉴얼 1,500만 원까지 반영하면 격차는 2,662만 원으로 벌어집니다.",
+                "sub_first": ("3년간 매출을 1억 3천만 원 더 팔았는데", "초기 원금 다 빼고 남은 통장 잔고는"),
+                "sub_second": ("매출 15% 적었던 개인 독립카페가", "최대 2,662만 원 더 많이 남았습니다!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep12_s2_logistics_margin_secret",
+                "asset": ASSETS_DIR / "ep12_s2_logistics_margin_secret.jpg",
+                "voice": (
+                    "범인은 출발선 창업비와 숨은 물류 마진입니다! 가맹비와 지정 인테리어 때문에 출발선부터 삼천삼백육십팔만 원을 더 쓰고 시작하는 데다, "
+                    "로열티 이십오만 원 뒤에 숨은 필수물류 차액가맹금으로 매달 백육십팔만 원씩 삼 년간 팔천이백팔십팔만 원이 본사로 빠져나가기 때문입니다!"
+                ),
+                "step_tag": "8,288만 원 증발 3대 원인",
+                "headline": "로열티 25만 뒤 <span class='hl'>차액가맹금 8,288만</span>!<br>치킨은 <span class='hl'>80%만 팔아도</span> 개인 완승",
+                "bubble": "“로열티가 싸다고 좋아했는데 원두·시럽·컵 발주할 때마다 매달 168만 원씩 더 내고 있었네요!”",
+                "note_badge": "초기 매몰비 + 본사 물류원가",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "출발 원금 +3,368만 · 물류원가 38% vs 직거래 31%",
+                "note_body": "배달 수수료까지 겹치는 치킨 매장은 가맹 매출의 80%만 팔아도 개인 매장이 +2,296만 원 승리!",
+                "sub_first": ("출발선 창업비만 3,368만 원 격차!", "필수물류 원가율 7%p 차이가 월 168만 원!"),
+                "sub_second": ("3년간 본사 귀속 브랜드 비용만 8,288만 원!", "치킨은 매출 80%만 팔아도 개인이 이깁니다"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep12_s3_5sec_brand_vs_solo",
+                "asset": ASSETS_DIR / "ep12_s3_5sec_brand_vs_solo.jpg",
+                "voice": (
+                    "가맹계약서 도장 찍고 나면 삼 년 약정 때문에 절대 못 물립니다! "
+                    "도장 찍기 전에 검색창에 부자생각을 쳐서 내 업종 정보공개서 숫자로 삼 년 뒤 통장 잔고부터 오 초 만에 비교해 보세요!"
+                ),
+                "step_tag": "계약 도장 전 5초 통장 비교",
+                "headline": "내 업종 <span class='hl'>가맹 A안 vs 개인 B안</span><br>도장 찍기 전 5초 만에 판독!",
+                "bubble": "“커피·치킨·한식·무인 업종별로 간판값 본전 뽑는 최소 매출까지 바로 역산해 주네요!”",
+                "note_badge": "투표 1위 신규 시뮬레이터 오픈",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com · 프랜차이즈 vs 개인 독립매장 3년 비교기",
+                "note_body": "검색창에 ‘부자생각’ — 외형 매출 착시에 속지 말고 36개월 뒤 내 통장 잔고로 결정하세요!",
+                "sub_first": ("도장 찍고 나면 3년 동안 되돌릴 수 없습니다!", "정보공개서 차액가맹금부터 대입해 보세요"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "가맹 vs 개인 3년 통장 잔고 5초 비교!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1609,8 +1681,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)
