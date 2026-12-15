@@ -825,6 +825,79 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep13": {
+        "out_dir": STUDIO_DIR / "output" / "ep13_dec15_year_end_news_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep13_shorts",
+        "mp4_name": "BOOZATHINK_EP13_Dec15_YearEnd_News_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP13_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP13_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  12월 세법 & 배달 생존 숫자",
+            "부자생각  ·  내 매장 기준 5초 대조",
+        ],
+        "scenes": [
+            {
+                "id": "ep13_s1_dec_news_3shock",
+                "asset": ASSETS_DIR / "ep13_s1_dec_news_3shock.jpg",
+                "voice": (
+                    "십이 월 삼십일 일까지 딱 보름 남았습니다! "
+                    "올해로 아예 사라지는 공과금 바우처 이십오만 원 신청이 연말까지 연장됐고, "
+                    "반토막 날 뻔했던 부가세 카드공제 천만 원 한도는 방금 십이 월 국회에서 극적으로 살아남았습니다!"
+                ),
+                "step_tag": "부자생각 12월 긴급 결산 · EP.13",
+                "headline": "12월 31일 놓치면 소멸 <span class='hl'>바우처 25만</span>!<br>국회 통과 <span class='hl'>부가세 1,000만</span> 사수!",
+                "bubble": "“바우처 마감 지났는 줄 알았는데 연말까지 늘어났고, 카드공제 반토막도 막혔군요!”",
+                "note_badge": "12월 확정 3대 자영업 이슈",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "연말 마감 현금 55만 + 부가세 1.3%·9/109 연장 확정!",
+                "note_body": "연매출 1억 400만 미만 매장은 바우처 25만 + 배달·택배 30만 원을 12월 31일 전 꼭 챙기세요.",
+                "sub_first": ("12월 31일 넘기면 종료되는 바우처 25만 원!", "반토막 위기 넘긴 부가세 카드공제 1,000만!"),
+                "sub_second": ("기대했던 배달 수수료 15% 상한제는 무산!", "보름 안에 챙길 돈과 바꿀 메뉴판 정리!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep13_s2_vat_vs_delivery_reality",
+                "asset": ASSETS_DIR / "ep13_s2_vat_vs_delivery_reality.jpg",
+                "voice": (
+                    "음식점 면세 식자재 백구 분의 구 우대율도 이 년 연장됐지만, 계산서 없는 현금 거래분은 공제가 영 원이니 주의하셔야 합니다! "
+                    "반면 배달 수수료 십오 퍼센트 상한제는 연내 입법이 무산돼서, 새해 시급이 오르기 전에 만 육천 원 단품을 이만 오천 원 세트로 바꿔야 건당 남는 돈이 두 배로 살아납니다!"
+                ),
+                "step_tag": "1월 부가세 방어 vs 배달 생존법",
+                "headline": "무증빙 현금 식자재는 <span class='hl'>공제 0원</span>!<br>배달은 <span class='hl'>25,000원 세트</span>로 이익 2배",
+                "bubble": "“계산서 안 챙기면 991만 원 공제가 날아가고, 16,000원 배달은 앱에서 32%나 떼어가네요!”",
+                "note_badge": "1월 신고 & 새해 메뉴판 공식",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "식자재 계산서 필수 · 25,000원 세트 시 배달비 13.6%로 급감",
+                "note_body": "고정 배달비 3,400원 비중을 낮추면 건당 공헌이익이 3,817원 → 7,877원으로 2배 점프!",
+                "sub_first": ("면세 식자재 1.2억 계산서 챙기면 991만 공제!", "계산서 없는 현금 매입은 공제 0원 증발!"),
+                "sub_second": ("배달 15% 상한제 무산! 새해 시급 인상 전", "25,000원 세트 전환으로 건당 이익 2배!"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep13_s3_radar_5sec_check",
+                "asset": ASSETS_DIR / "ep13_s3_radar_5sec_check.jpg",
+                "voice": (
+                    "십이 월 삼십일 일이 지나면 못 바꿉니다! "
+                    "지금 검색창에 부자생각을 쳐서 십이 월 확정 정책 전후 비교표부터 일 월 부가세와 배달 생존 메뉴가까지 오 초 만에 바로 확인해 보세요!"
+                ),
+                "step_tag": "12월 확정 기준 5초 대조",
+                "headline": "바뀐 <span class='hl'>12월 세법 · 내 매장 손익</span><br>연말 지나기 전 5초 만에 판독!",
+                "bubble": "“12월 국회 통과 기준이 계산기에 다 반영돼 있어서 내 가게 숫자로 바로 비교되네요!”",
+                "note_badge": "2026.12.15 최신 정책 반영 완료",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com · 정책 변화 레이더 & 9대 실수익 계산기",
+                "note_body": "검색창에 ‘부자생각’ — 연말 마감 지원금·1월 부가세·배달 마진을 한 번에 점검하세요!",
+                "sub_first": ("12월 31일 해 넘어가면 되돌릴 수 없습니다!", "놓친 바우처·세금 공제부터 점검하세요"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "12월 확정 세법 & 배달 마진 5초 대조!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1681,8 +1754,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)
