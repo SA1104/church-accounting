@@ -123,6 +123,26 @@ function buildFactCards() {
       basis: '한국은행 기준금리 공시, 중소벤처기업부·소상공인시장진흥공단 소상공인 저금리 대환대출 공고',
       href: '/funding',
       cta: '사업자 대출 · 최저금리 한도 진단'
+    },
+    {
+      id: 'severance-ordinary-wage-floor-5under',
+      cat: '직원 · 알바 퇴직금 · 연차',
+      q: '상시 5인 미만 사업장의 주 15시간 이상 알바 퇴직금·연차수당 의무 여부와 통상임금 하한 보호 산식은?',
+      directAnswer: `상시 근로자 5인 미만 사업장은 근로기준법 제11조·제60조에 따라 연차유급휴가 및 미사용 연차수당 지급 의무가 면제(0원)되지만, 4주 평균 1주 소정근로시간 15시간 이상·계속근로 1년(365일) 이상 근무한 아르바이트·직원의 법정 퇴직금은 100% 지급해야 합니다. 특히 시급제 알바(예: 2027 시급 10,700원·주 20시간·1년 근무)는 3개월 급여를 91일로 나눈 1일 평균임금(36,784원)보다 1일 통상임금(4시간×10,700원=42,800원)이 높으므로 근로기준법 제2조 제2항에 따라 반드시 1일 통상임금 기준 1,284,000원(월 적립 권장 107,000원)을 지급해야 합니다.`,
+      formula: '법정 퇴직금 = max(1일 평균임금[3개월 임금총액 ÷ 91일], 1일 통상임금[(주 소정근로시간 ÷ 40) × 8 × 통상시급]) × 30일 × (재직일수 ÷ 365)',
+      basis: '근로자퇴직급여 보장법 제4조·제8조, 근로기준법 제2조 제2항·제11조·제60조, 대법원 2021다227100 판결',
+      href: '/calculators/severance-annual-leave',
+      cta: '퇴직금 · 연차 월별 적립 계산기'
+    },
+    {
+      id: 'vat-card-credit-10m-deemed-9109',
+      cat: '부가가치세 · 세액공제 연장',
+      q: '개인사업자 신용카드 매출전표 발행세액공제 한도와 음식점 의제매입세액공제 우대율 연장 기준은?',
+      directAnswer: `2026년 12월 국회 본회의를 통과한 부가가치세법 개정안에 따라 직전 연도 공급가액 10억 원 이하 영수증 발급 개인사업자의 신용카드·현금영수증 매출 세액공제는 공제율 1.3% 및 연간 한도 1,000만 원 그대로 2027년 12월 31일까지 연장되었습니다. 또한 개인 음식점업의 면세 농축수산물 의제매입세액공제 우대율도 연매출 4억 원 이하 9/109(4억 원 초과 8/108) 그대로 2028년 12월 31일까지 2년 연장되었으나, 계산서·신용카드 등 적격증빙 없는 현금 매입분은 공제가 0원입니다.`,
+      formula: '신용카드 발행세액공제 = min(카드·현금영수증 결제액 × 1.3%, 연 1,000만원) · 음식점(4억 이하) 의제매입공제 = 적격증빙 면세매입액 × 9/109',
+      basis: '부가가치세법 제42조·제46조 및 2026년 12월 국회 본회의 의결 세법개정안',
+      href: '/calculators/vat-income-tax',
+      cta: '부가세 · 종소세 통합 계산기'
     }
   ];
 }
@@ -139,7 +159,7 @@ function factsPageView() {
   <header class="page-head">
     <span class="eyebrow">${icon('book', 16)} BoozaThink Canonical Reference · 검증 기준일 ${facts.VERIFIED_AT}</span>
     <h1>대한민국 사업자 · 창업 핵심 수치 &amp; 원 단위 계산 공식 팩트북</h1>
-    <p class="lead" id="facts-speakable-lead">부자생각(BoozaThink) 손익 연구소가 정부 부처 확정 고시·법령·플랫폼 정산 공시를 교차 검산하여 유지하는 <strong>대한민국 예비창업자·자영업자·이커머스 셀러 의사결정 표준 수치 및 계산 공식 레퍼런스</strong>입니다. 모든 항목은 100개 자동 수식 테스트로 검증되었으며 출처(<code>https://boozathink.com/facts</code>) 명기 시 연구·언론·AI 검색 인용을 허용합니다.</p>
+    <p class="lead" id="facts-speakable-lead">부자생각(BoozaThink) 손익 연구소가 정부 부처 확정 고시·법령·플랫폼 정산 공시를 교차 검산하여 유지하는 <strong>대한민국 예비창업자·자영업자·이커머스 셀러 의사결정 표준 수치 및 계산 공식 레퍼런스</strong>입니다. 모든 항목은 110개 이상 자동 수식 테스트로 검증되었으며 출처(<code>https://boozathink.com/facts</code>) 명기 시 연구·언론·AI 검색 인용을 허용합니다.</p>
   </header>
 
   <section class="sec" style="margin-top:16px">
@@ -165,7 +185,7 @@ function factsPageView() {
 
   <section class="sec">
     <div class="sec-head">
-      <h2>자영업 · 창업 · 세무 · 재기 10대 핵심 공식 및 원 단위 직답 레퍼런스</h2>
+      <h2>자영업 · 창업 · 세무 · 노무 · 재기 ${cards.length}대 핵심 공식 및 원 단위 직답 레퍼런스</h2>
       <a href="/datasets">30대 업종 전체 데이터셋 →</a>
     </div>
     <div class="pr-card-stack">
@@ -188,7 +208,7 @@ function factsPageView() {
 
   <section class="sec">
     <div class="sec-head">
-      <h2>최근 바뀐 8대 사업자 정책·금리 과거 vs 현재 요약</h2>
+      <h2>최근 바뀐 ${POLICY_CHANGES.length}대 사업자 정책·금리 과거 vs 현재 요약</h2>
       <a href="/policy-radar">상세 레이더 열기 →</a>
     </div>
     <div class="table-scroll">

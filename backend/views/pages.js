@@ -41,7 +41,7 @@ function home(ctx) {
   const partCalcs = CALCULATORS.slice(1);
   const faq = [
     { q: 'BoozaThink는 누가, 어떤 목적으로 만든 프로그램인가요?', a: 'BoozaThink는 예비 창업가와 자영업 사장님, 이커머스 셀러가 계약서에 도장을 찍기 전과 매달 정산서를 받아 들 때 단 하나의 누락 항목 없이 실제 순수익과 자금 동선을 검증할 수 있도록 만든 실전 손익·자금 연구소입니다. 창업·운영 현장의 실무 경험 위에 정밀 수식 검증 엔진을 결합하여 진심을 담아 설계했습니다.' },
-    { q: '창업 풀코스 설계와 부분별 손익 계산기는 어떻게 다른가요?', a: '창업 풀코스 A-to-Z 설계(/calculators/startup-master)는 업종을 고르면 보증금·인테리어·권리금·키오스크 보조금·계절별 12개월 매출 변동·부가세·종소세·대출 원리금까지 1년 전체 현금흐름을 처음부터 끝까지 시뮬레이션합니다. 반면 6대 부분별 계산기는 배달 메뉴가 역산, 셀러 ROAS, 주휴수당 절벽, 상가 환산보증금처럼 당장 부딪힌 세부 이슈를 10초 만에 정밀 진단합니다.' },
+    { q: '창업 풀코스 설계와 부분별 손익 계산기는 어떻게 다른가요?', a: `창업 풀코스 A-to-Z 설계(/calculators/startup-master)는 업종을 고르면 보증금·인테리어·권리금·키오스크 보조금·계절별 12개월 매출 변동·부가세·종소세·대출 원리금까지 1년 전체 현금흐름을 처음부터 끝까지 시뮬레이션합니다. 반면 ${partCalcs.length}대 상황별 정밀 계산기는 프랜차이즈 vs 개인 3년 비교, 알바 퇴직금·연차 적립, 매장 양도 vs 안전폐업, 배달 메뉴가 역산, 셀러 ROAS처럼 당장 부딪힌 세부 이슈를 10초 만에 정밀 진단합니다.` },
     { q: '최신 세법·최저임금·금융 금리 데이터는 어떻게 반영되나요?', a: '소상공인시장진흥공단, 국세청, 고용노동부, 한국은행·은행연합회 등 공식 기관의 최신 확정 고시 데이터를 기준으로 연산하며, 당해 현행 요율과 차기 확정 고시 요율은 하단 데이터 각주에 기준 연도와 검증일을 투명하게 명기합니다.' },
     { q: '회원가입이나 비용이 필요한가요? 입력한 매출이 저장되나요?', a: '회원가입이나 로그인 없이 모든 정밀 계산기와 A·B·C안 조건 비교, 영수증·비교표 이미지 저장 기능을 바로 이용할 수 있습니다. 시뮬레이터에 입력하시는 매출·원가·보증금·대출액은 서버 데이터베이스에 원본 저장되지 않고 연산 즉시 휘발 처리되며, 조건 비교 슬롯은 이용자 기기 브라우저(로컬 저장소)에만 보관됩니다.' }
   ];
@@ -54,9 +54,9 @@ function home(ctx) {
       <p class="lead">보증금·인테리어·권리금과 대출 이자를 모두 감안한 12개월 계절 손익 풀코스 설계부터, 배달앱 1주문 순수익, 셀러 손익분기 ROAS, 주휴수당 절벽, 세후 실수령, 그리고 가장 이자가 낮은 정책자금·금융권 조달 순서까지. 사장님에게 정말 도움이 되는 디테일만 담았습니다.</p>
       ${freeOpenBanner('hero')}
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="/calculators/startup-master">${icon('compass', 17)} 창업 풀코스 A-to-Z 설계</a>
+        <a class="btn btn-primary btn-lg" href="/checkup">${icon('check', 17)} 30초 숨은 지원금·절세 통합 진단</a>
+        <a class="btn btn-lg" href="/calculators/startup-master">${icon('compass', 17)} 창업 풀코스 A-to-Z 설계</a>
         <a class="btn btn-lg" href="/funding">${icon('bank', 17)} 사업자 대출 · 최저금리 진단</a>
-        <button class="btn btn-lg" type="button" data-open-search="">${icon('search', 17)} 키워드 빠른 검색</button>
       </div>
       <ul class="hero-stats tnum">
         <li><strong>${CALCULATORS.length}종</strong><span>실전 시뮬레이터</span></li>
@@ -79,36 +79,36 @@ function home(ctx) {
   <section class="triage-box" aria-label="10초 고민별 빠른 진단">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div>
-        <span class="pill">${icon('sliders', 13)} 10초 고민별 바로가기 · 신규 계산기 2종 오픈</span>
+        <span class="pill">${icon('sliders', 13)} 10초 고민별 바로가기 · 10대 정밀 시뮬레이터</span>
         <h2 style="margin:6px 0 0;font-size:20px;letter-spacing:-0.02em">오늘 사장님께 가장 급한 숫자부터 바로 찍어보세요</h2>
       </div>
       <button type="button" class="btn btn-sm" data-open-search="">${icon('search', 15)} 전체 키워드 검색 (/)</button>
     </div>
     <div class="triage-grid">
+      <a class="triage-item" href="/checkup">
+        <small>연말·신년 필수 · 30초 검진</small>
+        <strong>놓친 지원금 · 세금 통합진단</strong>
+        <span>바우처 55만·카드 1,000만·대환·퇴직금 한 번에!</span>
+      </a>
+      <a class="triage-item" href="/calculators/severance-annual-leave">
+        <small>신규 출시 · 요청 1위(118표)</small>
+        <strong>알바 퇴직금 · 5인미만 연차</strong>
+        <span>통상임금 역전 함정 &amp; 매달 떼어둘 퇴직적립액</span>
+      </a>
       <a class="triage-item" href="/calculators/franchise-vs-independent">
-        <small>신규 출시 · 투표 1위</small>
+        <small>인기 계산기 · 3년 통장 비교</small>
         <strong>프랜차이즈 vs 개인창업</strong>
         <span>물류마진·로열티 빼고 3년 뒤 어디가 더 남을까?</span>
       </a>
       <a class="triage-item" href="/calculators/store-exit-turnaround">
-        <small>신규 출시 · 안전 퇴로</small>
+        <small>안전 퇴로 · 손익분기 역산</small>
         <strong>버티기 vs 양도 vs 안전폐업</strong>
         <span>권리금 세금 8.8% vs 철거 600만+15년 분할 역산</span>
       </a>
-      <a class="triage-item" href="/calculators/labor-automation?year=2027&amp;hours=20&amp;staff=2">
-        <small>2027 확정 고시 반영</small>
-        <strong>주휴 15시간 · 진짜 시급</strong>
-        <span>시급 10,700원+4대보험 절벽 vs 무인화 회수</span>
-      </a>
-      <a class="triage-item" href="/calculators/delivery-margin">
-        <small>배달 · 포장 역전</small>
-        <strong>배달앱 1주문 순수익</strong>
-        <span>수수료·배달비·부가세 뺀 진짜 마진과 메뉴가 역산</span>
-      </a>
       <a class="triage-item" href="/policy-radar">
-        <small>과거 기준 vs 현재 기준</small>
-        <strong>바뀐 정책 · 금리 레이더</strong>
-        <span>4.5% 고정대환 · 배달비 30만 · 노란우산 600만</span>
+        <small>12월 국회 확정 반영</small>
+        <strong>바뀐 정책 · 세법 레이더</strong>
+        <span>바우처 마감 연장 · 카드 1,000만 · 2027 정책자금</span>
       </a>
     </div>
   </section>
@@ -184,7 +184,7 @@ function home(ctx) {
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>수시 모니터링 · 최근 바뀐 사업자 정책·금리 (과거 기준 vs 현재 기준)</h2><a href="/policy-radar">8대 변화 전체 비교 &amp; 내 매장 영향 계산 →</a></div>
+    <div class="sec-head"><h2>수시 모니터링 · 최근 바뀐 사업자 정책·금리 (과거 기준 vs 현재 기준)</h2><a href="/policy-radar">${POLICY_CHANGES.length}대 변화 전체 비교 &amp; 내 매장 영향 계산 →</a></div>
     <p class="sec-desc">한국은행 기준금리, 정책자금·보증 상환 특례, 지원금, 최저시급·세법 변화를 수시로 추적해 종전 기준과 바뀐 기준의 원 단위 손익 차이를 알려드립니다. (최신 점검 ${RADAR_VERIFIED_AT})</p>
     <div class="a-grid">
       ${POLICY_CHANGES.slice(0, 3).map((pc) => `<a class="a-card card" href="/policy-radar#${esc(pc.id)}">
@@ -214,7 +214,7 @@ function home(ctx) {
     </div>
   </section>
 
-  <section class="sec"><div class="sec-head"><h2>상황별로 즉시 검증하는 8대 정밀 계산기</h2><a href="/calculators">전체 보기 →</a></div>
+  <section class="sec"><div class="sec-head"><h2>상황별로 즉시 검증하는 ${partCalcs.length}대 정밀 계산기</h2><a href="/calculators">전체 보기 →</a></div>
     <div class="calc-grid calc-grid-6">${partCalcs.map((c) => `<a class="calc-card card" href="/calculators/${c.slug}"><span class="ico-box">${icon(c.iconKey, 20)}</span><h3>${esc(c.short)}</h3><p>${esc(c.desc)}</p><span class="cc-cta">바로 계산 →</span></a>`).join('')}</div>
   </section>
 

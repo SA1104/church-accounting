@@ -1296,6 +1296,116 @@
     };
   }
 
+  /* ───────── 9. 직원·알바 퇴직금 & 5인 미만/이상 연차수당 · 월별 적립 계산기 ───────── */
+  function severance(p) {
+    p = p || {};
+    var yr = Number(p.year) === 2026 ? 2026 : 2027;
+    var wy = WAGE_YEARS[yr] || WAGE_YEARS[2027];
+    var wage = clamp(n(p.wage, wy.wage), 9000, 100000);
+    var hours = clamp(n(p.hours, 20), 4, 52);
+    var months = clamp(Math.round(n(p.months, 12)), 3, 60);
+    var size5 = String(p.size5) === '1' || p.size5 === true ? 1 : 0;
+    var exact365 = String(p.exact365) === '0' || p.exact365 === false ? 0 : 1;
+    var usedLeave = clamp(n(p.usedLeave, 0), 0, 60);
+    var extraMonthly = clamp(n(p.extraMonthly, 0), 0, 300);
+    var staffCount = clamp(Math.round(n(p.staffCount, 2)), 1, 30);
+
+    var sevEligible = hours >= 15 && months >= 12;
+    var mPay = staffMonthly(wage, hours, true, yr);
+    var extraMonthlyKRW = extraMonthly * 10000;
+    var monthlyGrossKRW = mPay.pay + extraMonthlyKRW;
+    var extraInsKRW = hours >= 15 ? extraMonthlyKRW * (wy.insTotal / 100) : extraMonthlyKRW * (wy.accident / 100);
+    var monthlyEmployerPayKRW = mPay.total + extraMonthlyKRW + extraInsKRW;
+
+    var tenureDays = Math.round(months * 365 / 12);
+    var threeMonthGrossKRW = monthlyGrossKRW * 3;
+    var avgDailyWageKRW = threeMonthGrossKRW / 91;
+
+    var contractualWeekH = Math.min(hours, 40);
+    var ordHoursPerDay = (contractualWeekH / 40) * 8;
+    var paidMonthlyOrdHours = (contractualWeekH + (hours >= 15 ? contractualWeekH * 0.2 : 0)) * WEEKS;
+    var ordHourlyKRW = wage + (paidMonthlyOrdHours > 0 ? extraMonthlyKRW / paidMonthlyOrdHours : 0);
+    var ordDailyWageKRW = ordHourlyKRW * ordHoursPerDay;
+
+    var ordinaryBoostApplied = ordDailyWageKRW > avgDailyWageKRW;
+    var effectiveDailyWageKRW = Math.max(avgDailyWageKRW, ordDailyWageKRW);
+    var sevByAvgKRW = sevEligible ? avgDailyWageKRW * 30 * (tenureDays / 365) : 0;
+    var sevLegalKRW = sevEligible ? effectiveDailyWageKRW * 30 * (tenureDays / 365) : 0;
+    var ordinaryGapKRW = Math.max(0, sevLegalKRW - sevByAvgKRW);
+
+    var leaveLegalDays = 0;
+    if (size5 === 1 && hours >= 15) {
+      if (months < 12) {
+        leaveLegalDays = Math.min(11, Math.max(0, months - 1));
+      } else {
+        leaveLegalDays = 11;
+        var fullYrs = Math.floor(months / 12);
+        var effectiveGrantYrs = (months % 12 === 0 && exact365 === 1) ? (fullYrs - 1) : fullYrs;
+        for (var y = 1; y <= effectiveGrantYrs; y++) {
+          leaveLegalDays += Math.min(25, 15 + Math.floor((y - 1) / 2));
+        }
+      }
+    }
+    var unusedLeaveDays = (size5 === 1 && hours >= 15) ? Math.max(0, leaveLegalDays - usedLeave) : 0;
+    var leavePayPerDayKRW = ordDailyWageKRW;
+    var leavePayKRW = unusedLeaveDays * leavePayPerDayKRW;
+    var savedBy5UnderKRW = (size5 === 0 && hours >= 15)
+      ? Math.max(0, (months < 12 ? Math.min(11, Math.max(0, months - 1)) : (exact365 === 1 && months === 12 ? 11 : 26)) - usedLeave) * ordDailyWageKRW
+      : 0;
+
+    var exitLumpPerStaffKRW = sevLegalKRW + leavePayKRW;
+    var exitLumpTotalKRW = exitLumpPerStaffKRW * staffCount;
+    var monthlyReservePerStaffKRW = months > 0 ? exitLumpPerStaffKRW / months : 0;
+    var monthlyReserveTotalKRW = monthlyReservePerStaffKRW * staffCount;
+
+    var monthlyAllInPerStaffKRW = monthlyEmployerPayKRW + monthlyReservePerStaffKRW;
+    var actualWorkHoursMonth = hours * WEEKS;
+    var realHourlyCostKRW = actualWorkHoursMonth > 0 ? monthlyAllInPerStaffKRW / actualWorkHoursMonth : wage;
+
+    // 주 14.5시간 vs 주 15.0시간 1년(12개월) 총 지출 절벽 비교 (1인 기준)
+    var m145 = staffMonthly(wage, 14.5, true, yr);
+    var m150 = staffMonthly(wage, 15.0, true, yr);
+    var ordDaily150 = wage * ((15 / 40) * 8);
+    var sev150 = ordDaily150 * 30;
+    var leave150 = size5 === 1 ? (exact365 === 1 ? 11 : 26) * ordDaily150 : 0;
+    var annual145KRW = m145.total * 12;
+    var annual150KRW = m150.total * 12 + sev150 + leave150;
+    var cliff30MinAnnualGapKRW = annual150KRW - annual145KRW;
+
+    var status = !sevEligible ? 'safe' : (exitLumpTotalKRW >= 4000000 ? 'danger' : 'warn');
+
+    return {
+      year: yr, wage: wage, hours: hours, months: months, tenureDays: tenureDays,
+      size5: size5, exact365: exact365, usedLeave: usedLeave, extraMonthly: extraMonthly, staffCount: staffCount,
+      sevEligible: sevEligible,
+      monthlyGrossKRW: monthlyGrossKRW,
+      monthlyEmployerPayKRW: monthlyEmployerPayKRW,
+      avgDailyWageKRW: avgDailyWageKRW,
+      ordHoursPerDay: ordHoursPerDay,
+      ordDailyWageKRW: ordDailyWageKRW,
+      ordinaryBoostApplied: ordinaryBoostApplied,
+      effectiveDailyWageKRW: effectiveDailyWageKRW,
+      sevByAvgKRW: sevByAvgKRW,
+      sevLegalKRW: sevLegalKRW,
+      ordinaryGapKRW: ordinaryGapKRW,
+      leaveLegalDays: leaveLegalDays,
+      unusedLeaveDays: unusedLeaveDays,
+      leavePayPerDayKRW: leavePayPerDayKRW,
+      leavePayKRW: leavePayKRW,
+      savedBy5UnderKRW: savedBy5UnderKRW,
+      exitLumpPerStaffKRW: exitLumpPerStaffKRW,
+      exitLumpTotalKRW: exitLumpTotalKRW,
+      monthlyReservePerStaffKRW: monthlyReservePerStaffKRW,
+      monthlyReserveTotalKRW: monthlyReserveTotalKRW,
+      monthlyAllInPerStaffKRW: monthlyAllInPerStaffKRW,
+      realHourlyCostKRW: realHourlyCostKRW,
+      annual145KRW: annual145KRW,
+      annual150KRW: annual150KRW,
+      cliff30MinAnnualGapKRW: cliff30MinAnnualGapKRW,
+      status: status
+    };
+  }
+
   /* ───────── 인라인 미니 계산기 ───────── */
   function fmt(v, d) {
     if (v == null || !Number.isFinite(v)) return '-';
@@ -1475,6 +1585,18 @@
           ['3년 최종 승자', (r.winner === 'independent' ? '개인매장 +' : '가맹점 +') + won(r.diff36), 'good']
         ];
       }
+    },
+    'severance-reserve': {
+      inputs: [['wage', '시급 (2027년 10,700원)', 9860, 25000, 10, '원'], ['hours', '주 소정근로시간', 10, 40, 0.5, '시간'], ['months', '근무 개월 수', 6, 36, 1, '개월'], ['size5', '5인 이상 여부(0=5인미만, 1=5인이상)', 0, 1, 1, '구분']],
+      calc: function (v) {
+        var r = severance({ year: v.wage >= 10700 ? 2027 : 2026, wage: v.wage, hours: v.hours, months: v.months, size5: v.size5, exact365: 1, staffCount: 1 });
+        return [
+          ['법정 퇴직금(통상임금 하한 반영)', r.sevEligible ? won(r.sevLegalKRW) : '0원 (주15h·1년 미만 미발생)', r.sevEligible ? 'warn' : 'good'],
+          ['미사용 연차수당', r.size5 === 1 ? won(r.leavePayKRW) + ' (' + r.unusedLeaveDays + '일)' : '0원 (5인 미만 법적 면제)', r.size5 === 1 ? 'warn' : 'good'],
+          ['매달 미리 떼어둘 퇴직·연차 적립액', won(r.monthlyReservePerStaffKRW) + '/월', 'good'],
+          ['퇴직·보험 포함 진짜 시간당 인건비', won(r.realHourlyCostKRW) + '/시간', 'bad']
+        ];
+      }
     }
   };
 
@@ -1492,7 +1614,7 @@
     FRANCHISE_PRESETS: FRANCHISE_PRESETS,
     STARTUP_REGIONS: STARTUP_REGIONS, GROUP_LOCATION_REC: GROUP_LOCATION_REC, defaultCategoriesForProfile: defaultCategoriesForProfile,
     delivery: delivery, seller: seller, policy: policy, labor: labor, vatIncome: vatIncome, storeLease: storeLease,
-    franchiseVsInd: franchiseVsInd, storeExit: storeExit,
+    franchiseVsInd: franchiseVsInd, storeExit: storeExit, severance: severance,
     startupMaster: startupMaster, loanDiagnose: loanDiagnose,
     weeklyPay: weeklyPay, staffMonthly: staffMonthly, amortInterest: amortInterest, progressiveTax: progressiveTax,
     MINI: MINI, mini: mini, fmt: fmt, won: won, pct: pct, manwon: manwon

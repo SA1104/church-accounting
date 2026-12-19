@@ -20,7 +20,8 @@ const SEED_TOOL_IDEAS = [
     title: '직원 · 알바 1년 이상 근무 시 퇴직금 · 연차수당 월별 적립 계산기',
     desc: '1년 딱 채우고 퇴사할 때 목돈으로 나가는 퇴직금과 미사용 연차수당을 매달 얼마씩 미리 떼어두어야 당황하지 않는지 계산합니다.',
     baseVotes: 118,
-    status: 'building'
+    status: 'launched',
+    launchedHref: '/calculators/severance-annual-leave'
   },
   {
     slug: 'co-founder-equity-split',
@@ -28,7 +29,7 @@ const SEED_TOOL_IDEAS = [
     title: '공동창업(동업) 투자금 · 일하는 시간별 공정한 지분 & 수익 배분기',
     desc: '돈을 더 낸 사람과 가게에서 직접 몸으로 뛰는 사람 사이에 싸움 나지 않는 지분율, 월 급여 책정, 중도 탈퇴 시 정산 기준을 계산합니다.',
     baseVotes: 96,
-    status: 'voting'
+    status: 'building'
   },
   {
     slug: 'store-exit-transfer-vs-close',

@@ -748,19 +748,110 @@ ${range('guarLoan', '지역신용보증재단 보증부 대출 잔액', 0, 15000
   return pageShell(calc, q, form, out, guide, faq, ctx.byCategory['policy-funds-grants'] || [], `※ 중소벤처기업부 희망리턴패키지 공고·신용보증재단중앙회 15년 특례·소득세법 제21조 반영 (검증일 ${facts.VERIFIED_AT})`, { r });
 }
 
+/* ───────────────────────── 9. 직원·알바 퇴직금(통상임금 하한) & 5인 미만/이상 연차수당 · 월별 적립 계산기 ───────────────────────── */
+function severance(q, ctx) {
+  const calc = {
+    ...CALCULATORS.find((c) => c.slug === 'severance-annual-leave'),
+    lead: '1년 채우고 그만두는 날 목돈 100만~300만 원을 14일 안에 지급해야 하는 직원·알바 퇴직금과 미사용 연차수당을 정밀 산출합니다. 90%의 사장님이 놓쳐 노동청 진정을 맞는 〈근로기준법 제2조 제2항 통상임금 하한 보호〉, 〈상시 5인 미만 사업장 연차수당 0원 면제〉, 〈대법원 2021다227100 딱 365일 퇴사 11일 판례〉까지 모두 반영해 매달 별도 통장에 떼어둘 적립액을 알려드립니다.'
+  };
+  const yr = Number(q.year) === 2026 ? 2026 : 2027;
+  const s = {
+    year: yr,
+    wage: qv(q, 'wage', yr === 2026 ? 10320 : 10700),
+    hours: qv(q, 'hours', 20),
+    months: qv(q, 'months', 12),
+    size5: q.size5 === '1' ? 1 : 0,
+    exact365: q.exact365 === '0' ? 0 : 1,
+    usedLeave: qv(q, 'usedLeave', 0),
+    extraMonthly: qv(q, 'extraMonthly', 0),
+    staffCount: qv(q, 'staffCount', 2)
+  };
+  const r = E.severance(s);
+
+  const form = `
+<fieldset><legend>1. 시급 연도 · 근로시간 · 재직 기간</legend>
+${seg('year', '적용 최저임금 · 4대보험 기준 연도', [['2027', '2027 확정 (시급 10,700원)'], ['2026', '2026 현행 (시급 10,320원)']], String(s.year))}
+${range('wage', '약정 시급', 9860, 30000, 10, s.wage, '원', '2027 최저 10,700원')}
+${range('hours', '1주 소정근로시간 (4주 평균)', 5, 48, 0.5, s.hours, '시간', '주 15h 이상 퇴직금 발생')}
+${range('months', '계속근로 개월 수', 3, 48, 1, s.months, '개월', '12개월 이상 퇴직금 발생')}
+${range('extraMonthly', '월 고정 식대 · 직책수당 (해당 시)', 0, 150, 5, s.extraMonthly, '만원')}
+</fieldset>
+<fieldset><legend>2. 사업장 상시 근로자 수 & 연차 정산 조건</legend>
+${seg('size5', '사업장 상시 근로자 규모 (사장님·가족 제외)', [['0', '상시 5인 미만 (연차 면제)'], ['1', '상시 5인 이상 (연차 발생)']], String(s.size5))}
+${toggle('exact365', '만 1년(365일)만 딱 채우고 퇴사 (대법원 판례: 15일 추가 연차 미발생)', s.exact365 === 1, '366일 이상 근무 시 해제')}
+${range('usedLeave', '재직 중 이미 사용한 유급 연차 일수', 0, 40, 0.5, s.usedLeave, '일', '5인 이상일 때만 차감')}
+${range('staffCount', '동일 조건 고용 인원수 (매장 전체 적립액 계산)', 1, 15, 1, s.staffCount, '명')}
+</fieldset>`;
+
+  const heroTitle = r.sevEligible
+    ? `1인 퇴사 정산금 ${won(r.exitLumpPerStaffKRW)} · 매달 ${won(r.monthlyReservePerStaffKRW)} 적립 필수`
+    : '법정 퇴직금 0원 (주 15시간 미만 또는 1년 미만)';
+
+  const out = `
+<div class="card result-hero" data-status="${r.status}">
+  <p class="rh-label">퇴사일로부터 14일 이내 지급해야 할 법정 정산 목돈 & 월별 안전 적립액</p>
+  <p class="rh-value tnum">${o('heroTitle', esc(heroTitle))}</p>
+  <p class="rh-sub">${o('staffSummary', `${r.staffCount}명 전체 퇴사 충당금 ${won(r.exitLumpTotalKRW)} (매장 월 적립 권장 ${won(r.monthlyReserveTotalKRW)}) · 퇴직·보험 포함 진짜 시간당 원가 ${won(r.realHourlyCostKRW)}`)}</p>
+</div>
+<div class="card"><h2 class="card-h">1인 기준 법정 퇴직금 · 미사용 연차수당 · 월별 적립금 상세</h2>
+<div class="kpi-grid tnum">
+  <div class="hl"><span>법정 퇴직금 (통상임금 보호 반영)</span><strong>${o('sevLegal', won(r.sevLegalKRW))}</strong></div>
+  <div><span>단순 3개월 평균임금 산출액</span><strong>${o('sevAvg', won(r.sevByAvgKRW))}</strong></div>
+  <div><span>미사용 연차수당 (${o('leaveDaysLbl', r.size5 === 1 ? r.unusedLeaveDays + '일' : '5인미만 면제')})</span><strong>${o('leavePay', won(r.leavePayKRW))}</strong></div>
+  <div class="hl"><span>1인당 매달 떼어둘 적립액</span><strong>${o('monthlyRes', won(r.monthlyReservePerStaffKRW) + '/월')}</strong></div>
+</div>
+<div class="chart" data-chart="sevBars" role="img" aria-label="주 14.5시간 초단시간 대비 주 15시간 이상 고용 시 연간 총 인건비 및 퇴직·연차 부담 비교 차트"></div></div>
+<div class="card killer"><h2 class="card-h">노동청 임금체불 진정 1순위 ‘통상임금 역전’ & 5인 미만 연차 판독</h2>
+<p class="killer-text" data-out-html="ordTrapHtml">${r.sevEligible && r.ordinaryBoostApplied
+    ? `단순히 최근 3개월 급여를 91일로 나눈 1일 평균임금(<strong class="tnum">${won(r.avgDailyWageKRW)}</strong>)보다 1일 통상임금(<strong class="tnum">${won(r.ordDailyWageKRW)}</strong>)이 더 높습니다! <strong>근로기준법 제2조 제2항</strong>에 따라 반드시 통상임금 기준(<strong class="tnum">${won(r.sevLegalKRW)}</strong>)으로 지급해야 하며, 평균임금으로 잘못 주면 <strong class="tnum">${won(r.ordinaryGapKRW)}</strong> 과소지급(임금체불)이 됩니다.`
+    : (r.sevEligible
+      ? `퇴직 전 3개월 1일 평균임금(<strong class="tnum">${won(r.avgDailyWageKRW)}</strong>)이 1일 통상임금 이상이므로 평균임금 기준 <strong class="tnum">${won(r.sevLegalKRW)}</strong>을 퇴사 후 14일 이내 지급하면 적법합니다.`
+      : `현재 1주 소정근로시간(<strong class="tnum">${r.hours}시간</strong>) 또는 근속기간(<strong class="tnum">${r.months}개월</strong>)이 법정 퇴직금 발생 요건(주 15시간 이상 &amp; 1년 이상) 미만이어서 법정 퇴직금은 <strong class="tnum">0원</strong>입니다.`)}</p>
+<p class="killer-text sub" data-out-html="leaveRuleHtml">${r.size5 === 0
+    ? `<strong>상시 5인 미만 사업장</strong>은 퇴직금 지급 의무는 100% 동일하지만, <strong>근로기준법 제11조·제60조에 따라 연차유급휴가 및 미사용 연차수당 지급 의무가 법적으로 면제(0원)</strong>되어 5인 이상 매장 대비 1인당 약 <strong class="tnum">${won(r.savedBy5UnderKRW)}</strong>의 연차수당 부담이 없습니다.`
+    : `<strong>상시 5인 이상 사업장</strong>은 미사용 연차 <strong class="tnum">${r.unusedLeaveDays}일</strong>분(<strong class="tnum">${won(r.leavePayKRW)}</strong>)을 정산해야 합니다. (대법원 2021다227100 판례: 만 1년 365일만 채우고 퇴사 시 최대 11일, 366일 이상 근무 시 최대 26일 발생)`}</p></div>
+<div class="card"><h2 class="card-h">일주일 단 30분 차이! 주 14.5시간 vs 주 15.0시간 ‘1년 총 인건비 절벽’</h2>
+<div class="kpi-grid tnum">
+  <div><span>주 14.5시간 1년 총부담 (퇴직·주휴 0)</span><strong>${o('ann145', won(r.annual145KRW))}</strong></div>
+  <div><span>주 15.0시간 1년 총부담 (주휴+보험+퇴직)</span><strong>${o('ann150', won(r.annual150KRW))}</strong></div>
+  <div class="hl"><span>단 30분 차이 1년 추가 지출</span><strong>${o('cliffGap', '+' + won(r.cliff30MinAnnualGapKRW))}</strong></div>
+  <div><span>현재 조건 1인 월 총원가(적립 포함)</span><strong>${o('allInMonth', won(r.monthlyAllInPerStaffKRW) + '/월')}</strong></div>
+</div></div>`;
+
+  const guide = `
+<h2>5인 미만 매장 사장님이 가장 많이 헷갈리는 ‘퇴직금 O · 연차수당 X’ 법칙</h2>
+<p>자영업 현장에서 노무 분쟁의 절반 이상이 퇴직금과 연차수당 혼동에서 터집니다. <strong>퇴직금(근로자퇴직급여 보장법)</strong>은 2010년 12월 이후 상시 근로자 수와 무관하게 1인 이상 모든 사업장에 전면 적용되어, 아르바이트생이라도 <strong>4주 평균 주 15시간 이상 + 1년(365일) 이상</strong> 일했다면 100% 지급해야 합니다. 반면 <strong>연차유급휴가(근로기준법 제60조)</strong>는 상시 근로자 5인 이상 사업장에만 적용되므로, 5인 미만 매장은 근로계약서에 별도로 연차 부여를 약정하지 않는 한 법정 연차수당이 발생하지 않습니다.</p>
+<div class="formula">법정 퇴직금 = max(1일 평균임금[3개월 급여총액 ÷ 91일], 1일 통상임금[(주 소정근로시간 ÷ 40) × 8 × 통상시급]) × 30일 × (재직일수 ÷ 365)</div>
+<h2>왜 시급제 알바 퇴직금은 ‘한 달 치 월급’보다 더 많이 나올까? (통상임금 하한 보호)</h2>
+<table><thead><tr><th>비교 항목 (2027 시급 10,700원 · 주 20시간 · 1년 근무 예시)</th><th>단순 평균임금 계산</th><th>법정 통상임금 하한 적용 (정답)</th></tr></thead><tbody>
+<tr><td><strong>1일 기준 임금 산출</strong></td><td>3개월 급여 3,347,571원 ÷ 91일 = <strong>36,786원</strong></td><td>(20h ÷ 40h) × 8시간 × 10,700원 = <strong>42,800원</strong></td></tr>
+<tr><td><strong>1년(365일) 퇴직금</strong></td><td>36,786원 × 30일 = 1,103,595원 (과소지급 위험!)</td><td>42,800원 × 30일 = <strong>1,284,000원</strong> (법정 의무액)</td></tr>
+<tr><td><strong>법적 근거</strong></td><td>근로기준법 제2조 제1항 제6호</td><td><strong>근로기준법 제2조 제2항</strong> (통상임금이 높으면 통상임금 적용)</td></tr>
+</tbody></table>
+<p>퇴직금을 월급에 미리 쪼개 넣는 ‘퇴직금 분할 약정’은 원칙적으로 무효(부당이득 반환 및 퇴직금 별도 재지급 위험)이므로, 반드시 사장님 명의의 <strong>별도 퇴직적립 예금 통장</strong>에 매달 자동이체로 쌓아두는 것이 유일한 정답입니다. 주 15시간 시간표 재설계는 <a href="/calculators/labor-automation">주휴수당 15시간 절벽 계산기</a>에서 함께 점검하세요.</p>`;
+
+  const faq = [
+    { q: '근로계약서에 “월급에 퇴직금을 매달 포함해서 지급한다”고 합의하고 서명했는데 괜찮나요?', a: '대법원 판례상 퇴직 청구권은 퇴직이라는 사실이 발생해야 비로소 생기므로, 재직 중 매월 급여에 퇴직금 명목으로 쪼개 지급한 약정은 원칙적으로 무효입니다. 직원이 퇴사 후 노동청에 퇴직금을 다시 청구하면 퇴직금 전액을 새로 지급해야 할 위험이 매우 크므로 반드시 사장님 통장에 별도 적립해 두었다가 퇴사 시 지급하세요.' },
+    { q: '5인 미만 가게인데 알바생이 퇴직금과 함께 미사용 연차수당도 달라고 합니다. 둘 다 줘야 하나요?', a: '주 15시간 이상 1년 이상 근무했다면 퇴직금은 반드시 지급해야 하지만, 상시 근로자 5인 미만 사업장은 근로기준법 제11조에 따라 연차유급휴가 규정이 적용되지 않으므로 근로계약서에 별도로 유급연차를 준다고 특약하지 않았다면 연차수당 지급 의무는 없습니다.' },
+    { q: '상시 5인 이상 매장에서 직원이 딱 1년(365일)만 채우고 그만두면 연차수당은 26일치인가요, 11일치인가요?', a: '대법원 판례(2021다227100)와 변경된 고용노동부 행정해석에 따라 만 1년(365일)만 근무하고 퇴직하는 경우에는 1년 미만 기간 매월 개근으로 발생한 최대 11일분만 인정되며, 1년 1일(366일) 이상 근로관계가 유지되어야 2년 차 15일 연차가 추가 발생(최대 26일)합니다.' },
+    { q: '퇴직금은 퇴사 후 며칠 안에 줘야 지연이자가 안 붙나요?', a: '근로자퇴직급여 보장법 제9조에 따라 당사자 간 지급기일 연장 합의가 없는 한 퇴직일로부터 14일 이내에 전액 지급해야 하며, 이를 넘기면 연 20%의 지연이자가 발생할 수 있습니다.' }
+  ];
+  return pageShell(calc, q, form, out, guide, faq, ctx.byCategory['labor-tax-franchise'] || [], `※ 근로자퇴직급여 보장법·근로기준법 제2조 제2항·대법원 2021다227100 판례 및 2026~2027 최저임금 고시 반영 (검증일 ${facts.VERIFIED_AT})`, { r });
+}
+
 function index() {
   const crumbs = [{ name: '홈', path: '/' }, { name: '전체 시뮬레이터', path: '/calculators' }];
   const master = CALCULATORS[0];
   const parts = CALCULATORS.slice(1);
   const faq = [
     { q: '예비창업자와 현재 매장 운영 사장님은 어떤 계산기부터 쓰는 것이 좋나요?', a: '임대차 계약 전인 예비창업자라면 보증금·인테리어·권리금·12개월 계절 편차·대출 원리금을 한 번에 검증하는 창업 풀코스 A-to-Z 설계부터 시작하세요. 이미 매장을 운영 중이거나 온라인 판매 중이라면 배달앱 순수익 역산기, 셀러 손익분기 ROAS 계산기, 주휴수당·무인화 비교기 중 지금 가장 돈이 새는 구간부터 점검하시는 것이 빠릅니다.' },
-    { q: '여러 후보 업종이나 가격 조건을 저장해서 비교할 수 있나요?', a: '네, 7종 계산기 모두 결과 화면 상단에 A안·B안·C안 조건 비교 보관함이 내장되어 있습니다. 최대 5개 시나리오를 이름 붙여 저장하고, 저장된 조건을 다시 불러와 월세나 주문 수만 살짝 바꿨을 때 순수익이 얼마 변하는지 실시간 증감폭으로 비교할 수 있습니다.' },
+    { q: '여러 후보 업종이나 가격 조건을 저장해서 비교할 수 있나요?', a: `네, ${CALCULATORS.length}종 계산기 모두 결과 화면 상단에 A안·B안·C안 조건 비교 보관함이 내장되어 있습니다. 최대 5개 시나리오를 이름 붙여 저장하고, 저장된 조건을 다시 불러와 월세나 주문 수만 살짝 바꿨을 때 순수익이 얼마 변하는지 실시간 증감폭으로 비교할 수 있습니다.` },
     { q: '계산 결과에 부가가치세와 종합소득세, 4대보험도 반영되나요?', a: '반영됩니다. 단순 매출에서 재료비만 빼는 개략식 계산이 아니라 일반·간이과세 부가가치세, 신용카드 발행세액공제(1.3%), 8단계 종합소득세 누진세율, 주 15시간 이상 근무 시 발생하는 주휴수당과 사업주 부담 4대보험 요율을 현행 및 차기 확정 고시 기준으로 정밀 산출합니다.' }
   ];
   const body = `<div class="container">${breadcrumbHtml(crumbs)}
-<header class="page-head"><span class="eyebrow">${icon('sliders', 16)} BoozaThink 시뮬레이터 허브</span><h1>창업 풀코스부터 상황별 정밀 계산까지</h1><p class="lead">처음 창업하는 분을 위한 12개월 계절 손익 풀코스 설계부터, 프랜차이즈 vs 개인창업 3년 비교, 매장 양도 vs 안전폐업 판독까지 9대 정밀 계산기를 한곳에 모았습니다.</p>${freeOpenBanner('hero')}</header>
+<header class="page-head"><span class="eyebrow">${icon('sliders', 16)} BoozaThink 시뮬레이터 허브</span><h1>창업 풀코스부터 상황별 정밀 계산까지</h1><p class="lead">처음 창업하는 분을 위한 12개월 계절 손익 풀코스 설계부터, 프랜차이즈 vs 개인창업 3년 비교, 직원·알바 퇴직금·연차 월별 적립, 매장 양도 vs 안전폐업 판독까지 ${CALCULATORS.length}대 정밀 계산기를 한곳에 모았습니다.</p>${freeOpenBanner('hero')}</header>
 <a class="cat-calc card" href="/calculators/${master.slug}" style="padding:26px;margin-bottom:26px"><span class="ico-box">${icon(master.iconKey, 22)}</span><div><span class="pill">예비창업 · 신규출점 추천</span><h2 style="margin:6px 0 4px;font-size:21px">${esc(master.name)}</h2><p>${esc(master.desc)}</p></div><span class="cc-cta">풀코스 설계 시작 →</span></a>
-<h2 style="font-size:20px;margin:0 0 14px">상황별로 골라 쓰는 8대 정밀 손익·세무·재기 계산기</h2>
+<h2 style="font-size:20px;margin:0 0 14px">상황별로 골라 쓰는 ${parts.length}대 정밀 손익·세무·노무·재기 계산기</h2>
 <div class="calc-grid calc-grid-6">${parts.map((c) => `<a class="calc-card card" href="/calculators/${c.slug}"><span class="ico-box">${icon(c.iconKey, 20)}</span><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="cc-cta">계산 시작 →</span></a>`).join('')}</div>
 
 <section class="sec prose" style="margin-top:32px">
@@ -774,9 +865,9 @@ function index() {
   </ol>
 </section>
 ${faqHtml(faq)}
-<aside class="trust-box"><h2>수식 검증 원칙 및 면책 안내</h2><p>모든 시뮬레이터는 국세청·고용노동부·중소벤처기업부·법제처 공식 고시 요율(검증일 <strong>${facts.VERIFIED_AT}</strong>)을 반영하며 77개 자동 검산 테스트를 통과한 산식으로 동작합니다. 산출된 수치는 의사결정을 돕기 위한 참고용 모의 추정치이며 개별 세무·노무·법률·금융 자문을 대체하지 않습니다.</p></aside>
+<aside class="trust-box"><h2>수식 검증 원칙 및 면책 안내</h2><p>모든 시뮬레이터는 국세청·고용노동부·중소벤처기업부·법제처 공식 고시 요율(검증일 <strong>${facts.VERIFIED_AT}</strong>)을 반영하며 110개 이상 자동 검산 테스트를 통과한 산식으로 동작합니다. 산출된 수치는 의사결정을 돕기 위한 참고용 모의 추정치이며 개별 세무·노무·법률·금융 자문을 대체하지 않습니다.</p></aside>
 </div>`;
   return { body, jsonld: [breadcrumbLd(crumbs), { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('/calculators/' + c.slug), name: c.name })) }, faqLd(faq)] };
 }
 
-module.exports = { delivery, seller, policy, labor, vatIncome, storeLease, franchiseVsInd, storeExit, index, programCards };
+module.exports = { delivery, seller, policy, labor, vatIncome, storeLease, franchiseVsInd, storeExit, severance, index, programCards };

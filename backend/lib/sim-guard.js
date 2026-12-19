@@ -218,6 +218,8 @@ function evaluateSimulatorPayload(body) {
       return { ok: true, r: E.franchiseVsInd(s) };
     case 'store-exit-turnaround':
       return { ok: true, r: E.storeExit(s) };
+    case 'severance-annual-leave':
+      return { ok: true, r: E.severance(s) };
     case 'loan-diagnose':
       return { ok: true, r: E.loanDiagnose(s) };
     case 'mini': {

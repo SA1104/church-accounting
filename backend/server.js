@@ -23,6 +23,7 @@ const startGuideViews = require('./views/start-guide');
 const requestsViews = require('./views/requests');
 const partnersViews = require('./views/partners');
 const factsPageViews = require('./views/facts-page');
+const checkupViews = require('./views/checkup');
 const datasetsViews = require('./views/datasets');
 const pages = require('./views/pages');
 const seo = require('./views/seo');
@@ -137,6 +138,19 @@ app.get('/', (req, res) => {
 });
 
 // 개인사업자 계약 전 ~ 첫 1년 할 일 순서표
+app.get('/checkup', (req, res) => {
+  const v = checkupViews.checkupView(req.query);
+  send(res, {
+    title: '내 매장 숨은 지원금 · 세금공제 · 퇴직금 누수 30초 통합 자가진단',
+    description: '업종·연매출·대출·직원 수 6가지만 고르면 연말 마감 바우처 25만원·배달비 30만원, 1월 부가세 카드 1.3%·식자재 9/109 공제, 4.5% 대환 이자절감, 노란우산 절세액과 알바 퇴직적립금을 한 번에 진단합니다.',
+    path: '/checkup',
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'checkup',
+    noCache: Object.keys(req.query).length > 0
+  });
+});
+
 app.get('/start-guide', (req, res) => {
   const v = startGuideViews.startGuideView(req.query);
   send(res, {
@@ -240,8 +254,8 @@ app.get('/commercial-area', (req, res) => {
 app.get('/calculators', (req, res) => {
   const v = calcViews.index(content);
   send(res, {
-    title: '창업 풀코스 설계 & 6대 상황별 손익·세무·정책자금 계산기',
-    description: '업종별 12개월 계절 손익 창업 풀코스 설계부터 배달앱 순수익, 스마트스토어·쿠팡 손익분기 ROAS, 정책자금 매칭, 주휴수당 절벽·무인화 회수, 부가세·종소세 실수령, 상가 환산보증금·BEP 계산기.',
+    title: `창업 풀코스 설계 & ${layout.CALCULATORS.length}대 상황별 손익·세무·노무·정책자금 계산기`,
+    description: '업종별 12개월 계절 손익 창업 풀코스 설계부터 프랜차이즈 vs 개인창업 3년 비교, 직원·알바 퇴직금·연차 적립, 적자 매장 양도 vs 안전폐업, 배달앱 순수익, 셀러 ROAS, 부가세·종소세, 정책자금 매칭 계산기.',
     path: '/calculators',
     jsonld: v.jsonld,
     body: v.body
@@ -257,7 +271,8 @@ const CALC_ROUTES = {
   'vat-income-tax': { view: calcViews.vatIncome, title: '개인사업자 부가세(간이·일반) & 종합소득세·노란우산 실수령 계산기', desc: '간이·일반과세 부가가치세 비교(4,800만 면제·1억400만 기준·카드 1.3% 공제)부터 종합소득세 8단계 누진세율, 노란우산 절세액, 세후 월 실수령액까지 통합 계산합니다.' },
   'store-rent-breakeven': { view: calcViews.storeLease, title: '상가 월세·환산보증금 5% 상한 판독 & 매장 손익분기점·권리금 회수 계산기', desc: '상가건물 임대차보호법 지역별 환산보증금(서울 9억·과밀 6.9억 등) 5% 상한 보호 여부와 일 손익분기 매출(BEP), 권리금·인테리어 원금회수 기간을 계산합니다.' },
   'franchise-vs-independent': { view: calcViews.franchiseVsInd, title: '프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기', desc: '가맹비·교육비·본사 지정 인테리어 단가와 본사 물류 차액가맹금·로열티를 모두 반영해 3년(36개월) 창업비 회수 후 통장에 남는 순현금과 손익분기 매출을 비교합니다.' },
-  'store-exit-turnaround': { view: calcViews.storeExit, title: '적자·만기 매장 버티기 vs 권리금 양도 vs 희망리턴·15년 분할 안전폐업 비교기', desc: '권리금 기타소득세(8.8%)·양도 대기 적자와 희망리턴 철거비 600만원·지역신보 15년 분할상환 특례 중 현금이 가장 많이 남는 퇴로와 손익분기 권리금을 계산합니다.' }
+  'store-exit-turnaround': { view: calcViews.storeExit, title: '적자·만기 매장 버티기 vs 권리금 양도 vs 희망리턴·15년 분할 안전폐업 비교기', desc: '권리금 기타소득세(8.8%)·양도 대기 적자와 희망리턴 철거비 600만원·지역신보 15년 분할상환 특례 중 현금이 가장 많이 남는 퇴로와 손익분기 권리금을 계산합니다.' },
+  'severance-annual-leave': { view: calcViews.severance, title: '직원·알바 퇴직금(통상임금 하한 보호) & 5인 미만·이상 연차수당 월별 적립 계산기', desc: '주 15시간·1년 이상 근무 퇴직금의 통상임금 역전 함정과 상시 5인 미만 사업장 연차수당 면제, 대법원 365일 퇴사 11일 판례를 반영해 매달 떼어둘 퇴직적립액을 정밀 계산합니다.' }
 };
 app.get('/calculators/:slug', (req, res, next) => {
   const r = CALC_ROUTES[req.params.slug];
@@ -563,8 +578,8 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
-    app: 'BoozaThink 3.0',
-    version: '3.0.1',
+    app: 'BoozaThink 3.2',
+    version: '3.2.0',
     simulators: layout.CALCULATORS.length,
     articles: content.articles.length,
     branch: process.env.RENDER_GIT_BRANCH || 'main',
@@ -588,6 +603,7 @@ function buildSearchIndex() {
     });
   });
   [
+    { badge: '30초 검진', title: '내 매장 숨은 지원금 · 세금공제 · 노무 누수 30초 통합 자가진단', sub: '바우처 25만·배달 30만·카드공제 1,000만·4.5% 대환·노란우산·퇴직적립 한 번에 합산 판독', href: '/checkup', kw: '지원금 진단 검진 바우처 환급금 놓친돈 통합진단' },
     { badge: '정책·금리', title: '사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준)', sub: '기준금리 3.25%, 폐업 15년 분할, 배달비 30만원, 노란우산 600만원, 2027 최저시급 비교', href: '/policy-radar', kw: '정책 금리 변화 과거 현재 15년 특례보증 배달비 노란우산 최저임금' },
     { badge: '대출·자금', title: '사업자 대출 · 정책자금 전략 라운지 (최저금리 한도 진단)', sub: '정책자금·지역신보 이차보전·4.5% 대환·1금융 담보/신용 금리 사다리 진단', href: '/funding', kw: '대출 한도 금리 정책자금 소진공 지역신보 보증서 대환' },
     { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },

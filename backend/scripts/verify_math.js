@@ -249,6 +249,28 @@ const miniExit = E.mini('exit-keymoney', { loss: 250, wait: 3, demo: 800, key: 1
 const miniFr = E.mini('franchise-vs-ind', { frSales: 2400, indRatio: 82, frCogs: 38, indCogs: 31 });
 equal(miniExit.length === 4 && miniFr.length === 4, true, '신규 인라인 미니계산기 2종(exit-keymoney, franchise-vs-ind) 정상 동작');
 
+console.log('\n=== 12. v3.2 10번째 계산기(퇴직금 통상임금 하한·5인 미만 연차) & 30초 통합진단기(/checkup) 검산 ===');
+const sevSub = E.severance({ year: 2027, wage: 10700, hours: 14.5, months: 18, size5: 0, staffCount: 1 });
+equal(sevSub.sevEligible === false && sevSub.sevLegalKRW === 0, true, '주 14.5시간 초단시간 근로자는 18개월 근무해도 법정 퇴직금 0원');
+const sev20 = E.severance({ year: 2027, wage: 10700, hours: 20, months: 12, size5: 0, exact365: 1, staffCount: 2 });
+equal(sev20.ordDailyWageKRW, 42800, '2027 시급 10,700원 · 주 20시간 1일 통상임금 = 4시간 × 10,700원 = 42,800원');
+equal(sev20.ordinaryBoostApplied, true, '시급제 주 20시간 알바 근로기준법 제2조 제2항 통상임금 하한 보호 작동 확인');
+equal(sev20.sevLegalKRW, 1284000, '주 20시간 1년(365일) 법정 퇴직금 = 42,800원 × 30일 = 1,284,000원 일치');
+equal(sev20.leavePayKRW, 0, '상시 5인 미만 사업장 미사용 연차수당 법적 면제(0원) 일치');
+equal(sev20.monthlyReserveTotalKRW, 214000, '주 20시간 2명 매장 월 퇴직적립 권장액 214,000원 일치');
+const sev5Over365 = E.severance({ year: 2027, wage: 10700, hours: 40, months: 12, size5: 1, exact365: 1, staffCount: 1 });
+const sev5Over366 = E.severance({ year: 2027, wage: 10700, hours: 40, months: 12, size5: 1, exact365: 0, staffCount: 1 });
+equal(sev5Over365.unusedLeaveDays, 11, '대법원 2021다227100 판례: 5인 이상 딱 365일 퇴사 시 최대 연차 11일');
+equal(sev5Over366.unusedLeaveDays, 26, '대법원 2021다227100 판례: 5인 이상 366일 이상 근무 시 최대 연차 26일(11+15)');
+equal(sev5Over366.exitLumpPerStaffKRW, 2568000 + 26 * 85600, '5인 이상 풀타임 366일 퇴사 정산금(퇴직 256.8만 + 연차 26일 222.56만 = 4,793,600원) 일치');
+const evSev = simGuard.evaluateSimulatorPayload({ slug: 'severance-annual-leave', state: { year: 2027, hours: 20, months: 12 } });
+equal(evSev.ok && evSev.r.sevLegalKRW === 1284000, true, '퇴직금·연차 시뮬레이터 서버 블랙박스 연산 검증');
+const miniSev = E.mini('severance-reserve', { wage: 10700, hours: 20, months: 12, size5: 0 });
+equal(miniSev.length === 4, true, '신규 인라인 미니계산기(severance-reserve) 정상 동작');
+const { evalCheckup } = require('../views/checkup');
+const ckRes = evalCheckup({ biz: 'food', sales: 9600, new6m: 1, loan: 4000, rate: 8.5, umb: 20, staff: 2, hours: 20 });
+equal(ckRes.totalRecoverableKRW > 3000000 && ckRes.eligibleCount >= 4, true, '30초 통합 자가진단기(/checkup) 지원금·절세·대환 합산 판독 정상 동작');
+
 console.log(`\n========================================`);
 console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
 console.log(`========================================`);

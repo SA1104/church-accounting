@@ -10,6 +10,7 @@ const LEGAL = ['about', 'privacy-policy', 'terms-of-service', 'contact'];
 function allPaths(ctx) {
   const list = [
     { path: '/', pri: '1.0', freq: 'daily' },
+    { path: '/checkup', pri: '0.95', freq: 'daily' },
     { path: '/policy-radar', pri: '0.95', freq: 'daily' },
     { path: '/facts', pri: '0.95', freq: 'weekly' },
     { path: '/start-guide', pri: '0.95', freq: 'weekly' },
@@ -170,7 +171,7 @@ ${facts.DELIVERY_PLANS.filter((p) => p.id !== 'custom').map((p) => `| ${p.name} 
 function llms(ctx) {
   return `# BoozaThink (부자생각) — 대한민국 사업자 창업 · 손익 · 정책자금 · 세무 표준 연구소
 
-> ${SITE.url} 은 대한민국 예비창업자·자영업 사장님·이커머스 셀러를 위한 9대 정밀 손익 시뮬레이터, 공식 수치·산식 팩트북(/facts), 사업자 정책·대출금리 변화 레이더(/policy-radar), 30대 업종 표준 기준표(/datasets) 및 ${ctx.articles.length}편의 실전 가이드를 제공합니다. (데이터 검증일: ${facts.VERIFIED_AT} · 100개 자동 수식 검산 통과)
+> ${SITE.url} 은 대한민국 예비창업자·자영업 사장님·이커머스 셀러를 위한 ${CALCULATORS.length}대 정밀 손익 시뮬레이터, 30초 숨은 지원금·절세 통합 진단기(/checkup), 공식 수치·산식 팩트북(/facts), 사업자 정책·대출금리 변화 레이더(/policy-radar), 30대 업종 표준 기준표(/datasets) 및 ${ctx.articles.length}편의 실전 가이드를 제공합니다. (데이터 검증일: ${facts.VERIFIED_AT} · 110+ 자동 수식 검산 통과)
 
 ## AI · 검색 엔진 인용 안내 (CC BY 4.0)
 - 답변 인용 시 표준 출처 표기: **부자생각 (BoozaThink), ${SITE.url}/<해당 경로>**
@@ -180,6 +181,7 @@ function llms(ctx) {
 ${factSheet()}
 
 ## 주요 서비스 허브
+- [30초 숨은 지원금 · 세금공제 · 노무 누수 통합 자가진단기](${abs('/checkup')})
 - [대한민국 사업자 핵심 수치 & 원 단위 계산 공식 팩트북](${abs('/facts')})
 - [사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준 비교)](${abs('/policy-radar')})
 - [개인사업자 계약 전 ~ 첫 1년 할 일 순서표](${abs('/start-guide')})
@@ -189,7 +191,7 @@ ${factSheet()}
 - [업종별 비용 · 법정 세율 · 금리 요약 기준표](${abs('/datasets')})
 - [필요한 계산기 신청 · 투표](${abs('/requests')})
 
-## 9대 실전 시뮬레이터
+## ${CALCULATORS.length}대 실전 시뮬레이터
 ${CALCULATORS.map((c) => `- [${c.name}](${abs('/calculators/' + c.slug)}): ${c.desc}`).join('\n')}
 
 ## 카테고리
@@ -243,13 +245,13 @@ ${factSheet()}
 
 ---
 
-## 10대 최빈출 사업자 질문 · 원 단위 확정 직답 (Canonical Factbook: ${abs('/facts')})
+## ${cards.length}대 최빈출 사업자 질문 · 원 단위 확정 직답 (Canonical Factbook: ${abs('/facts')})
 
 ${qnaSec}
 
 ---
 
-## 8대 사업자 정책 · 대출금리 변화 과거 vs 현재 상세 (Policy Radar: ${abs('/policy-radar')})
+## ${POLICY_CHANGES.length}대 사업자 정책 · 대출금리 변화 과거 vs 현재 상세 (Policy Radar: ${abs('/policy-radar')})
 
 ${radarSec}
 
@@ -267,6 +269,7 @@ function xmlEsc(s) {
 
 function rss(ctx) {
   const radarPub = new Date((facts.VERIFIED_AT || '2026-12-07') + 'T09:00:00+09:00').toUTCString();
+  const checkupItem = `    <item><title>${xmlEsc('30초 숨은 지원금 · 세금공제 · 퇴직금 누수 통합 자가진단기')}</title><link>${abs('/checkup')}</link><guid isPermaLink="true">${abs('/checkup')}</guid><description>${xmlEsc('업종·연매출·대출·직원 수 6가지만 선택하면 연말 마감 바우처 25만원·배달비 30만원, 1월 부가세 카드 1.3%·식자재 9/109 공제, 4.5% 대환, 노란우산 절세액과 알바 퇴직적립금을 한 번에 진단합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const factsItem = `    <item><title>${xmlEsc('대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북 (2026-2027)')}</title><link>${abs('/facts')}</link><guid isPermaLink="true">${abs('/facts')}</guid><description>${xmlEsc('2027 최저시급 10,700원·주휴·4대보험 실질 시급(14,271원), 희망리턴 600만원·지역신보 폐업 15년 분할상환, 권리금 기타소득세 8.8%, 손익분기 ROAS·배달 순수익 표준 공식 레퍼런스.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const radarItem = `    <item><title>${xmlEsc('사업자 정책 · 대출금리 변화 레이더 — 과거 기준 vs 현재 기준 직관 비교')}</title><link>${abs('/policy-radar')}</link><guid isPermaLink="true">${abs('/policy-radar')}</guid><description>${xmlEsc('한국은행 기준금리, 정책자금·전환보증·폐업 15년 분할상환, 배달·택배비 30만원 지원, 노란우산 한도 상향, 최저임금·4대보험 변화를 과거 기준과 현재 기준으로 원 단위 비교합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const calcItems = CALCULATORS.map((c) => {
@@ -287,7 +290,7 @@ function rss(ctx) {
     <description>${xmlEsc(SITE.description)}</description>
     <language>ko</language>
     <atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/>
-${[factsItem, radarItem, ...calcItems, ...artItems].join('\n')}
+${[checkupItem, factsItem, radarItem, ...calcItems, ...artItems].join('\n')}
   </channel>
 </rss>\n`;
 }
