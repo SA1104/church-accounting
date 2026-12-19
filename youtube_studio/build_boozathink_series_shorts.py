@@ -898,6 +898,79 @@ EPISODES: dict[str, dict] = {
             },
         ],
     },
+    "ep14": {
+        "out_dir": STUDIO_DIR / "output" / "ep14_severance_leave_shorts",
+        "work_dir": STUDIO_DIR / "_work_ep14_shorts",
+        "mp4_name": "BOOZATHINK_EP14_Severance_Leave_9x16_Shorts.mp4",
+        "cover_name": "BOOZATHINK_EP14_Cover_1080x1920.png",
+        "preview_name": "BOOZATHINK_EP14_Preview_Mid.png",
+        "cover_scene_idx": 0,
+        "mid_stingers": True,
+        "mid_labels": [
+            "부자생각  ·  통상임금 역전 & 적립 공식",
+            "부자생각  ·  투표 1위 퇴직계산기 오픈",
+        ],
+        "scenes": [
+            {
+                "id": "ep14_s1_5under_sev_shock",
+                "asset": ASSETS_DIR / "ep14_s1_5under_sev_shock.jpg",
+                "voice": (
+                    "오 인 미만 가게인데 일 년 일한 알바가 퇴직금이랑 연차수당을 둘 다 달라고 한다면 어떻게 해야 할까요? "
+                    "정답은 주 열다섯 시간 이상 일했다면 퇴직금은 백 퍼센트 줘야 하지만, 오 인 미만 매장의 미사용 연차수당은 법적 의무가 영 원입니다!"
+                ),
+                "step_tag": "부자생각 5인 미만 노무 · EP.14",
+                "headline": "5인 미만 알바 <span class='hl'>퇴직금은 100% 의무</span>!<br>미사용 연차수당은 <span class='hl'>법적 0원 면제</span>!",
+                "bubble": "“1년 채우고 나가면서 퇴직금이랑 연차수당까지 다 달라는 알바, 어디까지가 법적 의무죠?!”",
+                "note_badge": "5인 미만 vs 5인 이상 경계선",
+                "note_badge_bg": "#ffe4e6",
+                "note_badge_fg": "#9f1239",
+                "note_title": "퇴직금 O(주 15h·1년 이상) · 연차수당 X(5인 미만 면제)",
+                "note_body": "단, 계약서에 유급연차 특약을 적으면 지급 의무가 생기니 표준 계약서 문구를 꼭 확인하세요.",
+                "sub_first": ("상시 5인 미만 매장도 주 15시간 이상", "1년 일한 알바 퇴직금은 100% 지급 의무!"),
+                "sub_second": ("반면 5인 미만 사업장의 연차유급휴가와", "미사용 연차수당은 법적 지급 의무 0원!"),
+                "draw_ratio": 0.64,
+            },
+            {
+                "id": "ep14_s2_ordinary_trap_and_reserve",
+                "asset": ASSETS_DIR / "ep14_s2_ordinary_trap_and_reserve.jpg",
+                "voice": (
+                    "단, 퇴직금을 한 달 월급대로 백십만 원만 보냈다간 임금체불 진정을 맞습니다! "
+                    "시급제 알바는 일 일 통상임금이 평균임금보다 높아서 이천이십칠 년 주 스무 시간 기준 백이십팔만 사천 원을 줘야 하고, "
+                    "월급에 미리 쪼개 주는 약정은 무효이니 사장님 파킹통장에 매달 십만 칠천 원씩 따로 모아두셔야 합니다!"
+                ),
+                "step_tag": "90%가 당하는 통상임금 역전",
+                "headline": "월급대로 주면 <span class='hl'>18만 원 임금체불</span>!<br>월급 분할은 무효 · <span class='hl'>파킹통장 적립</span>",
+                "bubble": "“월급이 111만 원이라 그대로 보냈는데 통상임금 하한 보호 때문에 128만 4천 원을 줘야 한다니요!”",
+                "note_badge": "근로기준법 제2조 제2항",
+                "note_badge_bg": "#dbeafe",
+                "note_badge_fg": "#1e40af",
+                "note_title": "통상임금(42,800원×30일=128.4만) > 평균임금(110.4만)",
+                "note_body": "주 14.5시간(연 816만) vs 주 15시간(연 1,212만)은 일주일 30분 차이로 연 396만 원이 벌어집니다!",
+                "sub_first": ("근로기준법 제2조 제2항 통상임금 보호!", "월급 111만 알바도 퇴직금은 128만 4천 원!"),
+                "sub_second": ("월급 내 퇴직금 분할 지급 약정은 무효!", "사장님 별도 파킹통장에 매달 적립이 정답"),
+                "draw_ratio": 0.65,
+            },
+            {
+                "id": "ep14_s3_new_calc_5sec",
+                "asset": ASSETS_DIR / "ep14_s3_new_calc_5sec.jpg",
+                "voice": (
+                    "사장님들이 투표 일 위로 뽑아주신 퇴직금 연차 월별 적립 계산기가 오늘 오픈됐습니다! "
+                    "새해 근로계약서 쓰기 전에 검색창에 부자생각을 쳐서 우리 가게 적립액부터 오 초 만에 찍어보세요!"
+                ),
+                "step_tag": "투표 1위 신규 계산기 오픈",
+                "headline": "우리 매장 <span class='hl'>법정 퇴직금 · 월 적립액</span><br>새해 계약 전 5초 만에 판독!",
+                "bubble": "“통상임금 역전 여부부터 365일 퇴사 11일 연차 판례까지 인원별로 바로 계산되네요!”",
+                "note_badge": "투표 1위(118표) 정식 출시",
+                "note_badge_bg": "#dcfce7",
+                "note_badge_fg": "#166534",
+                "note_title": "boozathink.com · 퇴직금·연차 계산기 & 30초 지원금 진단",
+                "note_body": "검색창에 ‘부자생각’ — 퇴사 날 목돈 당황하지 않게 매달 떼어둘 금액을 지금 확인하세요!",
+                "sub_first": ("고객 투표 1위(118표) 신규 계산기 출시!", "통상임금 보호 & 5인 미만 연차 자동 반영"),
+                "sub_second": ("검색창에 ‘부자생각’ · boozathink.com", "우리 가게 퇴직적립액 & 숨은 돈 5초 진단!"),
+                "draw_ratio": 0.58,
+            },
+        ],
+    },
 }
 
 
@@ -1754,8 +1827,8 @@ def build_episode(ep_key: str) -> Path:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "all"])
+    parser.add_argument("--ep", default="all", choices=["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "ep14", "all"])
     args = parser.parse_args()
-    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13"] if args.ep == "all" else [args.ep]
+    targets = ["ep02", "ep03", "ep04", "ep05", "ep06", "ep07", "ep08", "ep09", "ep10", "ep11", "ep12", "ep13", "ep14"] if args.ep == "all" else [args.ep]
     for k in targets:
         build_episode(k)
