@@ -24,6 +24,7 @@ const requestsViews = require('./views/requests');
 const partnersViews = require('./views/partners');
 const factsPageViews = require('./views/facts-page');
 const checkupViews = require('./views/checkup');
+const tablesViews = require('./views/tables');
 const datasetsViews = require('./views/datasets');
 const pages = require('./views/pages');
 const seo = require('./views/seo');
@@ -127,7 +128,7 @@ function send(res, opts, status) {
 app.get('/', (req, res) => {
   const v = pages.home(content);
   send(res, {
-    fullTitle: 'BoozaThink | 창업 풀코스 손익 설계 · 사업자 대출·정책자금 · 배달·셀러·세무 연구소',
+    fullTitle: '부자생각 (BoozaThink) | 사업자 창업 손익 계산기 · 배달 수수료 · 부가세 · 퇴직금 조견표 연구소',
     description: layout.SITE.description,
     path: '/',
     jsonld: v.jsonld,
@@ -323,6 +324,32 @@ app.get('/facts', (req, res) => {
     jsonld: v.jsonld,
     body: v.body,
     current: 'facts'
+  });
+});
+
+// 검색 직답형 실수령 · 세금 · 수수료 숫자 조견표 허브 (/tables & /tables/:slug)
+app.get('/tables', (req, res) => {
+  const v = tablesViews.tablesIndexView();
+  send(res, {
+    title: '사업자 실수령 · 세금 · 인건비 · 배달수수료 빠른 숫자 조견표 모음',
+    description: '2027 시급 10,700원 알바 근무시간별 월급·주휴·퇴직금 조견표, 배민·쿠팡이츠 메뉴 가격별 순수익 조견표, 연매출별 부가세·종소세 실수령액 조견표, 상가 권리금 8.8% 세금 실입금액 조견표.',
+    path: '/tables',
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'tables'
+  });
+});
+app.get('/tables/:slug', (req, res, next) => {
+  const v = tablesViews.tableDetailView(req.params.slug);
+  if (!v) return next();
+  send(res, {
+    title: v.meta.title,
+    description: v.meta.description,
+    keywords: v.meta.keywords,
+    path: '/tables/' + v.meta.slug,
+    jsonld: v.jsonld,
+    body: v.body,
+    current: 'tables'
   });
 });
 
@@ -578,9 +605,10 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
-    app: 'BoozaThink 3.2',
-    version: '3.2.0',
+    app: 'BoozaThink 3.3',
+    version: '3.3.0',
     simulators: layout.CALCULATORS.length,
+    lookupTables: tablesViews.LOOKUP_TABLES.length,
     articles: content.articles.length,
     branch: process.env.RENDER_GIT_BRANCH || 'main',
     commitSha: process.env.RENDER_GIT_COMMIT || 'local',
@@ -609,10 +637,22 @@ function buildSearchIndex() {
     { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },
     { badge: '상권·지도', title: '우리 동네 상권 · 입지 · 주변 경쟁가게 지도 분석', sub: '반경 내 동종 경쟁점 수, 소비 연령대, 피크 시간대 및 입지 전략', href: '/commercial-area', kw: '상권 입지 지도 경쟁점 유동인구 자리' },
     { badge: '세무 달력', title: '사업자 12개월 세무 · 노무 · 정책자금 생존 달력', sub: '1월·7월 부가세, 3월 스마트상점, 5월 종소세, 12월 노란우산 월별 마감일', href: '/calendar', kw: '달력 캘린더 신고기한 부가세 종소세 마감' },
+    { badge: '숫자 조견표', title: '사업자 실수령 · 세금 · 인건비 · 배달수수료 빠른 조견표 허브', sub: '2027 시급 월급·퇴직금 표, 배민 2만원 순수익 표, 연매출 부가세·종소세 표, 권리금 8.8% 표', href: '/tables', kw: '조견표 실수령액표 월급표 세금표 수수료표 권리금표' },
     { badge: '공식 팩트북', title: '대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북', sub: '2027 실효 시급 14,271원, 폐업 15년 분할, 권리금 세금 8.8%, 손익분기 ROAS 확정 공식', href: '/facts', kw: '팩트북 공식 수치 14271 8.8% 15년 600만 산식' },
     { badge: '공식 기준표', title: '30대 업종 평균 비용 · 법정 세율 · 4대보험 · 환산보증금 기준표', sub: '시뮬레이터 공식 데이터 근거 및 세율·임대차 상한 요약', href: '/datasets', kw: '기준표 데이터 세율 4대보험 환산보증금 원가율' },
     { badge: 'B2B 제휴', title: '공식 제휴 · 스폰서십 · 시뮬레이터 위젯 도입 안내', sub: '세무·무인기기·철거·물류 실행 파트너 및 B2B 위젯 라이선스 문의', href: '/partners', kw: '제휴 광고 스폰서 입점 파트너 위젯' }
   ].forEach((hub) => items.push({ kind: '핵심 서비스', ...hub }));
+
+  tablesViews.LOOKUP_TABLES.forEach((t) => {
+    items.push({
+      kind: '빠른 숫자 조견표',
+      badge: '조견표',
+      title: t.shortTitle,
+      sub: t.description,
+      href: '/tables/' + t.slug,
+      kw: (t.keywords || []).join(' ')
+    });
+  });
 
   POLICY_CHANGES.forEach((pc) => {
     items.push({

@@ -56,6 +56,9 @@ function resolvePageTitle(pathStr, ctx) {
   if (pathStr === '/') return '홈 (메인 랜딩)';
   if (pathStr === '/calculators') return '전체 시뮬레이터 허브';
   if (pathStr === '/policy-radar') return '[정책레이더] 정책 · 금리 변화 과거vs현재 비교';
+  if (pathStr === '/checkup') return '[30초검진] 숨은 지원금 · 세금공제 · 노무 통합진단';
+  if (pathStr === '/tables') return '[조견표허브] 사업자 실수령 · 세금 · 수수료 빠른 조견표';
+  if (pathStr.startsWith('/tables/')) return '[조견표] ' + pathStr.slice('/tables/'.length);
   if (pathStr === '/facts') return '[AI팩트북] 대한민국 사업자 공식 수치·계산 공식 팩트북';
   if (pathStr === '/funding') return '[자금라운지] 사업자 대출 · 정책자금 라운지';
   if (pathStr === '/commercial-area') return '[상권지도] 우리 동네 상권 · 지도 분석';

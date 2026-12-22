@@ -110,16 +110,33 @@ function home(ctx) {
         <strong>바뀐 정책 · 세법 레이더</strong>
         <span>바우처 마감 연장 · 카드 1,000만 · 2027 정책자금</span>
       </a>
+      <a class="triage-item" href="/tables">
+        <small>1초 직답 · 4대 숫자표</small>
+        <strong>실수령 · 세금 빠른 조견표</strong>
+        <span>2027 시급·퇴직금 · 배민 2만원 · 매출별 세금 · 권리금 표</span>
+      </a>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <h2>화제의 3분 실전 브리핑 — 영상 속 숫자, 내 가게 조건으로 바로 대입하기</h2>
+      <h2>화제의 실전 영수증 브리핑 — 쇼츠 속 숫자, 내 가게 조건으로 바로 대입하기</h2>
       <a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 @BoozaThink 전체 보기 →</a>
     </div>
-    <p class="sec-desc">부자생각 유튜브·쇼츠에서 다룬 실제 사례의 기본값이 그대로 세팅되어 있습니다. 클릭 한 번으로 내 매장 평수·매출·대출액으로 바꿔 계산해 보세요.</p>
+    <p class="sec-desc">부자생각 유튜브·쇼츠에서 해부한 실제 영수증 수치와 가격·시간별 조견표가 그대로 세팅되어 있습니다. 클릭 한 번으로 내 매장 메뉴가·근무시간·매출로 바꿔 계산해 보세요.</p>
     <div class="yt-hub-grid">
+      <a class="yt-hub-card" href="/tables/delivery-app-net-profit-table">
+        <span class="yt-pill">화제의 쇼츠 · 2만원 영수증</span>
+        <h3>“배민으로 20,000원 치킨 시키면 사장님 통장엔 3,622원?” 메뉴 가격별 순수익 조견표</h3>
+        <p>원가 7,000원·수수료 2,160원·배달비 3,400원·가게쿠폰 2,000원·부가세를 뺀 건당 마진과 가격별 정산표</p>
+        <span class="cc-cta">2만원 치킨 영수증 &amp; 가격별 표 보기 →</span>
+      </a>
+      <a class="yt-hub-card" href="/tables/2027-part-time-pay-severance-table">
+        <span class="yt-pill">최고 조회 · 알바 퇴직금</span>
+        <h3>“5인 미만인데 1년 알바 퇴직금 100% 의무?” 2027 시급 10,700원 월급·주휴·퇴직금 표</h3>
+        <p>주 14.5시간 vs 15시간 1년 396만 원 격차와 주 10~40시간 근무시간별 세전 월급·월별 퇴직적립액 조견표</p>
+        <span class="cc-cta">근무시간별 월급·퇴직금 표 보기 →</span>
+      </a>
       <a class="yt-hub-card" href="/calculators/store-exit-turnaround?monthlyLoss=250&amp;pyeong=24&amp;demoSupply=800&amp;guarLoan=5000&amp;hopeEligible=1">
         <span class="yt-pill">최신 브리핑 · 안전 퇴로</span>
         <h3>“적자 가게 접는데 당장 5,880만 원?” 순서 하나로 갈리는 철거 600만 + 15년 분할</h3>
@@ -241,9 +258,9 @@ function home(ctx) {
   ${faqHtml(faq)}
 </div>`;
   const jsonld = [
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'BoozaThink', alternateName: 'BoozaThink 사업자 손익·자금 연구소', url: SITE.url, inLanguage: 'ko-KR', description: SITE.description },
-    { '@context': 'https://schema.org', '@type': 'Organization', name: 'BoozaThink', alternateName: '부자생각 창업·손익 연구소', url: SITE.url, logo: abs('/img/apple-touch-icon.png'), email: SITE.email, sameAs: ['https://www.youtube.com/@BoozaThink'] },
-    { '@context': 'https://schema.org', '@type': 'ItemList', name: 'BoozaThink 실전 시뮬레이터', itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('/calculators/' + c.slug), name: c.name })) },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: '부자생각 (BoozaThink)', alternateName: ['부자생각', '부자생각 계산기', 'BoozaThink', '부자생각 사업자 손익·자금 연구소'], url: SITE.url, inLanguage: 'ko-KR', description: SITE.description },
+    { '@context': 'https://schema.org', '@type': 'Organization', name: '부자생각 (BoozaThink)', alternateName: ['부자생각', '부자생각 계산기', 'BoozaThink', '부자생각 창업·손익 연구소'], url: SITE.url, logo: abs('/img/apple-touch-icon.png'), email: SITE.email, sameAs: ['https://www.youtube.com/@BoozaThink'] },
+    { '@context': 'https://schema.org', '@type': 'ItemList', name: '부자생각 (BoozaThink) 실전 시뮬레이터', itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('/calculators/' + c.slug), name: c.name })) },
     faqLd(faq)
   ];
   return { body, jsonld };

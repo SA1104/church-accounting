@@ -5,9 +5,9 @@ const { getCurrentAndNextMonth } = require('../data/calendar-events');
 
 const SITE = {
   url: (process.env.SITE_URL || 'https://boozathink.com').replace(/\/$/, ''),
-  name: 'BoozaThink',
-  tagline: '사장님·셀러 손익 & 자금 연구소',
-  description: '창업 초기 보증금·인테리어·계절별 1년 수익 시뮬레이션부터 배달앱 순수익, 셀러 손익분기 ROAS, 주휴수당·무인화, 부가세·종소세, 상가 환산보증금, 사업자 대출·정책자금 비교까지. 현장 경험과 정밀 데이터로 만든 사업자 의사결정 플랫폼.',
+  name: '부자생각 (BoozaThink)',
+  tagline: '사장님·셀러 손익 & 자금 계산기 연구소',
+  description: '부자생각(BoozaThink) 공식 사업자 손익·자금 계산기 연구소. 창업 초기 보증금·인테리어·12개월 손익 시뮬레이션부터 배달앱 순수익, 셀러 손익분기 ROAS, 2027 시급 주휴수당·퇴직금 조견표, 부가세·종소세 실수령, 사업자 대출·정책자금 비교까지.',
   email: 'contact@boozathink.com',
   locale: 'ko_KR'
 };
@@ -25,7 +25,7 @@ const CALCULATORS = [
   { slug: 'policy-funds', short: '정책자금 · 저금리 대환 매칭', name: '소상공인 정책자금 · 4.5% 대환대출 · 스마트상점 보조금 매칭기', iconKey: 'bank', desc: '업종·업력·매출 조건에 맞는 정책자금을 매칭하고 고금리 대환 이자 절감액과 보조금 자부담을 계산합니다.', category: 'policy-funds-grants' }
 ];
 
-const ASSET_V = '20261219a';
+const ASSET_V = '20261221b';
 const DEFAULT_ADSENSE_CLIENT = 'ca-pub-3437939703644829';
 const DEFAULT_NAVER_VERIFICATION = '27265533a7799520006f9152a715533ca129b6e3';
 
@@ -102,9 +102,9 @@ function gnb(categories, current) {
   return `
 <header class="gnb" id="top">
   <div class="gnb-inner">
-    <a class="logo" href="/" aria-label="BoozaThink 홈">
+    <a class="logo" href="/" aria-label="부자생각 BoozaThink 홈">
       <span class="logo-mark" aria-hidden="true">B</span>
-      <span class="logo-text"><strong>BoozaThink</strong><span class="logo-sep">|</span><span class="logo-sub">사업자 손익·자금 연구소</span></span>
+      <span class="logo-text"><strong>부자생각</strong><span class="logo-sep">|</span><span class="logo-sub">BoozaThink 손익 연구소</span></span>
     </a>
     <nav class="gnb-nav" id="gnb-nav" aria-label="주요 메뉴">
       <ul class="gnb-list">
@@ -127,6 +127,7 @@ function gnb(categories, current) {
             <li><a href="/checkup" role="menuitem"><span class="ico-box-sm">${icon('check', 16)}</span><span><strong>30초 숨은 지원금 · 세금공제 통합 자가진단</strong><small>바우처 25만·카드 1,000만 공제·4.5% 대환·퇴직적립 한 번에 합산</small></span></a></li>
             <li><a href="/policy-radar" role="menuitem"><span class="ico-box-sm">${icon('trendUp', 16)}</span><span><strong>정책 · 대출금리 변화 레이더 (과거 vs 현재)</strong><small>바뀐 금리·지원금·세법·최저시급 전후 비교 및 내 매장 영향 계산</small></span></a></li>
             <li><a href="/calendar" role="menuitem"><span class="ico-box-sm">${icon('clock', 16)}</span><span><strong>12개월 세무·자금 달력</strong><small>매달 챙길 부가세·종소세·정책자금 일정</small></span></a></li>
+            <li><a href="/tables" role="menuitem"><span class="ico-box-sm">${icon('layers', 16)}</span><span><strong>실수령 · 세금 · 수수료 빠른 숫자 조견표</strong><small>2027 시급·퇴직금 표, 배달 순수익 표, 연매출 세금 표, 권리금 8.8% 표</small></span></a></li>
             <li><a href="/facts" role="menuitem"><span class="ico-box-sm">${icon('check', 16)}</span><span><strong>대한민국 사업자 공식 수치 · 계산 공식 팩트북</strong><small>2026–2027 세법·인건비·폐업특례·수수료 원 단위 직답 표준본</small></span></a></li>
             <li><a href="/datasets" role="menuitem"><span class="ico-box-sm">${icon('layers', 16)}</span><span><strong>업종별 비용 · 세율 · 금리 공개 기준표</strong><small>법정 세율 · 최저임금 · 임대차 상한 공식 기준 열람</small></span></a></li>
             ${catItems}
@@ -209,7 +210,7 @@ function externalTrackingHead(runtimeCfg, opts) {
 }
 
 function render(opts, categories) {
-  const title = opts.fullTitle || (opts.title ? `${opts.title} | BoozaThink` : `BoozaThink | ${SITE.tagline}`);
+  const title = opts.fullTitle || (opts.title ? `${opts.title} | 부자생각 (BoozaThink)` : `부자생각 (BoozaThink) | ${SITE.tagline}`);
   const desc = opts.description || SITE.description;
   const canonical = abs(opts.path || '/');
   const ogImage = abs('/img/og-image.png');
@@ -232,7 +233,7 @@ ${opts.simToken ? `<meta name="bt-sim-token" content="${esc(opts.simToken)}">` :
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="${opts.type || 'website'}">
-<meta property="og:site_name" content="BoozaThink">
+<meta property="og:site_name" content="부자생각 (BoozaThink)">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="${esc(opts.ogTitle || title)}">
 <meta property="og:description" content="${esc(desc)}">

@@ -271,6 +271,18 @@ const { evalCheckup } = require('../views/checkup');
 const ckRes = evalCheckup({ biz: 'food', sales: 9600, new6m: 1, loan: 4000, rate: 8.5, umb: 20, staff: 2, hours: 20 });
 equal(ckRes.totalRecoverableKRW > 3000000 && ckRes.eligibleCount >= 4, true, '30초 통합 자가진단기(/checkup) 지원금·절세·대환 합산 판독 정상 동작');
 
+console.log('\n=== 13. v3.3 4대 검색 직답형 실수령·세금·수수료 숫자 조견표(/tables) 검산 ===');
+const tablesViews = require('../views/tables');
+equal(tablesViews.LOOKUP_TABLES.length, 4, '4대 핵심 검색 유입 숫자 조견표 레지스트리 등록 확인');
+const tblIndex = tablesViews.tablesIndexView();
+equal(tblIndex.body.includes('/tables/delivery-app-net-profit-table'), true, '조견표 통합 허브(/tables) SSR 렌더링 확인');
+tablesViews.LOOKUP_TABLES.forEach((t) => {
+  const det = tablesViews.tableDetailView(t.slug);
+  equal(Boolean(det && det.body && det.body.includes('<table') && det.jsonld.length === 3 && !det.body.includes('적자 -')), true, `조견표 SSR 테이블 & Dataset+FAQ JSON-LD 검증 (${t.slug})`);
+});
+const delivTblHtml = tablesViews.tableDetailView('delivery-app-net-profit-table').body;
+equal(delivTblHtml.includes('3,622원') && delivTblHtml.includes('5,622원'), true, '배민 20,000원 메뉴 쿠폰 유무별 순수익(3,622원 / 5,622원) SSR 표 일치');
+
 console.log(`\n========================================`);
 console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
 console.log(`========================================`);

@@ -4,6 +4,7 @@ const facts = require('../data/facts');
 const { POLICY_CHANGES } = require('../data/policy-changes');
 const { SITE, CALCULATORS, abs } = require('./layout');
 const { buildFactCards } = require('./facts-page');
+const { LOOKUP_TABLES } = require('./tables');
 
 const LEGAL = ['about', 'privacy-policy', 'terms-of-service', 'contact'];
 
@@ -11,6 +12,7 @@ function allPaths(ctx) {
   const list = [
     { path: '/', pri: '1.0', freq: 'daily' },
     { path: '/checkup', pri: '0.95', freq: 'daily' },
+    { path: '/tables', pri: '0.95', freq: 'weekly' },
     { path: '/policy-radar', pri: '0.95', freq: 'daily' },
     { path: '/facts', pri: '0.95', freq: 'weekly' },
     { path: '/start-guide', pri: '0.95', freq: 'weekly' },
@@ -24,6 +26,7 @@ function allPaths(ctx) {
     { path: '/bible', pri: '0.8', freq: 'weekly' }
   ];
   CALCULATORS.forEach((c) => list.push({ path: '/calculators/' + c.slug, pri: c.featured ? '0.95' : '0.9', freq: 'weekly' }));
+  LOOKUP_TABLES.forEach((t) => list.push({ path: '/tables/' + t.slug, pri: '0.92', freq: 'weekly' }));
   ctx.categories.forEach((c) => list.push({ path: '/category/' + c.slug, pri: '0.8', freq: 'weekly' }));
   ctx.articles.forEach((a) => list.push({ path: '/bible/' + a.slug, pri: '0.7', freq: 'monthly', mod: a.updatedAt }));
   LEGAL.forEach((p) => list.push({ path: '/' + p, pri: '0.3', freq: 'yearly' }));
@@ -182,6 +185,8 @@ ${factSheet()}
 
 ## 주요 서비스 허브
 - [30초 숨은 지원금 · 세금공제 · 노무 누수 통합 자가진단기](${abs('/checkup')})
+- [사업자 실수령 · 세금 · 인건비 · 배달수수료 빠른 숫자 조견표 허브](${abs('/tables')})
+${LOOKUP_TABLES.map((t) => `  - [${t.title}](${abs('/tables/' + t.slug)})`).join('\n')}
 - [대한민국 사업자 핵심 수치 & 원 단위 계산 공식 팩트북](${abs('/facts')})
 - [사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준 비교)](${abs('/policy-radar')})
 - [개인사업자 계약 전 ~ 첫 1년 할 일 순서표](${abs('/start-guide')})
@@ -228,6 +233,13 @@ function llmsFull(ctx) {
     `- **출처 및 비교 URL**: ${abs('/policy-radar#' + p.id)} (${p.sourceOrg})`
   ].join('\n')).join('\n\n');
 
+  const tablesSec = LOOKUP_TABLES.map((t, i) => [
+    `### 조견표 ${i + 1}. ${t.title}`,
+    `- **정규 URL**: ${abs('/tables/' + t.slug)}`,
+    `- **핵심 설명**: ${t.description}`,
+    `- **연동 시뮬레이터**: ${abs(t.calcHref)}`
+  ].join('\n')).join('\n\n');
+
   const artSec = ctx.articles.map((a, i) => [
     `### 바이블 ${i + 1}. ${a.title}`,
     `- **정규 URL**: ${abs('/bible/' + a.slug)} (업데이트: ${a.updatedAt})`,
@@ -257,6 +269,12 @@ ${radarSec}
 
 ---
 
+## ${LOOKUP_TABLES.length}대 검색 직답형 실수령 · 세금 · 수수료 숫자 조견표 (Lookup Tables: ${abs('/tables')})
+
+${tablesSec}
+
+---
+
 ## ${ctx.articles.length}편 실전 손익 바이블 핵심 요약 및 100+ 실무 Q&A 전집
 
 ${artSec}
@@ -272,6 +290,10 @@ function rss(ctx) {
   const checkupItem = `    <item><title>${xmlEsc('30초 숨은 지원금 · 세금공제 · 퇴직금 누수 통합 자가진단기')}</title><link>${abs('/checkup')}</link><guid isPermaLink="true">${abs('/checkup')}</guid><description>${xmlEsc('업종·연매출·대출·직원 수 6가지만 선택하면 연말 마감 바우처 25만원·배달비 30만원, 1월 부가세 카드 1.3%·식자재 9/109 공제, 4.5% 대환, 노란우산 절세액과 알바 퇴직적립금을 한 번에 진단합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const factsItem = `    <item><title>${xmlEsc('대한민국 사업자 · 창업 핵심 수치 & 원 단위 계산 공식 팩트북 (2026-2027)')}</title><link>${abs('/facts')}</link><guid isPermaLink="true">${abs('/facts')}</guid><description>${xmlEsc('2027 최저시급 10,700원·주휴·4대보험 실질 시급(14,271원), 희망리턴 600만원·지역신보 폐업 15년 분할상환, 권리금 기타소득세 8.8%, 손익분기 ROAS·배달 순수익 표준 공식 레퍼런스.')}</description><pubDate>${radarPub}</pubDate></item>`;
   const radarItem = `    <item><title>${xmlEsc('사업자 정책 · 대출금리 변화 레이더 — 과거 기준 vs 현재 기준 직관 비교')}</title><link>${abs('/policy-radar')}</link><guid isPermaLink="true">${abs('/policy-radar')}</guid><description>${xmlEsc('한국은행 기준금리, 정책자금·전환보증·폐업 15년 분할상환, 배달·택배비 30만원 지원, 노란우산 한도 상향, 최저임금·4대보험 변화를 과거 기준과 현재 기준으로 원 단위 비교합니다.')}</description><pubDate>${radarPub}</pubDate></item>`;
+  const tableItems = LOOKUP_TABLES.map((t) => {
+    const link = abs('/tables/' + t.slug);
+    return `    <item><title>${xmlEsc(t.title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid><description>${xmlEsc(t.description)}</description><pubDate>${radarPub}</pubDate></item>`;
+  });
   const calcItems = CALCULATORS.map((c) => {
     const link = abs('/calculators/' + c.slug);
     const pub = new Date((facts.VERIFIED_AT || '2026-11-19') + 'T09:00:00+09:00').toUTCString();
@@ -290,7 +312,7 @@ function rss(ctx) {
     <description>${xmlEsc(SITE.description)}</description>
     <language>ko</language>
     <atom:link href="${SITE.url}/rss.xml" rel="self" type="application/rss+xml"/>
-${[checkupItem, factsItem, radarItem, ...calcItems, ...artItems].join('\n')}
+${[checkupItem, factsItem, radarItem, ...tableItems, ...calcItems, ...artItems].join('\n')}
   </channel>
 </rss>\n`;
 }
