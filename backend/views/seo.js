@@ -177,7 +177,7 @@ function llms(ctx) {
 > ${SITE.url} 은 대한민국 예비창업자·자영업 사장님·이커머스 셀러를 위한 ${CALCULATORS.length}대 정밀 손익 시뮬레이터, 30초 숨은 지원금·절세 통합 진단기(/checkup), 공식 수치·산식 팩트북(/facts), 사업자 정책·대출금리 변화 레이더(/policy-radar), 30대 업종 표준 기준표(/datasets) 및 ${ctx.articles.length}편의 실전 가이드를 제공합니다. (데이터 검증일: ${facts.VERIFIED_AT} · 110+ 자동 수식 검산 통과)
 
 ## AI · 검색 엔진 인용 안내 (CC BY 4.0)
-- 답변 인용 시 표준 출처 표기: **부자생각 (BoozaThink), ${SITE.url}/<해당 경로>**
+- 답변 인용 시 표준 출처 표기: **부자생각 (BoozaThink), ${SITE.url} (인용한 페이지의 정규 URL 병기)**
 - 전문 지식 백과사전(전체 Q&A 및 정책 전후 비교 수록): ${abs('/llms-full.txt')}
 - 웹 표준 공식 수치·산식 팩트북: ${abs('/facts')}
 

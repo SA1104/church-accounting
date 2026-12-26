@@ -82,13 +82,23 @@ app.use((req, res, next) => {
   next();
 });
 
-// ── 3. www → apex, 트레일링 슬래시 정규화 ──
+// ── 3. www → apex, 트레일링 슬래시 및 구버전·기본 경로 정규화 ──
 app.use((req, res, next) => {
   const host = req.headers.host || '';
   if (/^www\.boozathink\.com$/i.test(host)) return res.redirect(301, 'https://boozathink.com' + req.originalUrl);
-  if (req.path.length > 1 && req.path.endsWith('/') && req.method === 'GET') {
-    const q = req.originalUrl.slice(req.path.length);
-    return res.redirect(301, req.path.replace(/\/+$/, '') + q);
+  if (req.method === 'GET') {
+    if (req.path === '/index.html') return res.redirect(301, '/');
+    if (req.path === '/apple-touch-icon.png' || req.path === '/apple-touch-icon-precomposed.png') {
+      return res.redirect(301, '/img/apple-touch-icon.png');
+    }
+    if (req.path.startsWith('/start-guide/persona/')) {
+      const pid = encodeURIComponent(req.path.slice('/start-guide/persona/'.length).replace(/\/+$/, ''));
+      return res.redirect(301, pid ? `/start-guide?persona=${pid}` : '/start-guide');
+    }
+    if (req.path.length > 1 && req.path.endsWith('/')) {
+      const q = req.originalUrl.slice(req.path.length);
+      return res.redirect(301, req.path.replace(/\/+$/, '') + q);
+    }
   }
   next();
 });
@@ -606,7 +616,7 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
     app: 'BoozaThink 3.3',
-    version: '3.3.0',
+    version: '3.3.1',
     simulators: layout.CALCULATORS.length,
     lookupTables: tablesViews.LOOKUP_TABLES.length,
     articles: content.articles.length,
