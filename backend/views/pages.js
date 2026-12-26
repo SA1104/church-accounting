@@ -46,30 +46,144 @@ function home(ctx) {
     { q: '회원가입이나 비용이 필요한가요? 입력한 매출이 저장되나요?', a: '회원가입이나 로그인 없이 모든 정밀 계산기와 A·B·C안 조건 비교, 영수증·비교표 이미지 저장 기능을 바로 이용할 수 있습니다. 시뮬레이터에 입력하시는 매출·원가·보증금·대출액은 서버 데이터베이스에 원본 저장되지 않고 연산 즉시 휘발 처리되며, 조건 비교 슬롯은 이용자 기기 브라우저(로컬 저장소)에만 보관됩니다.' }
   ];
   const body = `
-<section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-copy">
-      <span class="eyebrow">${icon('compass', 15)} 현장의 실무 경험 × 정밀 수식 엔진</span>
-      <h1>창업의 첫 단추부터<br>매달 <em>남는 돈</em>까지 설계합니다.</h1>
-      <p class="lead">보증금·인테리어·권리금과 대출 이자를 모두 감안한 12개월 계절 손익 풀코스 설계부터, 배달앱 1주문 순수익, 셀러 손익분기 ROAS, 주휴수당 절벽, 세후 실수령, 그리고 가장 이자가 낮은 정책자금·금융권 조달 순서까지. 사장님에게 정말 도움이 되는 디테일만 담았습니다.</p>
-      ${freeOpenBanner('hero')}
-      <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="/checkup">${icon('check', 17)} 30초 숨은 지원금·절세 통합 진단</a>
-        <a class="btn btn-lg" href="/calculators/startup-master">${icon('compass', 17)} 창업 풀코스 A-to-Z 설계</a>
-        <a class="btn btn-lg" href="/funding">${icon('bank', 17)} 사업자 대출 · 최저금리 진단</a>
+<section class="hero hero-instant" id="bt-instant-hero">
+  <div class="container">
+    <div class="ih-top">
+      <div>
+        <span class="eyebrow">${icon('compass', 15)} 회원가입 없이 0.1초 즉시 계산 · 최신 정부 고시 반영</span>
+        <h1>내 가게 <em>진짜 남는 돈</em>, 지금 바로 찍어보세요</h1>
       </div>
-      <ul class="hero-stats tnum">
-        <li><strong>${CALCULATORS.length}종</strong><span>실전 시뮬레이터</span></li>
-        <li><strong>7단계</strong><span>금융권 금리 사다리</span></li>
-        <li><strong>${articles.length}편</strong><span>심층 손익 바이블</span></li>
-      </ul>
-      <p class="footnote-meta">※ 최신 정부 부처 고시 · 플랫폼 수수료 · 금융권 공시 기준 반영 (데이터 검증일 ${facts.VERIFIED_AT})</p>
+      <div class="ih-quick-links">
+        <a class="btn btn-sm" href="/checkup">${icon('check', 15)} 30초 숨은 지원금 진단</a>
+        <a class="btn btn-sm" href="/calculators/startup-master">${icon('compass', 15)} 30업종 창업 풀코스 설계</a>
+        <a class="btn btn-sm" href="/tables">${icon('layers', 15)} 실수령 조견표</a>
+      </div>
     </div>
-    <div class="hero-receipt" aria-label="예시 손익 진단 영수증">
-      <div class="receipt">
-        <p class="r-title">점포 손익 진단 영수증</p><p class="r-sub">상생요금제 1구간 · 2만원 메뉴 기준</p><hr>
-        <p><span>판매가</span><span>20,000</span></p><p><span>중개수수료 7.8%</span><span>-1,560</span></p><p><span>결제수수료 3%</span><span>-600</span></p><p><span>사장님 부담 배달비</span><span>-3,400</span></p><p><span>식자재·포장 원가</span><span>-7,000</span></p><p><span>부가세 1/11</span><span>-1,818</span></p><hr>
-        <p class="r-total"><span>1주문 순수익</span><span>${E.fmt(Math.round(sample.net))}원</span></p><p class="r-sub">순마진율 ${E.pct(sample.margin)}</p><p class="r-foot">BOOZATHINK.COM</p>
+
+    <div class="ih-tabs" role="tablist" aria-label="즉시 손익 영수증 계산 모드">
+      <button type="button" class="ih-tab is-on" role="tab" aria-selected="true" data-ih-tab="delivery">1. 배달 · 포장 1주문 순수익</button>
+      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="severance">2. 2027 시급 · 주휴 · 퇴직금</button>
+      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="tax">3. 연매출 부가세 · 월 실수령</button>
+    </div>
+
+    <div class="ih-workbench">
+      <div class="ih-controls card">
+        <div class="ih-mob-live tnum" aria-live="polite">
+          <span id="ih-mob-lbl">1건 튀겨서 남는 순수익</span>
+          <strong id="ih-mob-val">3,622원 (18.1%)</strong>
+        </div>
+        <div data-ih-pane="delivery">
+          <div class="ih-group">
+            <span class="ih-lbl">메뉴 판매가 선택</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip" data-d-price="15000">15,000원</button>
+              <button type="button" class="ih-chip is-on" data-d-price="20000" aria-pressed="true">20,000원 (치킨)</button>
+              <button type="button" class="ih-chip" data-d-price="25000">25,000원</button>
+              <button type="button" class="ih-chip" data-d-price="32000">32,000원</button>
+            </div>
+          </div>
+          <div class="ih-group">
+            <span class="ih-lbl">주문 채널 · 수수료 구간</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip is-on" data-d-plan="baemin-78" aria-pressed="true">배민 7.8% + 배달 3,400원</button>
+              <button type="button" class="ih-chip" data-d-plan="coupang-98">쿠팡 9.8% + 배달 2,900원</button>
+              <button type="button" class="ih-chip" data-d-plan="pickup-0">포장 픽업 (배달비 0원)</button>
+            </div>
+          </div>
+          <div class="ih-group">
+            <label class="ih-lbl" for="ih-d-cogs">식자재 · 포장박스 원가율 <strong id="ih-d-cogs-out" class="tnum">35% (7,000원)</strong></label>
+            <input type="range" id="ih-d-cogs" min="20" max="55" step="1" value="35">
+          </div>
+          <div class="ih-group">
+            <span class="ih-lbl">가게부담 쿠폰 · 노출 광고비</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip" data-d-promo="0">0원 (쿠폰 없음)</button>
+              <button type="button" class="ih-chip" data-d-promo="1000">1,000원</button>
+              <button type="button" class="ih-chip is-on" data-d-promo="2000" aria-pressed="true">2,000원</button>
+              <button type="button" class="ih-chip" data-d-promo="3000">3,000원</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-ih-pane="severance" hidden>
+          <div class="ih-group">
+            <span class="ih-lbl">1주 소정근로시간 (2027 시급 10,700원 기준)</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip" data-s-hours="14.5">주 14.5시간 (절벽 직전)</button>
+              <button type="button" class="ih-chip is-on" data-s-hours="15" aria-pressed="true">주 15시간 (주휴·퇴직 발생!)</button>
+              <button type="button" class="ih-chip" data-s-hours="20">주 20시간</button>
+              <button type="button" class="ih-chip" data-s-hours="40">주 40시간 (풀타임)</button>
+            </div>
+          </div>
+          <div class="ih-group">
+            <span class="ih-lbl">사업장 상시 근로자 규모</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip is-on" data-s-size5="0" aria-pressed="true">5인 미만 매장 (연차 면제)</button>
+              <button type="button" class="ih-chip" data-s-size5="1">5인 이상 매장 (연차 포함)</button>
+            </div>
+          </div>
+          <div class="ih-group">
+            <span class="ih-lbl">동일 조건 근무 인원</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip is-on" data-s-staff="1" aria-pressed="true">1명</button>
+              <button type="button" class="ih-chip" data-s-staff="2">2명</button>
+              <button type="button" class="ih-chip" data-s-staff="3">3명</button>
+            </div>
+          </div>
+        </div>
+
+        <div data-ih-pane="tax" hidden>
+          <div class="ih-group">
+            <span class="ih-lbl">연간 총매출 (공급대가 기준)</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip" data-t-sales="4500">4,500만 (면제)</button>
+              <button type="button" class="ih-chip" data-t-sales="9600">9,600만 (간이)</button>
+              <button type="button" class="ih-chip is-on" data-t-sales="12000" aria-pressed="true">1.2억 (일반전환!)</button>
+              <button type="button" class="ih-chip" data-t-sales="24000">2.4억</button>
+              <button type="button" class="ih-chip" data-t-sales="40000">4억</button>
+            </div>
+          </div>
+          <div class="ih-group">
+            <label class="ih-lbl" for="ih-t-exp">매입원가 + 인건비·월세 총경비율 <strong id="ih-t-exp-out" class="tnum">63%</strong></label>
+            <input type="range" id="ih-t-exp" min="40" max="85" step="1" value="63">
+          </div>
+          <div class="ih-group">
+            <span class="ih-lbl">노란우산 소득공제 (최대 연 600만 공제)</span>
+            <div class="ih-chips">
+              <button type="button" class="ih-chip is-on" data-t-umb="50" aria-pressed="true">월 50만 납입 (절세 ON)</button>
+              <button type="button" class="ih-chip" data-t-umb="0">미가입 (0원)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ih-receipt-panel">
+        <div class="ih-receipt tnum" aria-live="polite">
+          <div class="ih-r-head">
+            <strong id="ih-r-title">배달 · 포장 1주문 손익 영수증</strong>
+            <span id="ih-r-sub">배민 1구간 (7.8% + 배달비 3,400원)</span>
+          </div>
+          <div class="ih-r-body" id="ih-r-rows">
+            <div class="ih-r-line"><span>고객 결제금액</span><strong>20,000원</strong></div>
+            <div class="ih-r-line"><span>식자재·포장 원가 (35%)</span><strong>−7,000원</strong></div>
+            <div class="ih-r-line"><span>중개 + 결제수수료</span><strong>−2,160원</strong></div>
+            <div class="ih-r-line"><span>사장님 부담 배달비</span><strong>−3,400원</strong></div>
+            <div class="ih-r-line"><span>가게쿠폰 · 노출비</span><strong>−2,000원</strong></div>
+            <div class="ih-r-line"><span>매출부가세 예수금 (1/11)</span><strong>−1,818원</strong></div>
+          </div>
+          <div class="ih-r-total">
+            <span id="ih-r-tot-lbl">1건 튀겨서 남는 순수익</span>
+            <strong id="ih-r-tot-val" data-tone="warn">3,622원 (18.1%)</strong>
+          </div>
+          <p class="ih-r-note" id="ih-r-badge">하루 40건·고정비 230만 차감 시 월 실수령 147만원 (내 시급 4,701원)</p>
+        </div>
+        <div class="ih-actions">
+          <a class="btn btn-primary" id="ih-deep-btn" href="/calculators/delivery-margin?plan=baemin-78&amp;price=20000&amp;cost=7000&amp;promo=2000&amp;orders=40&amp;days=26&amp;fixed=2300000">내 가게 원가·주문수로 정밀 역산하기 →</a>
+          <div class="ih-sub-actions">
+            <button type="button" class="btn btn-sm" id="ih-share-btn">${icon('share', 14)} 이 영수증 결과 복사·공유</button>
+            <a class="btn btn-sm" id="ih-table-link" href="/tables/delivery-app-net-profit-table">1.2만~3.5만원 가격별 순수익표 보기</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>
