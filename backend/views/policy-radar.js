@@ -171,7 +171,7 @@ function policyRadarView(q) {
   <section class="sec" style="margin-top:36px">
     <div class="sec-head" style="flex-wrap:wrap;gap:12px">
       <div>
-        <h2>8대 사업자 정책 · 금리 변화 상세 비교 (과거 기준 vs 현재 기준)</h2>
+        <h2>${POLICY_CHANGES.length}대 사업자 정책 · 금리 변화 상세 비교 (과거 기준 vs 현재 기준)</h2>
         <p class="sec-desc" style="margin:4px 0 0">각 카드에서 종전 규정과 바뀐 규정을 나란히 확인하고, 내 가게 숫자를 넣을 수 있는 정밀 시뮬레이터로 바로 이동하세요.</p>
       </div>
     </div>

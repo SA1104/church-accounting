@@ -73,6 +73,11 @@ function renderCalcMonetizeBlock(calcSlug) {
 </div>${adHtml}`;
 }
 
+function renderCalcAdSlotOnly() {
+  const cfg = currentConfig();
+  return renderAdUnit(cfg.adSlotCalc, '시뮬레이터 하단 스폰서 광고');
+}
+
 function renderArticleAdSlot() {
   const cfg = currentConfig();
   return renderAdUnit(cfg.adSlotArticle, '바이블 본문 하단 스폰서 광고');
@@ -81,5 +86,6 @@ function renderArticleAdSlot() {
 module.exports = {
   currentConfig,
   renderCalcMonetizeBlock,
+  renderCalcAdSlotOnly,
   renderArticleAdSlot
 };

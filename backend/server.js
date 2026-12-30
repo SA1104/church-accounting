@@ -151,9 +151,12 @@ app.get('/', (req, res) => {
 // 개인사업자 계약 전 ~ 첫 1년 할 일 순서표
 app.get('/checkup', (req, res) => {
   const v = checkupViews.checkupView(req.query);
+  const is2027 = facts.currentYearMode() >= 2027;
   send(res, {
     title: '내 매장 숨은 지원금 · 세금공제 · 퇴직금 누수 30초 통합 자가진단',
-    description: '업종·연매출·대출·직원 수 6가지만 고르면 연말 마감 바우처 25만원·배달비 30만원, 1월 부가세 카드 1.3%·식자재 9/109 공제, 4.5% 대환 이자절감, 노란우산 절세액과 알바 퇴직적립금을 한 번에 진단합니다.',
+    description: is2027
+      ? '업종·연매출·대출·직원 수 6가지만 고르면 영세 배달·택배비 30만원, 부가세 카드 1.3%(1,000만 한도)·식자재 9/109 공제, 4.5% 대환 이자절감, 노란우산 절세액과 2027 알바 퇴직적립금을 한 번에 진단합니다.'
+      : '업종·연매출·대출·직원 수 6가지만 고르면 연말 마감 바우처 25만원·배달비 30만원, 부가세 카드 1.3%·식자재 9/109 공제, 4.5% 대환 이자절감, 노란우산 절세액과 2027 알바 퇴직적립금을 한 번에 진단합니다.',
     path: '/checkup',
     jsonld: v.jsonld,
     body: v.body,
@@ -615,8 +618,8 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
-    app: 'BoozaThink 3.4',
-    version: '3.4.0',
+    app: 'BoozaThink 3.5',
+    version: '3.5.0',
     simulators: layout.CALCULATORS.length,
     lookupTables: tablesViews.LOOKUP_TABLES.length,
     articles: content.articles.length,
@@ -627,8 +630,10 @@ app.get('/api/version', (req, res) => {
 });
 
 let cachedSearchIndex = null;
+let cachedSearchDay = '';
 function buildSearchIndex() {
-  if (cachedSearchIndex) return cachedSearchIndex;
+  const todayKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  if (cachedSearchIndex && cachedSearchDay === todayKst) return cachedSearchIndex;
   const items = [];
   layout.CALCULATORS.forEach((c) => {
     items.push({
@@ -641,7 +646,7 @@ function buildSearchIndex() {
     });
   });
   [
-    { badge: '30초 검진', title: '내 매장 숨은 지원금 · 세금공제 · 노무 누수 30초 통합 자가진단', sub: '바우처 25만·배달 30만·카드공제 1,000만·4.5% 대환·노란우산·퇴직적립 한 번에 합산 판독', href: '/checkup', kw: '지원금 진단 검진 바우처 환급금 놓친돈 통합진단' },
+    { badge: '30초 검진', title: '내 매장 숨은 지원금 · 세금공제 · 노무 누수 30초 통합 자가진단', sub: '영세 배달·택배 지원 30만·카드공제 1,000만·4.5% 대환·노란우산·퇴직적립 한 번에 합산 판독', href: '/checkup', kw: '지원금 진단 검진 바우처 환급금 놓친돈 통합진단' },
     { badge: '정책·금리', title: '사업자 정책 · 대출금리 변화 레이더 (과거 기준 vs 현재 기준)', sub: '기준금리 3.25%, 폐업 15년 분할, 배달비 30만원, 노란우산 600만원, 2027 최저시급 비교', href: '/policy-radar', kw: '정책 금리 변화 과거 현재 15년 특례보증 배달비 노란우산 최저임금' },
     { badge: '대출·자금', title: '사업자 대출 · 정책자금 전략 라운지 (최저금리 한도 진단)', sub: '정책자금·지역신보 이차보전·4.5% 대환·1금융 담보/신용 금리 사다리 진단', href: '/funding', kw: '대출 한도 금리 정책자금 소진공 지역신보 보증서 대환' },
     { badge: '창업 순서', title: '계약 전부터 첫 세금 신고까지 — 개인사업자 1년 할 일 순서표', sub: '상가 계약 방어 문구, 일반과세 환급, 홈택스 카드 등록, 부가세·종소세 32단계', href: '/start-guide', kw: '첫창업 순서 사업자등록 통장 카드 한전 조기환급 원천세' },
@@ -687,6 +692,7 @@ function buildSearchIndex() {
     });
   });
   cachedSearchIndex = items;
+  cachedSearchDay = todayKst;
   return items;
 }
 

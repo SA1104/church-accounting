@@ -25,7 +25,7 @@ const CALCULATORS = [
   { slug: 'policy-funds', short: '정책자금 · 저금리 대환 매칭', name: '소상공인 정책자금 · 4.5% 대환대출 · 스마트상점 보조금 매칭기', iconKey: 'bank', desc: '업종·업력·매출 조건에 맞는 정책자금을 매칭하고 고금리 대환 이자 절감액과 보조금 자부담을 계산합니다.', category: 'policy-funds-grants' }
 ];
 
-const ASSET_V = '20261226a';
+const ASSET_V = '20261230a';
 const DEFAULT_ADSENSE_CLIENT = 'ca-pub-3437939703644829';
 const DEFAULT_NAVER_VERIFICATION = '27265533a7799520006f9152a715533ca129b6e3';
 
@@ -38,25 +38,38 @@ function normalizeAdSenseClient(raw) {
   return { caPub: `ca-pub-${digits}`, pub: `pub-${digits}` };
 }
 
-function yearEndFreeInfo() {
-  const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
-  const year = kstNow.getUTCFullYear();
+function yearEndFreeInfo(now) {
+  const { year, kstMs } = facts.kstParts(now);
   const endUtcMs = Date.UTC(year, 11, 31, 23, 59, 59);
-  const daysLeft = Math.max(0, Math.ceil((endUtcMs - kstNow.getTime()) / 86400000));
-  const dBadge = daysLeft > 0 ? `D-${daysLeft}` : '상시 제공';
-  return { year, daysLeft, dBadge };
+  const daysLeft = Math.max(0, Math.ceil((endUtcMs - kstMs) / 86400000));
+  const dBadge = year >= 2027 ? '상시 무료' : (daysLeft > 0 ? `D-${daysLeft}` : '상시 전환');
+  return { year, daysLeft, dBadge, is2027: year >= 2027 };
 }
 
-function freeOpenBanner(mode) {
+function freeOpenBanner(mode, now) {
+  const info = yearEndFreeInfo(now);
+  if (!info.is2027) {
+    if (mode === 'hero') {
+      return `<div class="free-open-box" data-free-open="hero">
+      <span class="free-open-badge">2027 공식 운영정책 확정 · 웹 계산기 상시 무료 전환</span>
+      <div class="free-open-body"><strong>당초 2026년 12월 31일 종료 예정이었던 10대 정밀 시뮬레이터와 4대 조견표의 무료 개방을, 2027년 최저시급·고금리 시기 사장님들의 안전한 의사결정을 돕기 위해 [웹 기본 시뮬레이션 상시 무료 제공]으로 공식 전환합니다.</strong> 회원가입 없이 A·B·C안 조건 비교와 영수증 이미지 저장을 계속 무료로 이용하실 수 있으며, 은행·정책자금 제출용 15p 정밀 사업계획 PDF 리포트와 B2B 위젯만 별도 Pro 트랙으로 분리 운영됩니다.</div>
+    </div>`;
+    }
+    return `<div class="free-open-box" data-free-open="calc">
+    <span class="free-open-badge">2027 운영정책 확정 · 웹 계산 상시 무료 전환</span>
+    <div class="free-open-body"><strong>당초 12월 31일 종료 예정이었던 시뮬레이터 무료 개방이 [웹 계산기·조견표 상시 무료 제공]으로 공식 확정되었습니다.</strong> 모든 세부 항목 설정과 A·B·C안 비교·영수증 이미지 저장은 상시 무료이며(입력 수치 서버 비저장), 은행·소진공 제출용 15p 정밀 PDF 리포트 및 B2B 위젯만 별도 Pro 트랙으로 분리됩니다.</div>
+  </div>`;
+  }
+
   if (mode === 'hero') {
     return `<div class="free-open-box" data-free-open="hero">
-      <span class="free-open-badge">회원가입 없이 즉시 계산 · A·B·C안 비교</span>
-      <div class="free-open-body"><strong>30개 창업 업종 12개월 손익 설계부터 배달·셀러·세금·정책자금 한도 진단까지 별도 가입 없이 바로 이용할 수 있습니다.</strong> 고민 중인 조건을 A·B·C안으로 저장해 나란히 비교하고 결과 영수증 이미지와 링크로 보관해 두세요.</div>
+      <span class="free-open-badge">${info.year} 공식 운영정책 · 웹 시뮬레이터 상시 무료 개방</span>
+      <div class="free-open-body"><strong>부자생각은 최저시급 인상·고금리 시기 예비창업자와 사장님의 안전한 의사결정을 위해 10대 정밀 시뮬레이터와 4대 숫자 조견표를 회원가입 없이 상시 무료로 개방합니다.</strong> A·B·C안 조건 비교와 결과 영수증 저장은 상시 무료이며, 금융기관·소진공 제출용 15p 정밀 사업계획 PDF 리포트와 B2B 전용 위젯만 별도 Pro 트랙으로 분리 운영됩니다.</div>
     </div>`;
   }
   return `<div class="free-open-box" data-free-open="calc">
-    <span class="free-open-badge">회원가입 없이 즉시 계산 · 조건 저장·비교</span>
-    <div class="free-open-body"><strong>모든 세부 항목 설정과 A·B·C안 조건 비교, 고해상도 비교표·영수증 이미지 저장을 바로 이용할 수 있습니다.</strong> 입력하신 개별 수치는 서버 데이터베이스에 저장되지 않습니다.</div>
+    <span class="free-open-badge">${info.year} 공식 운영정책 · 상시 무료 계산 (입력값 비저장)</span>
+    <div class="free-open-body"><strong>모든 웹 시뮬레이션, A·B·C안 조건 비교, 영수증·비교표 이미지 저장을 회원가입 없이 상시 무료로 이용할 수 있습니다.</strong> 입력하신 수치는 서버에 저장되지 않으며, 은행·정책자금 제출용 15p 정밀 PDF 리포트 및 B2B 위젯만 별도 Pro 트랙으로 운영됩니다.</div>
   </div>`;
 }
 
@@ -124,7 +137,7 @@ function gnb(categories, current) {
         <li class="has-dd">
           <button class="dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="dd-bible" style="color:var(--text-2)">실전 가이드 <span aria-hidden="true">▾</span></button>
           <ul class="dd" id="dd-bible" role="menu">
-            <li><a href="/checkup" role="menuitem"><span class="ico-box-sm">${icon('check', 16)}</span><span><strong>30초 숨은 지원금 · 세금공제 통합 자가진단</strong><small>바우처 25만·카드 1,000만 공제·4.5% 대환·퇴직적립 한 번에 합산</small></span></a></li>
+            <li><a href="/checkup" role="menuitem"><span class="ico-box-sm">${icon('check', 16)}</span><span><strong>30초 숨은 지원금 · 세금공제 통합 자가진단</strong><small>영세 지원금·카드 1,000만 공제·4.5% 대환·퇴직적립 한 번에 합산</small></span></a></li>
             <li><a href="/policy-radar" role="menuitem"><span class="ico-box-sm">${icon('trendUp', 16)}</span><span><strong>정책 · 대출금리 변화 레이더 (과거 vs 현재)</strong><small>바뀐 금리·지원금·세법·최저시급 전후 비교 및 내 매장 영향 계산</small></span></a></li>
             <li><a href="/calendar" role="menuitem"><span class="ico-box-sm">${icon('clock', 16)}</span><span><strong>12개월 세무·자금 달력</strong><small>매달 챙길 부가세·종소세·정책자금 일정</small></span></a></li>
             <li><a href="/tables" role="menuitem"><span class="ico-box-sm">${icon('layers', 16)}</span><span><strong>실수령 · 세금 · 수수료 빠른 숫자 조견표</strong><small>2027 시급·퇴직금 표, 배달 순수익 표, 연매출 세금 표, 권리금 8.8% 표</small></span></a></li>
@@ -157,7 +170,7 @@ function seasonBar() {
 }
 
 function footer(categories) {
-  const year = new Date().getFullYear();
+  const year = yearEndFreeInfo().year;
   return `
 <footer class="footer">
   <div class="footer-inner">
@@ -170,7 +183,7 @@ function footer(categories) {
     <div class="f-col"><h3>기준 자료 · 이용 안내</h3><ul><li><a href="https://www.youtube.com/@BoozaThink" target="_blank" rel="noopener">공식 유튜브 · 부자생각</a></li><li><a href="/facts">사업자 공식 수치 · 산식 팩트북</a></li><li><a href="/datasets">업종별 평균 비용 · 세율 기준표</a></li><li><a href="/partners">공식 제휴 · 스폰서십 안내</a></li><li><a href="/about">서비스 소개 & 데이터 원칙</a></li><li><a href="/privacy-policy">개인정보처리방침</a></li><li><a href="/terms-of-service">이용약관 · 면책고지</a></li><li><a href="/contact">오류 제보 · 일반 문의</a></li></ul></div>
   </div>
   <div class="footer-src">
-    <p><strong>공식 데이터 출처 및 각주</strong> · 소상공인시장진흥공단 · 공정거래위원회 · 국세청 · 고용노동부(현행 및 차기 확정 최저임금 고시 반영) · 한국은행·은행연합회·금융투자협회 공시 지표 · 법제처(상가건물 임대차보호법) · 중소기업중앙회 (최신 검증 기준일 ${facts.VERIFIED_AT} · 100개 핵심 수식 자동 검산 완료)</p>
+    <p><strong>공식 데이터 출처 및 각주</strong> · 소상공인시장진흥공단 · 공정거래위원회 · 국세청 · 고용노동부(현행 및 차기 확정 최저임금 고시 반영) · 한국은행·은행연합회·금융투자협회 공시 지표 · 법제처(상가건물 임대차보호법) · 중소기업중앙회 (최신 검증 기준일 ${facts.VERIFIED_AT} · 120개 이상의 핵심 수식 자동 검산 완료)</p>
     <p class="f-legal">본 플랫폼의 시뮬레이션 결과는 최신 공개 법령·고시 요율에 기반한 참고용 추정치이며 세무·노무·법률·금융 자문이나 대출 승인을 보장하지 않습니다. 중요한 의사결정 전에는 반드시 계약서·공고문 확인 및 전문가 상담을 진행하세요. · <a href="/about">소개</a> · <a href="/privacy-policy">개인정보처리방침</a> · <a href="/terms-of-service">이용약관</a> · <a href="/contact">문의</a></p>
     <p class="f-copy">© ${year} BoozaThink Lab. Crafted with field experience & precision modeling.</p>
   </div>
@@ -267,7 +280,7 @@ ${opts.skipAnalytics ? '' : seasonBar()}
 ${opts.body}
 </main>
 ${footer(categories)}
-<div class="bt-search-backdrop" id="bt-search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bt-search-title">
+<div class="bt-search-backdrop" id="bt-search-modal" hidden role="dialog" aria-modal="true" aria-label="부자생각 통합 검색">
   <div class="bt-search-panel card">
     <div class="bt-search-head">
       ${icon('search', 18)}
@@ -280,10 +293,10 @@ ${footer(categories)}
       <button type="button" class="chip" data-q="지원금 진단">30초 지원금 진단</button>
       <button type="button" class="chip" data-q="폐업 15년">폐업 15년·철거 600만</button>
       <button type="button" class="chip" data-q="프랜차이즈">프랜차이즈 vs 개인</button>
-      <button type="button" class="chip" data-q="부가세">1월 부가세·카드공제</button>
+      <button type="button" class="chip" data-q="부가세">부가세·카드공제</button>
       <button type="button" class="chip" data-q="대환">4.5% 대환대출</button>
     </div>
-    <div class="bt-search-results" id="bt-search-results" role="listbox" aria-id="bt-search-title"></div>
+    <div class="bt-search-results" id="bt-search-results" role="listbox" aria-label="검색 결과 목록"></div>
   </div>
 </div>
 <script src="/js/app.js?v=${ASSET_V}" defer></script>

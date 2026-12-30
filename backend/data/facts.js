@@ -5,17 +5,25 @@
  * - 날짜(시스템 시각)에 따라 연말 전환기 안내 및 2027년 도래 시 기본값 자동 전환을 수행한다.
  */
 
-const VERIFIED_AT = '2026-12-19';
+const VERIFIED_AT = '2026-12-30';
+
+function kstParts(now) {
+  const baseMs = now instanceof Date ? now.getTime() : (typeof now === 'number' ? now : Date.now());
+  const kst = new Date(baseMs + 9 * 3600 * 1000);
+  return {
+    year: kst.getUTCFullYear(),
+    month: kst.getUTCMonth() + 1,
+    day: kst.getUTCDate(),
+    kstMs: kst.getTime()
+  };
+}
 
 function currentYearMode(now) {
-  const d = now || new Date();
-  return d.getFullYear() >= 2027 ? 2027 : 2026;
+  return kstParts(now).year >= 2027 ? 2027 : 2026;
 }
 
 function getSeasonContext(now) {
-  const d = now || new Date();
-  const y = d.getFullYear();
-  const m = d.getMonth() + 1;
+  const { year: y, month: m, day: d } = kstParts(now);
   if (y === 2026 && m >= 11) {
     return {
       badge: '2026 연말결산 · 2027 확정고시 반영',
@@ -23,17 +31,24 @@ function getSeasonContext(now) {
       detail: '현재(2026년 말) 급여·정산에는 2026년 기준이 적용되며, 2027년 1월 1일 근무분부터 최저시급 10,700원(고용노동부 고시 제2026-60호)과 국민연금 10%(사업주 5.0%), 장기요양 13.90%가 적용됩니다. 정책자금은 당해연도 예산 소진 여부를 확인하고 1~2월 상반기 1차 본공고 서류를 미리 준비하세요.'
     };
   }
+  if (y >= 2027 && m === 1 && d <= 25) {
+    return {
+      badge: `${y} 시행 기준 적용 중`,
+      headline: '최저시급 10,700원 시행 · 1월 25일 부가세 확정신고 & 상반기 정책자금 1차 본공고 시즌',
+      detail: '최저시급 10,700원·국민연금 10% 확정 요율이 적용됩니다. 1월 25일까지 직전 과세기간 부가가치세 확정신고·납부 기한이며, 소진공·지역신보 상반기 1차 공고가 순차 오픈됩니다.'
+    };
+  }
   if (y >= 2027 && m <= 2) {
     return {
-      badge: '2027 시행 기준 적용 중',
-      headline: '2027 최저시급 10,700원 시행 · 1월 부가세 확정신고 & 상반기 정책자금 본공고 시즌',
-      detail: '2027년 1월 1일부터 최저시급 10,700원·국민연금 10%가 적용됩니다. 1월 25일까지 직전 과세기간 부가가치세 확정신고 기한이며, 소진공·지역신보·스마트상점 상반기 1차 공고가 순차 오픈됩니다.'
+      badge: `${y} 시행 기준 적용 중`,
+      headline: '상반기 소진공·지역신보 이차보전 본공고 & 면세사업자 현황신고·지급명세서 점검 시즌',
+      detail: '최저시급 10,700원·국민연금 10% 확정 요율이 적용 중이며, 상반기 지자체 이차보전 특례보증 및 스마트상점 기술보급 공고를 선점할 시기입니다.'
     };
   }
   return {
-    badge: `${y} 최신 고시 반영`,
-    headline: `${y}년 공식 수수료·세법·최저임금·정책자금 데이터 기준`,
-    detail: '플랫폼 공시 요율 및 정부 부처 고시 기준 데이터를 바탕으로 시뮬레이션합니다.'
+    badge: `${y} 확정 고시 반영`,
+    headline: `${y}년 공식 수수료·세법·최저임금(2027 고시 10,700원)·정책자금 데이터 기준`,
+    detail: '플랫폼 공시 요율 및 정부 부처 확정 고시 기준 데이터를 바탕으로 시뮬레이션합니다.'
   };
 }
 
@@ -274,7 +289,7 @@ const SOURCES = [
 const FX_FALLBACK = { CNY: 194.5, USD: 1405.0, source: 'BoozaThink 서버 폴백 환율', updated_at_kst: VERIFIED_AT };
 
 module.exports = {
-  VERIFIED_AT, currentYearMode, getSeasonContext,
+  VERIFIED_AT, kstParts, currentYearMode, getSeasonContext,
   DELIVERY_PLANS, MARKETS,
   WAGE, WAGE_BY_YEAR, INSURANCE_EMPLOYER, INSURANCE_BY_YEAR,
   VAT_VALUE_RATES, INCOME_TAX_BRACKETS, YELLOW_UMBRELLA_CAPS, LEASE_REGIONS,

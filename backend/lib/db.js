@@ -334,9 +334,9 @@ async function init() {
   state.projectRef = supaRef || dbRef || null;
 
   if (dbRef === TARGET_PROJECT_REF && await tryPg(dbUrl, dbRef)) return state;
+  if (dbUrl && (!supaRef || !dbRef || dbRef === supaRef) && await tryPg(dbUrl, dbRef || supaRef)) return state;
   if (supaRef === TARGET_PROJECT_REF && await trySupabaseRpc(supaUrl, serviceKey, supaRef)) return state;
   if (supaRef && await trySupabaseRpc(supaUrl, serviceKey, supaRef)) return state;
-  if (dbUrl && (!supaRef || dbRef === supaRef) && await tryPg(dbUrl, dbRef)) return state;
 
   state.connected = false;
   state.driver = 'memory';
@@ -561,7 +561,7 @@ function classifyPageType(p) {
 }
 
 function makeDailySessionHash(ip, ua) {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
   const salt = process.env.JWT_SECRET || 'bt-anon-salt-2026';
   return crypto.createHash('sha256').update(`${day}|${ip || ''}|${ua || ''}|${salt}`).digest('hex').slice(0, 16);
 }
@@ -575,7 +575,8 @@ async function collectEvent(payload, reqMeta) {
   if (!rawPath.startsWith('/') || rawPath.startsWith('/admin') || rawPath.startsWith('/api')) {
     return { ok: true, skipped: 'excluded' };
   }
-  const mode = payload.mode === 'leave' ? 'leave' : (payload.mode === 'action' ? 'action' : 'enter');
+  const isLegacyShare = payload.type === 'share';
+  const mode = payload.mode === 'leave' ? 'leave' : ((payload.mode === 'action' || isLegacyShare) ? 'action' : 'enter');
   const viewId = typeof payload.vid === 'string' && /^[a-zA-Z0-9_-]{8,40}$/.test(payload.vid) ? payload.vid : null;
   const dwell = Math.round(num(payload.dwell, 0, 1800) || 0);
   const scroll = Math.round(num(payload.scroll, 0, 100) || 0);
@@ -586,8 +587,9 @@ async function collectEvent(payload, reqMeta) {
   const refInfo = classifyReferrer(payload.ref, utmSource);
   const refSource = refInfo.source === 'internal' ? 'direct' : refInfo.source;
   const pageType = classifyPageType(rawPath);
-  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'share_summary', 'site_search', 'monetize_click', 'monetize_lead', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
-  const eventName = mode === 'action' && ALLOWED_EVENTS.includes(payload.event) ? payload.event : 'pageview';
+  const ALLOWED_EVENTS = ['pageview', 'copy_link', 'share_summary', 'site_search', 'monetize_click', 'monetize_lead', 'pro_report_waitlist', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'persona_pick', 'save_scenario', 'tool_vote'];
+  const rawEv = isLegacyShare ? (payload.action === 'copy_url' ? 'copy_link' : 'share_summary') : payload.event;
+  const eventName = mode === 'action' && ALLOWED_EVENTS.includes(rawEv) ? rawEv : 'pageview';
   const VALID_PERSONAS = ['first-founder', 'delivery-owner', 'ecommerce-seller', 'growth-borrower', 'unmanned-njob', 'tax-reboot-owner'];
   const effectivePath = (eventName === 'persona_pick' && VALID_PERSONAS.includes(payload.persona))
     ? '/start-guide/persona/' + payload.persona
@@ -643,11 +645,25 @@ async function collectEvent(payload, reqMeta) {
   return { ok: true, storage: 'memory' };
 }
 
+function sanitizeInquiryPageUrl(rawUrl, category) {
+  const s = String(rawUrl || '').trim().slice(0, 300);
+  if (!s) return '';
+  if (category === 'error') return s; // 오류 제보 시에만 재현용 URL 허용
+  try {
+    const base = s.startsWith('http') ? new URL(s) : new URL(s, 'https://boozathink.com');
+    const prof = cleanSlugToken(base.searchParams.get('profile') || '', 40);
+    const cleanPath = (s.startsWith('http') ? base.origin : '') + base.pathname;
+    return (prof ? `${cleanPath}?profile=${prof}` : cleanPath).slice(0, 300);
+  } catch (_) {
+    return s.split('?')[0].slice(0, 300);
+  }
+}
+
 /* ───────── 문의 · 상담 · 계산기 제안 접수 ───────── */
 async function createInquiry(body) {
-  const category = ['error', 'policy', 'partnership', 'monetize-lead', 'funding-consult', 'commercial-unlock', 'tool-request', 'general'].includes(body.category) ? body.category : 'general';
+  const category = ['error', 'policy', 'partnership', 'monetize-lead', 'pro-report', 'funding-consult', 'commercial-unlock', 'tool-request', 'general'].includes(body.category) ? body.category : 'general';
   const email = String(body.email || '').trim().slice(0, 120);
-  const pageUrl = String(body.page_url || '').trim().slice(0, 300);
+  const pageUrl = sanitizeInquiryPageUrl(body.page_url, category);
   const message = String(body.message || '').trim().slice(0, 3000);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: '올바른 회신용 이메일 주소를 입력해 주세요.' };
   if (message.length < 10) return { ok: false, error: '내용을 10자 이상 입력해 주세요.' };
@@ -659,6 +675,17 @@ async function createInquiry(body) {
         [category, email, pageUrl || null, message]
       );
       return { ok: true, storage: 'supabase-pg' };
+    } catch (e) {
+      state.lastError = e.message;
+    }
+  } else if (state.connected && driver === 'supabase-rpc') {
+    try {
+      const sqlEsc = (v) => String(v || '').replace(/'/g, "''");
+      const urlLit = pageUrl ? `'${sqlEsc(pageUrl)}'` : 'NULL';
+      await rpcExecSql(
+        `INSERT INTO public.biz_inquiries (category, email, page_url, message) VALUES ('${sqlEsc(category)}', '${sqlEsc(email)}', ${urlLit}, '${sqlEsc(message)}')`
+      );
+      return { ok: true, storage: 'supabase-rpc' };
     } catch (e) {
       state.lastError = e.message;
     }
@@ -783,7 +810,7 @@ async function getAnalyticsSummary(daysInput) {
   if (state.connected && driver === 'pg') {
     try {
       const interval = `${days} days`;
-      const [kpiQ, dailyQ, pagesQ, srcQ, devQ, calcQ, inqQ, profQ, regQ, capQ, loanQ, utmQ, toolPubQ, toolRevQ] = await Promise.all([
+      const [kpiQ, dailyQ, pagesQ, srcQ, devQ, calcQ, inqQ, inqCntQ, profQ, regQ, capQ, loanQ, utmQ, toolPubQ, toolRevQ] = await Promise.all([
         pool.query(
           `SELECT
              COUNT(*) FILTER (WHERE event_name = 'pageview')::int AS pv,
@@ -843,7 +870,12 @@ async function getAnalyticsSummary(daysInput) {
         pool.query(
           `SELECT id, created_at, category, email, page_url, message
            FROM public.biz_inquiries
-           ORDER BY created_at DESC LIMIT 20`
+           ORDER BY created_at DESC LIMIT 30`
+        ),
+        pool.query(
+          `SELECT category, COUNT(*)::int AS cnt
+           FROM public.biz_inquiries
+           GROUP BY category`
         ),
         pool.query(
           `SELECT meta->>'profile' AS profile, COUNT(*)::int AS cnt
@@ -888,16 +920,20 @@ async function getAnalyticsSummary(daysInput) {
       ]);
       const k = kpiQ.rows[0] || { pv: 0, uv: 0, avg_dwell: 0, avg_scroll: 0, shares: 0, copy_clicks: 0, receipt_downloads: 0 };
       const totalCalcRuns = calcQ.rows.reduce((acc, r) => acc + r.runs, 0);
+      const inquiryCounts = {};
+      inqCntQ.rows.forEach((r) => { inquiryCounts[r.category] = r.cnt; });
+      const totalInqAllTime = Object.values(inquiryCounts).reduce((a, b) => a + b, 0);
       return {
         days,
         storage: 'supabase-pg',
-        kpis: { ...k, calc_runs: totalCalcRuns, inquiries: inqQ.rows.length },
+        kpis: { ...k, calc_runs: totalCalcRuns, inquiries: totalInqAllTime || inqQ.rows.length },
         daily: dailyQ.rows,
         topPages: pagesQ.rows,
         sources: srcQ.rows,
         devices: devQ.rows,
         calculators: calcQ.rows,
         inquiries: inqQ.rows,
+        inquiryCounts,
         customerInsights: {
           topProfiles: profQ.rows,
           regions: regQ.rows,
@@ -913,7 +949,22 @@ async function getAnalyticsSummary(daysInput) {
     }
   }
 
-  // 메모리 폴백 집계
+  // Supabase RPC 또는 메모리 폴백 집계
+  let rpcInquiries = null;
+  let rpcInquiryCounts = null;
+  if (state.connected && driver === 'supabase-rpc') {
+    try {
+      const [rInq, rCnt] = await Promise.all([
+        rpcExecSql(`SELECT id, created_at, category, email, page_url, message FROM public.biz_inquiries ORDER BY created_at DESC LIMIT 30`),
+        rpcExecSql(`SELECT category, COUNT(*)::int AS cnt FROM public.biz_inquiries GROUP BY category`)
+      ]);
+      rpcInquiries = rInq;
+      rpcInquiryCounts = {};
+      rCnt.forEach((r) => { if (r && r.category) rpcInquiryCounts[r.category] = Number(r.cnt) || 0; });
+    } catch (e) {
+      state.lastError = e.message;
+    }
+  }
   const cutoff = Date.now() - days * 86400000;
   const evs = memEvents.filter((e) => e.created_at.getTime() >= cutoff);
   const pvs = evs.filter((e) => e.event_name === 'pageview');
@@ -959,26 +1010,33 @@ async function getAnalyticsSummary(daysInput) {
     if (meta.has_card_loan === 1) hasCardLoan++;
   });
 
+  const SHARE_EVENTS = ['copy_link', 'share_summary', 'download_receipt', 'download_compare_png', 'print_compare_pdf', 'save_scenario'];
+  const RECEIPT_EVENTS = ['download_receipt', 'download_compare_png', 'print_compare_pdf'];
+  const finalInquiries = rpcInquiries || memInquiries.slice(0, 30);
+  const finalInqCounts = rpcInquiryCounts || memInquiries.reduce((acc, it) => { acc[it.category] = (acc[it.category] || 0) + 1; return acc; }, {});
+  const totalInqFallback = Object.values(finalInqCounts).reduce((a, b) => a + b, 0);
+
   return {
     days,
-    storage: 'memory',
+    storage: rpcInquiries ? 'supabase-rpc' : 'memory',
     kpis: {
       pv: pvs.length,
       uv: uvs,
       avg_dwell: avgDwell,
       avg_scroll: avgScroll,
-      shares: evs.filter((e) => e.event_name !== 'pageview').length,
+      shares: evs.filter((e) => SHARE_EVENTS.includes(e.event_name)).length,
       copy_clicks: evs.filter((e) => e.event_name === 'copy_link').length,
-      receipt_downloads: evs.filter((e) => e.event_name === 'download_receipt').length,
+      receipt_downloads: evs.filter((e) => RECEIPT_EVENTS.includes(e.event_name)).length,
       calc_runs: calcList.reduce((a, b) => a + b.runs, 0),
-      inquiries: memInquiries.length
+      inquiries: totalInqFallback || finalInquiries.length
     },
     daily: [],
     topPages,
     sources: Object.entries(srcMap).map(([ref_source, cnt]) => ({ ref_source, cnt })),
     devices: Object.entries(devMap).map(([device, cnt]) => ({ device, cnt })),
     calculators: calcList,
-    inquiries: memInquiries.slice(0, 20),
+    inquiries: finalInquiries,
+    inquiryCounts: finalInqCounts,
     customerInsights: {
       topProfiles: Object.entries(profCounts).map(([profile, cnt]) => ({ profile, cnt })).sort((a, b) => b.cnt - a.cnt).slice(0, 10),
       regions: Object.entries(regCounts).map(([region, cnt]) => ({ region, cnt })).sort((a, b) => b.cnt - a.cnt),

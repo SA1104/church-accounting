@@ -436,7 +436,33 @@ function startupMasterView(q) {
         <button type="button" class="btn btn-ghost" data-action="reset">초기화</button>
         <span class="toast" role="status" aria-live="polite" data-toast></span>
       </div>
-      ${monetizeSlot.renderCalcMonetizeBlock('startup-master')}
+      <div class="card monetize-card" id="bt-pro-report-box" data-pro-track="startup-15p-pdf">
+        <div class="monetize-top">
+          <span class="pill">2027 Pro 트랙 · 제출용 15p 리포트</span>
+          <span class="monetize-tag">${icon('shield', 13)} 웹 시뮬레이션은 상시 무료</span>
+        </div>
+        <h3 class="monetize-h">은행 · 소진공 정책자금 상담 및 동업·가맹 검토용 〈15페이지 정밀 손익·상환 사업계획 리포트 PDF〉 (정식가 19,000원)</h3>
+        <p class="monetize-p">화면에서 이용하시는 12개월 손익 계산과 영수증·비교표 이미지 저장은 2027년에도 100% 무료로 제공됩니다. 금융기관·보증재단 대면 상담이나 동업 계약서 첨부용 인쇄본 패키지(① 36개월 매출 ±20% 민감도 시나리오 표 ② 정책·보증 대출 거치·원리금 상환 스케줄 및 DSCR 판독표 ③ 업종별 초기 시설·부가세 환급·임대차 특약 점검표) 안내를 원하시면 대기 명단에 등록해 두세요.</p>
+        <div class="pro-perk-row">
+          <span>✓ 결제 정보 입력 없음 (안내 시 이메일 발송)</span>
+          <span>✓ 선택한 업종 기준 자동 반영 (개별 재무값 비저장)</span>
+          <span>✓ 광고 스팸 없이 리포트 안내만 발송</span>
+        </div>
+        <form class="monetize-lead-form" data-pro-report-form novalidate>
+          <div class="monetize-form-row">
+            <input type="text" name="memo" required placeholder="제출 용도 · 희망 업종 (예: 소진공 상담용 / 저가커피 15평)" class="admin-input" aria-label="리포트 제출 용도 및 희망 업종">
+            <input type="email" name="email" required placeholder="안내받을 이메일 주소" class="admin-input" aria-label="안내받을 이메일 주소">
+            <input type="text" name="website" style="display:none" tabindex="-1" autocomplete="off">
+          </div>
+          <label class="pro-consent-lbl">
+            <input type="checkbox" name="consent" required>
+            <span>리포트 발간·안내 발송을 위한 이메일 수집에 동의합니다 (<a href="/privacy-policy" target="_blank" rel="noopener">개인정보처리방침</a>)</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">제출용 리포트 안내 · 대기 등록</button>
+          <span class="toast" data-pro-report-toast role="status" aria-live="polite"></span>
+        </form>
+      </div>
+      ${monetizeSlot.renderCalcAdSlotOnly()}
     </div>
   </section>
 
@@ -493,7 +519,8 @@ function startupMasterView(q) {
     {
       '@context': 'https://schema.org', '@type': 'WebApplication', name: calc.name, url: abs('/calculators/startup-master'),
       applicationCategory: 'BusinessApplication', operatingSystem: 'Any (Web browser)', inLanguage: 'ko-KR', description: calc.desc,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url }
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW', description: '웹 창업 손익 시뮬레이션 및 영수증 이미지 저장 상시 무료' }, publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url }
     },
     breadcrumbLd(crumbs),
     faqLd(faq)

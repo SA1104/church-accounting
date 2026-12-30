@@ -217,25 +217,79 @@
       navigator.share({ title: title, text: text, url: url }).catch(function () {});
       return;
     }
-    var payload = mode === 'url' ? url : text;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(payload).then(function () {
-        notify(mode === 'url' ? '페이지 링크가 복사되었습니다!' : '카톡·단톡방에 붙여넣을 핵심 요약과 링크가 복사되었습니다!');
-      });
-    } else {
+    function fallbackCopy(str, doneMsg) {
       var ta = document.createElement('textarea');
-      ta.value = payload;
+      ta.value = str;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); notify('복사되었습니다!'); } catch (_) {}
+      try { document.execCommand('copy'); notify(doneMsg || '복사되었습니다!'); } catch (_) {}
       document.body.removeChild(ta);
+    }
+    var payload = mode === 'url' ? url : text;
+    var okMsg = mode === 'url' ? '페이지 링크가 복사되었습니다!' : '카톡·단톡방에 붙여넣을 핵심 요약과 링크가 복사되었습니다!';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        notify(okMsg);
+      }).catch(function () {
+        fallbackCopy(payload, okMsg);
+      });
+    } else {
+      fallbackCopy(payload, okMsg);
     }
   });
 
-  // ── Monetization Affiliate Click & Pre-Demand Lead Form Handler ──
+  function cleanLeadPageUrl() {
+    try {
+      var u = new URL(window.location.href);
+      var prof = u.searchParams.get('profile');
+      var safeProf = (prof && /^[a-zA-Z0-9_-]{1,40}$/.test(prof)) ? '?profile=' + prof : '';
+      return u.origin + u.pathname + safeProf;
+    } catch (_) {
+      return window.location.pathname || '/';
+    }
+  }
+
+  function isValidEmail(s) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || '').trim());
+  }
+
   document.addEventListener('click', function (e) {
+    var ckBtn = e.target.closest('[data-checkup-share]');
+    if (ckBtn) {
+      var txt = ckBtn.getAttribute('data-checkup-share') || '';
+      var ckToast = ckBtn.parentElement && ckBtn.parentElement.querySelector('[data-checkup-toast]');
+      function notifyCk(m) {
+        if (!ckToast) return;
+        ckToast.textContent = m;
+        setTimeout(function () { ckToast.textContent = ''; }, 3000);
+      }
+      if (window.BTTrack) window.BTTrack('share_summary');
+      if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+        navigator.share({ title: '부자생각 30초 매장 진단표', text: txt }).catch(function () {});
+        return;
+      }
+      function fallbackCkCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); notifyCk('✔ 카톡·단톡방 공유용 진단 요약이 복사되었습니다!'); } catch (_) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          notifyCk('✔ 카톡·단톡방 공유용 진단 요약이 복사되었습니다!');
+        }).catch(fallbackCkCopy);
+      } else {
+        fallbackCkCopy();
+      }
+      return;
+    }
+
     var mClick = e.target.closest('[data-monetize-click]');
     if (mClick && window.BTTrack) {
       window.BTTrack('monetize_click');
@@ -259,6 +313,10 @@
       if (toast) toast.textContent = '지역·업종·필요 조건을 간단히 적어 주세요.';
       return;
     }
+    if (!isValidEmail(email)) {
+      if (toast) toast.textContent = '올바른 이메일 주소를 입력해 주세요.';
+      return;
+    }
     if (btn) btn.disabled = true;
     if (toast) toast.textContent = '신청 접수 중...';
     fetch('/api/biz/contact', {
@@ -267,7 +325,7 @@
       body: JSON.stringify({
         category: 'monetize-lead',
         email: email,
-        page_url: window.location.href,
+        page_url: cleanLeadPageUrl(),
         website: hpEl ? hpEl.value : '',
         message: '[' + trackId + ' · ' + trackTitle + '] ' + memo
       })
@@ -277,6 +335,59 @@
         if (window.BTTrack) window.BTTrack('monetize_lead');
         if (toast) toast.textContent = '정상 접수되었습니다! 검증된 조건·안내 자료가 준비되는 즉시 이메일로 전달해 드립니다.';
         mf.reset();
+      } else {
+        if (toast) toast.textContent = (d && d.error) ? d.error : '이메일 주소를 정확히 입력해 주세요.';
+      }
+    }).catch(function () {
+      if (btn) btn.disabled = false;
+      if (toast) toast.textContent = '일시적인 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+    });
+  });
+
+  document.addEventListener('submit', function (e) {
+    var pf = e.target.closest('[data-pro-report-form]');
+    if (!pf) return;
+    e.preventDefault();
+    var memoEl = pf.querySelector('input[name="memo"]');
+    var emailEl = pf.querySelector('input[name="email"]');
+    var consentEl = pf.querySelector('input[name="consent"]');
+    var hpEl = pf.querySelector('input[name="website"]');
+    var btn = pf.querySelector('button[type="submit"]');
+    var toast = pf.querySelector('[data-pro-report-toast]');
+    var memo = (memoEl && memoEl.value || '').trim();
+    var email = (emailEl && emailEl.value || '').trim();
+    if (memo.length < 3) {
+      if (toast) toast.textContent = '리포트 제출 용도나 희망 업종을 간단히 적어 주세요.';
+      return;
+    }
+    if (!isValidEmail(email)) {
+      if (toast) toast.textContent = '안내를 받으실 이메일 주소를 정확히 입력해 주세요.';
+      return;
+    }
+    if (consentEl && !consentEl.checked) {
+      if (toast) toast.textContent = '이메일 안내 발송을 위한 개인정보 수집 동의에 체크해 주세요.';
+      return;
+    }
+    var profBanner = document.querySelector('[data-sel-prof-name]');
+    var profTxt = profBanner ? String(profBanner.textContent || '').replace(/^선택된 업종:\s*/, '').trim() : '창업통합';
+    if (btn) btn.disabled = true;
+    if (toast) toast.textContent = '대기 명단 등록 중...';
+    fetch('/api/biz/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: 'pro-report',
+        email: email,
+        page_url: cleanLeadPageUrl(),
+        website: hpEl ? hpEl.value : '',
+        message: '[Pro 15p 사업계획 PDF 대기신청 · ' + profTxt + '] ' + memo
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (btn) btn.disabled = false;
+      if (d && d.ok) {
+        if (window.BTTrack) window.BTTrack('pro_report_waitlist');
+        if (toast) toast.textContent = '대기 명단에 정상 등록되었습니다! 15p 제출용 리포트 PDF 안내 시 이메일로 우선 연락드리겠습니다.';
+        pf.reset();
       } else {
         if (toast) toast.textContent = (d && d.error) ? d.error : '이메일 주소를 정확히 입력해 주세요.';
       }

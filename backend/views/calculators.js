@@ -337,8 +337,11 @@ ${range('srate', '국비 지원율', 50, 80, 5, s.srate, '%', '일반 50~70%, �
 /* ───────────────────────── 4. 인건비 & 무인화 ───────────────────────── */
 function labor(q, ctx) {
   const defYear = String(facts.currentYearMode());
+  const is2027Now = facts.currentYearMode() >= 2027;
   const year = qs(q, 'year', ['2026', '2027'], defYear);
   const defWage = year === '2027' ? 10700 : 10320;
+  const lbl26 = is2027Now ? '2026 종전 고시 (10,320원)' : '2026 현행 고시 (10,320원)';
+  const lbl27 = is2027Now ? '2027 현행 고시 (10,700원)' : '2027 확정 고시 (10,700원)';
   const calc = { ...CALCULATORS.find((c) => c.slug === 'labor-automation'), lead: '최신 최저임금 및 4대보험 사업주 요율을 기준으로 알바 주당 근무시간이 15시간을 넘는 순간 발생하는 주휴수당·4대보험 인건비 절벽을 실측하고, 테이블오더·키오스크 도입 시 몇 개월 만에 원금을 회수하는지 계산합니다.' };
   const s = {
     year: Number(year), wage: qv(q, 'wage', defWage), hours: qv(q, 'hours', 20), staff: qv(q, 'staff', 2), ins: q.ins === '0' ? 0 : 1, cut: qv(q, 'cut', 14.5), devices: qv(q, 'devices', 4),
@@ -347,10 +350,10 @@ function labor(q, ctx) {
   const r = E.labor(s);
   const form = `
 <fieldset><legend>1. 급여 기준 & 알바 근무 조건</legend>
-${seg('year', '고시 기준 선택 (하단 각주 참조)', [['2026', '현행 고시 (10,320원)'], ['2027', '차기 확정 고시 (10,700원)']], String(s.year))}
-<p class="plan-note" data-year-note>${s.year === 2027 ? '고용노동부 고시 제2026-60호(2027.1.1 시행 확정분): 최저시급 10,700원, 국민연금 10%(사업주 5.0%), 장기요양 13.90% → 사업주 4대보험 약 11.15%' : '현행 적용분: 최저시급 10,320원, 국민연금 9.5%(사업주 4.75%), 건강보험 7.19% → 사업주 4대보험 약 10.87%'}</p>
+${seg('year', '고시 기준 선택 (하단 각주 참조)', [['2026', lbl26], ['2027', lbl27]], String(s.year))}
+<p class="plan-note" data-year-note>${s.year === 2027 ? '고용노동부 고시 제2026-60호(2027.1.1 시행): 최저시급 10,700원, 국민연금 10%(사업주 5.0%), 장기요양 13.90% → 사업주 4대보험 약 11.15%' : '2026년 기준: 최저시급 10,320원, 국민연금 9.5%(사업주 4.75%), 건강보험 7.19% → 사업주 4대보험 약 10.87%'}</p>
 ${range('wage', '적용 시급', 10320, 22000, 10, s.wage, '원')}
-<div class="preset-row"><button type="button" class="chip" data-preset="wage:10320">현행 최저 10,320원</button><button type="button" class="chip" data-preset="wage:10700">차기 확정 10,700원</button><button type="button" class="chip" data-preset="wage:12000">12,000원</button></div>
+<div class="preset-row"><button type="button" class="chip" data-preset="wage:10320">2026 최저 10,320원</button><button type="button" class="chip" data-preset="wage:10700">2027 최저 10,700원</button><button type="button" class="chip" data-preset="wage:12000">12,000원</button></div>
 ${range('hours', '알바 1인 주당 근무시간 (현재)', 1, 40, 0.5, s.hours, '시간')}
 ${range('staff', '알바 인원수', 1, 20, 1, s.staff, '명')}
 ${toggle('ins', '4대보험 사업주 부담분 반영', s.ins === 1, '주 15시간↑ 약 10.87~11.15%')}
@@ -370,8 +373,8 @@ ${range('subsidy', '스마트상점 국비 지원율 (구매 시)', 0, 80, 5, s.
   <p class="rh-value tnum">${o('payback', r.payback == null ? '회수 불가' : r.mode === 'rent' ? '즉시 (렌탈)' : fmt(r.payback, 1) + '개월')}</p>
   <p class="rh-sub">3년 누적 순절감 <strong class="tnum">${o('save36', won(r.save36))}</strong> · ${o('yearBadge', s.year + '년 고시 기준')}</p>
 </div>
-<div class="card killer"><h2 class="card-h">차기 최저임금·국민연금 인상 시 추가 인건비 영향</h2>
-<p class="killer-text">현재 근무시간(${o('curHoursTxt', s.hours + '시간')} × ${o('staffTxt', s.staff + '명')})을 유지할 경우 차기 확정 고시(시급 10,700원 · 연금 10%) 시행 시 매장 인건비가 <strong>월 <span class="tnum">${o('hikeMonthly', '+' + won(r.hike2027Monthly))}</span> (연간 <span class="tnum">${o('hikeAnnual', '+' + won(r.hike2027Annual))}</span>)</strong> 추가 상승합니다.</p></div>
+<div class="card killer"><h2 class="card-h">2026 → 2027 최저임금·국민연금 인상분 인건비 격차</h2>
+<p class="killer-text">현재 근무시간(${o('curHoursTxt', s.hours + '시간')} × ${o('staffTxt', s.staff + '명')}) 기준 2026년(10,320원) 대비 2027년 확정 고시(시급 10,700원 · 연금 10%) 적용 시 매장 인건비가 <strong>월 <span class="tnum">${o('hikeMonthly', '+' + won(r.hike2027Monthly))}</span> (연간 <span class="tnum">${o('hikeAnnual', '+' + won(r.hike2027Annual))}</span>)</strong> 증가합니다.</p></div>
 <div class="card"><h2 class="card-h">주 14.5시간 vs 15시간 인건비 절벽 (1인 월)</h2>
 <div class="kpi-grid tnum"><div><span>주 14.5시간</span><strong>${o('c145', won(r.cliff.at145.total))}</strong></div><div><span>주 15시간</span><strong>${o('c15', won(r.cliff.at15.total))}</strong></div><div class="hl"><span>단 0.5시간 차이의 월 절벽</span><strong>${o('jump', '+' + won(r.cliff.jump))}</strong></div><div><span>증가율</span><strong>${o('jumpPct', '+' + pct(r.cliff.jumpPct))}</strong></div></div>
 <div class="chart" data-chart="cliff" role="img" aria-label="주당 근무시간별 1인 월 인건비 곡선"></div></div>
@@ -381,7 +384,7 @@ ${range('subsidy', '스마트상점 국비 지원율 (구매 시)', 0, 80, 5, s.
   const guide = `
 <h2>주 15시간 인건비 절벽 & 고시 요율 비교표</h2>
 <div class="formula">주휴수당(주) = (1주 소정근로시간 ÷ 40) × 8시간 × 시급 · 1인 월 인건비 = (시급 × 주 시간 + 주휴수당) × 4.345주 × (1 + 사업주 4대보험률)</div>
-<table><thead><tr><th>주 근무시간</th><th>현행 기준 월 총인건비 (10,320원)</th><th>차기 확정 고시 월 총인건비 (10,700원)</th><th>1인당 월 증가액</th></tr></thead><tbody>
+<table><thead><tr><th>주 근무시간</th><th>2026년 기준 월 총인건비 (10,320원)</th><th>2027년 고시 월 총인건비 (10,700원)</th><th>1인당 월 증가액</th></tr></thead><tbody>
 ${[10, 14.5, 15, 20, 30, 40].map((h) => {
   const m26 = E.staffMonthly(10320, h, true, 2026);
   const m27 = E.staffMonthly(10700, h, true, 2027);
@@ -770,7 +773,7 @@ function severance(q, ctx) {
 
   const form = `
 <fieldset><legend>1. 시급 연도 · 근로시간 · 재직 기간</legend>
-${seg('year', '적용 최저임금 · 4대보험 기준 연도', [['2027', '2027 확정 (시급 10,700원)'], ['2026', '2026 현행 (시급 10,320원)']], String(s.year))}
+${seg('year', '적용 최저임금 · 4대보험 기준 연도', [['2027', facts.currentYearMode() >= 2027 ? '2027 현행 (시급 10,700원)' : '2027 확정 (시급 10,700원)'], ['2026', facts.currentYearMode() >= 2027 ? '2026 종전 (시급 10,320원)' : '2026 현행 (시급 10,320원)']], String(s.year))}
 ${range('wage', '약정 시급', 9860, 30000, 10, s.wage, '원', '2027 최저 10,700원')}
 ${range('hours', '1주 소정근로시간 (4주 평균)', 5, 48, 0.5, s.hours, '시간', '주 15h 이상 퇴직금 발생')}
 ${range('months', '계속근로 개월 수', 3, 48, 1, s.months, '개월', '12개월 이상 퇴직금 발생')}
@@ -865,7 +868,7 @@ function index() {
   </ol>
 </section>
 ${faqHtml(faq)}
-<aside class="trust-box"><h2>수식 검증 원칙 및 면책 안내</h2><p>모든 시뮬레이터는 국세청·고용노동부·중소벤처기업부·법제처 공식 고시 요율(검증일 <strong>${facts.VERIFIED_AT}</strong>)을 반영하며 110개 이상 자동 검산 테스트를 통과한 산식으로 동작합니다. 산출된 수치는 의사결정을 돕기 위한 참고용 모의 추정치이며 개별 세무·노무·법률·금융 자문을 대체하지 않습니다.</p></aside>
+<aside class="trust-box"><h2>수식 검증 원칙 및 면책 안내</h2><p>모든 시뮬레이터는 국세청·고용노동부·중소벤처기업부·법제처 공식 고시 요율(검증일 <strong>${facts.VERIFIED_AT}</strong>)을 반영하며 120개 이상의 자동 검산 테스트를 통과한 산식으로 동작합니다. 산출된 수치는 의사결정을 돕기 위한 참고용 모의 추정치이며 개별 세무·노무·법률·금융 자문을 대체하지 않습니다.</p></aside>
 </div>`;
   return { body, jsonld: [breadcrumbLd(crumbs), { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: abs('/calculators/' + c.slug), name: c.name })) }, faqLd(faq)] };
 }

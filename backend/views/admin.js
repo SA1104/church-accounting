@@ -44,6 +44,18 @@ const CAP_BAND_LABELS = {
 
 const PROFILE_NAME_MAP = Object.fromEntries(STARTUP_PROFILES.map((p) => [p.id, p.name]));
 
+const INQUIRY_CATEGORY_LABELS = {
+  'pro-report': '★ Pro 15p 리포트 대기신청',
+  'monetize-lead': '사장님 견적·안내 리드',
+  partnership: 'B2B 제휴·위젯 문의',
+  'funding-consult': '자금·대출 상담',
+  'commercial-unlock': '상권 리포트 신청',
+  'tool-request': '차기 계산기 제안',
+  error: '수식·데이터 오류 제보',
+  policy: '정책 업데이트 제보',
+  general: '일반 문의'
+};
+
 function fmtDuration(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
   if (s < 60) return s + '초';
@@ -133,7 +145,7 @@ function loginView(errMsg) {
 }
 
 function dashboardView(data, ctx, envStatus) {
-  const { days, kpis, daily, topPages, sources, devices, calculators, inquiries, customerInsights, storage } = data;
+  const { days, kpis, daily, topPages, sources, devices, calculators, inquiries, inquiryCounts, customerInsights, storage } = data;
   const ci = customerInsights || { topProfiles: [], regions: [], capitalBands: [], loanSummary: { total_meta: 0, need_loan: 0, has_existing_loan: 0, has_card_loan: 0 }, utmCampaigns: [], topToolVotes: [], customToolIdeas: [] };
   const ls = ci.loanSummary || { total_meta: 0, need_loan: 0, has_existing_loan: 0, has_card_loan: 0 };
   const maxDailyPv = Math.max(1, ...daily.map((d) => d.pv));
@@ -154,8 +166,10 @@ function dashboardView(data, ctx, envStatus) {
   const monSnap = readMonitorSnapshot();
   const mkt = rates.getMarketRatesSummary();
   const mCfg = envStatus.monetizeCfg || parseMonetizeConfig('');
-  const monetizeLeads = (inquiries || []).filter((q) => q.category === 'monetize-lead');
-  const partnerProposals = (inquiries || []).filter((q) => q.category === 'partnership');
+  const ic = inquiryCounts || {};
+  const proReportCount = ic['pro-report'] != null ? ic['pro-report'] : (inquiries || []).filter((q) => q.category === 'pro-report').length;
+  const monetizeLeadCount = ic['monetize-lead'] != null ? ic['monetize-lead'] : (inquiries || []).filter((q) => q.category === 'monetize-lead').length;
+  const partnerProposalCount = ic.partnership != null ? ic.partnership : (inquiries || []).filter((q) => q.category === 'partnership').length;
 
   return `
 <div class="container admin-wrap">
@@ -193,7 +207,8 @@ function dashboardView(data, ctx, envStatus) {
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <span class="pill tnum">사장님 견적·안내 리드 ${monetizeLeads.length}건 · B2B 입점문의 ${partnerProposals.length}건</span>
+        <span class="pill tnum" style="background:#dcfce7;color:#166534;font-weight:800">★ Pro 15p 리포트 대기 ${proReportCount}건</span>
+        <span class="pill tnum">사장님 견적·안내 리드 ${monetizeLeadCount}건 · B2B 입점문의 ${partnerProposalCount}건</span>
         <a class="btn btn-sm" href="/partners" target="_blank">공식 제휴 미디어킷(/partners) 보기 ↗</a>
       </div>
     </div>
@@ -205,7 +220,7 @@ function dashboardView(data, ctx, envStatus) {
       </div>
       <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
         <strong style="display:block;color:#2563eb;margin-bottom:4px">2단계 (애드센스 승인 메일 받은 날)</strong>
-        애드센스에서 디스플레이 광고 단위 2개를 만들어 아래 <strong>[슬롯 번호]</strong> 칸에 붙여넣으면 9대 계산기 영수증 하단과 27편 바이블에 고단가 금융·세무 광고가 즉시 송출됩니다.
+        애드센스에서 디스플레이 광고 단위 2개를 만들어 아래 <strong>[슬롯 번호]</strong> 칸에 붙여넣으면 10대 계산기 영수증 하단과 실전 바이블에 고단가 금융·세무 광고가 즉시 송출됩니다.
       </div>
       <div style="padding:12px 14px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);font-size:13px">
         <strong style="display:block;color:#d97706;margin-bottom:4px">3단계 (업체 계약 전 수요부터 확인)</strong>
@@ -390,7 +405,7 @@ function dashboardView(data, ctx, envStatus) {
       <div class="hl"><span>신규 창업·운전자금 대출 필요층</span><strong>${ls.need_loan.toLocaleString('ko-KR')}건 (${needLoanPct}%)</strong></div>
       <div><span>기존 대출 보유 사업자·예비창업자</span><strong>${ls.has_existing_loan.toLocaleString('ko-KR')}건 (${hasExLoanPct}%)</strong></div>
       <div><span>카드론·2금융 보유 (대환 시급층)</span><strong>${ls.has_card_loan.toLocaleString('ko-KR')}건</strong></div>
-      <div><span>직접 접수된 상담·리포트·제안</span><strong>${inquiries.length.toLocaleString('ko-KR')}건</strong></div>
+      <div><span>직접 접수된 상담·리포트·제안 (누적)</span><strong>${kpis.inquiries.toLocaleString('ko-KR')}건</strong></div>
     </div>
 
     <div class="admin-two">
@@ -484,12 +499,16 @@ function dashboardView(data, ctx, envStatus) {
     </section>
 
     <section class="card admin-sec">
-      <h2 class="card-h">최근 자금상담 · 상권리포트 · 계산기제안 · 제보 접수함 (${inquiries.length}건)</h2>
-      ${inquiries.length === 0 ? '<p class="note">/funding · /commercial-area · /requests · /contact 폼으로 접수된 내역이 여기에 표시됩니다.</p>' : `<ul class="inq-list">${inquiries.map((q) => `<li>
-        <div class="inq-meta"><span class="pill">${esc(q.category)}</span><strong>${esc(q.email)}</strong><small>${esc(String(q.created_at).slice(0, 16).replace('T', ' '))}</small></div>
+      <h2 class="card-h">최근 Pro 리포트 대기 · 자금상담 · 제휴 · 제보 접수함 (최근 ${inquiries.length}건 / 누적 ${kpis.inquiries}건)</h2>
+      ${inquiries.length === 0 ? '<p class="note">/calculators/startup-master(Pro 리포트 대기) · /partners · /funding · /requests · /contact 폼으로 접수된 내역이 여기에 실시간 적재됩니다.</p>' : `<ul class="inq-list">${inquiries.map((q) => {
+        const isPro = q.category === 'pro-report';
+        const pillStyle = isPro ? ' style="background:#dcfce7;color:#166534;font-weight:800"' : '';
+        return `<li>
+        <div class="inq-meta"><span class="pill"${pillStyle}>${esc(INQUIRY_CATEGORY_LABELS[q.category] || q.category)}</span><strong>${esc(q.email)}</strong><small>${esc(String(q.created_at).slice(0, 16).replace('T', ' '))}</small></div>
         ${q.page_url ? `<p class="inq-url">경로: ${esc(q.page_url)}</p>` : ''}
         <p class="inq-msg">${esc(q.message)}</p>
-      </li>`).join('')}</ul>`}
+      </li>`;
+      }).join('')}</ul>`}
     </section>
   </div>
 

@@ -156,8 +156,9 @@ const MONTHLY_SURVIVAL_CALENDAR = [
 ];
 
 function getCurrentAndNextMonth(nowDate) {
-  const d = nowDate || new Date();
-  const curM = d.getMonth() + 1; // 1..12
+  const baseMs = nowDate instanceof Date ? nowDate.getTime() : (typeof nowDate === 'number' ? nowDate : Date.now());
+  const kst = new Date(baseMs + 9 * 3600 * 1000);
+  const curM = kst.getUTCMonth() + 1; // 1..12 (KST 기준)
   const nextM = curM === 12 ? 1 : curM + 1;
   return {
     current: MONTHLY_SURVIVAL_CALENDAR.find((x) => x.month === curM) || MONTHLY_SURVIVAL_CALENDAR[0],

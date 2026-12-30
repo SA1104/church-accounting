@@ -16,7 +16,11 @@ function qn(q, k, def) {
   return Number.isFinite(v) ? v : def;
 }
 
-function evalCheckup(q) {
+function evalCheckup(q, now) {
+  const { year: kstYear, month: kstMonth, day: kstDay } = facts.kstParts(now);
+  const is2027 = kstYear >= 2027;
+  const voucherUseOpen = kstYear === 2027 && (kstMonth < 2 || (kstMonth === 2 && kstDay <= 26));
+
   const biz = ['food', 'cafe', 'seller', 'retail', 'service'].includes(q.biz) ? q.biz : 'food';
   const salesMan = clamp(Math.round(qn(q, 'sales', 9600)), 1000, 150000); // 연매출(만원)
   const isNew6m = String(q.new6m) === '1' ? 1 : 0;
@@ -29,25 +33,43 @@ function evalCheckup(q) {
   const salesKRW = salesMan * 10000;
   const items = [];
 
-  // 1. 12월 31일 마감 소상공인 경영안정 바우처(25만) + 영세 배달·택배비(30만)
+  // 1. (~2026.12.31) 경영안정 바우처 25만 + 배달·택배비 30만 / (2027.1.1~) 영세 배달·택배비 30만 & 2027 상반기 정책자금 본공고 자동 전환
   const under104m = salesKRW > 0 && salesKRW < 104000000;
   const hasDelivOrParcel = ['food', 'cafe', 'seller', 'retail'].includes(biz);
-  const voucherAmt = under104m ? 250000 : 0;
+  const voucherAmt = (!is2027 && under104m) ? 250000 : 0;
   const parcelAmt = (under104m && hasDelivOrParcel) ? 300000 : 0;
-  items.push({
-    id: 'voucher-parcel',
-    urgent: '12.31 마감',
-    eligible: under104m,
-    amountKRW: voucherAmt + parcelAmt,
-    title: '소상공인 경영안정 바우처(25만) + 영세 배달·택배비 지원(30만)',
-    desc: under104m
-      ? `연매출 1억 400만 원 미만 대상입니다! 12월 31일 전 〈소상공인24〉 신청 시 공과금·4대보험 카드 바우처 25만 원(내년 2.26 사용)${parcelAmt > 0 ? '과 배달·택배비 30만 원' : ''}을 즉시 확보합니다.`
-      : '연매출 1억 400만 원 이상 매장은 영세 바우처 대상에서 제외되며, 아래 카드 세액공제·대환·절세 항목에서 훨씬 큰 금액을 아낄 수 있습니다.',
-    href: '/policy-radar#biz-stability-voucher-250k-deadline',
-    cta: '12월 수정공고 기준 보기'
-  });
+  if (!is2027) {
+    items.push({
+      id: 'voucher-parcel',
+      urgent: '12.31 신청 마감',
+      eligible: under104m,
+      amountKRW: voucherAmt + parcelAmt,
+      title: '소상공인 경영안정 바우처(25만) + 영세 배달·택배비 지원(30만)',
+      desc: under104m
+        ? `연매출 1억 400만 원 미만 대상입니다! 12월 31일 전 〈소상공인24〉 신청 시 공과금·4대보험 카드 바우처 25만 원(2027.2.26까지 사용)${parcelAmt > 0 ? '과 배달·택배비 30만 원' : ''}을 즉시 확보합니다.`
+        : '연매출 1억 400만 원 이상 매장은 영세 바우처 대상에서 제외되며, 아래 카드 세액공제·대환·절세 항목에서 훨씬 큰 금액을 아낄 수 있습니다.',
+      href: '/policy-radar#biz-stability-voucher-250k-deadline',
+      cta: '12월 마감 공고 기준 보기'
+    });
+  } else {
+    const elig2027 = under104m && hasDelivOrParcel;
+    items.push({
+      id: 'voucher-parcel',
+      urgent: voucherUseOpen ? '상시 접수 · 기발급 바우처 2.26 사용' : `${kstYear} 영세 배달·택배 지원`,
+      eligible: elig2027,
+      amountKRW: parcelAmt,
+      title: '영세 소상공인 배달 · 택배비 지원(최대 30만 원) & 상반기 정책자금 점검',
+      desc: elig2027
+        ? `연매출 1억 400만 원 미만 영세 배달·택배비 지원(최대 30만 원) 대상입니다! 〈소상공인24〉 신속·확인지급 신청 여부를 점검하세요.${voucherUseOpen ? ' (※ 작년에 발급받은 경영안정 바우처 25만 원 포인트는 2027년 2월 26일 결제분까지 사용해야 소멸되지 않습니다.)' : ''}`
+        : (under104m
+          ? `직전 연매출 1억 400만 원 미만 구간입니다. 배달·택배 발송 실적이 있다면 최대 30만 원 지원 대상이며, 일반 서비스업은 2027 소진공 정책자금(4.55조)·이차보전 공고를 먼저 확인하세요.${voucherUseOpen ? ' (※ 기발급 2026 경영안정 바우처는 2.26까지 사용 필수)' : ''}`
+          : '연매출 1억 400만 원 이상 매장은 영세 배달비 지원 대상에서 제외되며, 아래 카드 세액공제(최대 1,000만)·4.5% 대환·노란우산 항목에서 훨씬 큰 금액을 아낄 수 있습니다.'),
+      href: '/policy-radar#small-biz-delivery-subsidy-300k',
+      cta: '지원 기준 · 2027 정책자금 보기'
+    });
+  }
 
-  // 2. 1월 25일 부가세 확정신고: 신용카드 세액공제(1.3%·1,000만 한도) + 음식점 의제매입(9/109)
+  // 2. 부가세 확정신고: 신용카드 세액공제(1.3%·1,000만 한도) + 음식점 의제매입(9/109)
   const supplyKRW = Math.round(salesKRW / 1.1);
   const cardEligible = biz !== 'seller_b2b' && supplyKRW <= 1000000000;
   const cardRatio = biz === 'seller' ? 0.92 : 0.94;
@@ -56,15 +78,16 @@ function evalCheckup(q) {
   const deemedRate = salesKRW <= 400000000 ? (9 / 109) : (8 / 108);
   const deemedCreditKRW = (biz === 'food' || biz === 'cafe') ? Math.round(exemptFoodBuyKRW * deemedRate) : 0;
   const vatShieldKRW = cardCreditKRW + deemedCreditKRW;
+  const vatUrgentBadge = kstMonth === 1 ? '1.25 부가세 확정신고' : (kstMonth === 7 ? '7.25 부가세 확정신고' : '1월·7월 부가세 신고');
   items.push({
     id: 'jan-vat-shield',
-    urgent: '1.25 부가세 신고',
+    urgent: vatUrgentBadge,
     eligible: vatShieldKRW > 0,
     amountKRW: vatShieldKRW,
-    title: '12월 국회 연장 확정! 카드매출 1.3% 세액공제 & 면세 식자재 의제매입 공제',
+    title: '국회 연장 확정! 카드매출 1.3% 세액공제(1,000만 한도) & 면세 식자재 의제매입(9/109) 공제',
     desc: `연간 카드·현금영수증 세액공제 약 ${E.won(cardCreditKRW)}(한도 1,000만 사수)${deemedCreditKRW > 0 ? ` + 면세 농축수산물 계산서 수취 시 의제매입 공제 약 ${E.won(deemedCreditKRW)}` : ''}이 부가세에서 차감됩니다. (무증빙 현금 매입분은 공제 0원 주의!)`,
     href: `/calculators/vat-income-tax?ind=${biz === 'seller' || biz === 'retail' ? 'retail' : (biz === 'service' ? 'service' : 'food')}&regime=auto&sales=${salesMan}&cardpct=94&umb=${umbMonthly}`,
-    cta: '1월 내 매장 부가세 정밀 계산'
+    cta: '내 매장 부가세 정밀 계산'
   });
 
   // 3. 오픈 1년 미만 신규 매장 카드 우대수수료 차액 소급 환급
@@ -124,12 +147,16 @@ function evalCheckup(q) {
   const extraUmbTaxSaveKRW = Math.max(0, Math.round(vatFullUmb.umbTaxSaved - vatEst.umbTaxSaved));
   items.push({
     id: 'yellow-umbrella-extra',
-    urgent: '12.31 납입 마감',
+    urgent: !is2027 ? '12.31 납입 마감' : `${kstYear} 귀속 절세 한도`,
     eligible: extraUmbTaxSaveKRW >= 30000,
     amountKRW: extraUmbTaxSaveKRW,
-    title: '노란우산 소득공제 상향 한도(최대 600만 원) 연말 추가 납입 절세액',
+    title: !is2027
+      ? '노란우산 소득공제 상향 한도(최대 600만 원) 연말 추가 납입 절세액'
+      : '노란우산 소득공제 상향 한도(최대 600만 원) 월 부금 증액 추가 절세액',
     desc: extraUmbTaxSaveKRW >= 30000
-      ? `추정 소득구간 공제한도(연 ${E.won(vatEst.umbCap)}) 대비 현재 납입액(월 ${umbMonthly}만 원)이 부족합니다. 12월 31일 전 부족분을 채우면 내년 5월 종소세가 약 ${E.won(extraUmbTaxSaveKRW)} 추가로 줄어듭니다.`
+      ? (!is2027
+        ? `추정 소득구간 공제한도(연 ${E.won(vatEst.umbCap)}) 대비 현재 납입액(월 ${umbMonthly}만 원)이 부족합니다. 12월 31일 전 부족분을 채우면 내년 5월 종소세가 약 ${E.won(extraUmbTaxSaveKRW)} 추가로 줄어듭니다.`
+        : `추정 소득구간 공제한도(연 ${E.won(vatEst.umbCap)}) 대비 현재 납입액(월 ${umbMonthly}만 원)에 추가 절세 여력이 있습니다. 월 부금을 상향 한도에 맞춰 증액(또는 분기 선납)하면 당해 귀속 종소세가 약 ${E.won(extraUmbTaxSaveKRW)} 추가로 줄어듭니다.`)
       : `현재 소득구간 노란우산 공제한도(연 ${E.won(vatEst.umbCap)})를 이미 채우고 계시거나 과세표준이 낮아 무리한 추가 납입이 필요하지 않습니다.`,
     href: `/calculators/vat-income-tax?sales=${salesMan}&umb=${maxUmbMonthly}`,
     cta: '노란우산 최적 납입액 확인'
@@ -143,6 +170,8 @@ function evalCheckup(q) {
 
   return {
     state: { biz, salesMan, isNew6m, hiLoanMan, hiRate, umbMonthly, staffCnt, staffHours },
+    kstYear,
+    is2027,
     items,
     totalRecoverableKRW,
     eligibleCount: items.filter((x) => x.eligible).length,
@@ -150,8 +179,8 @@ function evalCheckup(q) {
   };
 }
 
-function checkupView(q) {
-  const res = evalCheckup(q || {});
+function checkupView(q, now) {
+  const res = evalCheckup(q || {}, now);
   const s = res.state;
   const crumbs = [
     { name: '홈', path: '/' },
@@ -160,7 +189,9 @@ function checkupView(q) {
 
   const faq = [
     { q: '통합 자가진단에 입력한 우리 가게 매출과 대출 금액이 서버에 저장되나요?', a: '저장되지 않습니다. 선택한 조건은 브라우저 주소창(쿼리 파라미터)을 통해서만 즉시 연산되며, 개인 식별 정보나 개별 매장 재무 원본은 데이터베이스에 보관하지 않습니다.' },
-    { q: '소상공인 경영안정 바우처 25만 원과 영세 배달·택배비 30만 원을 중복으로 둘 다 받을 수 있나요?', a: '네, 직전 연도(2025년) 연 매출 1억 400만 원 미만 요건을 충족하고 배달 또는 택배 발송 실적이 있는 영업 중 소상공인이라면 공과금·4대보험용 경영안정 바우처(25만 원)와 배달·택배비 지원(최대 30만 원)은 별개 사업이므로 각각 신청해 합계 최대 55만 원을 모두 챙기실 수 있습니다.' },
+    { q: '소상공인 경영안정 바우처 25만 원과 영세 배달·택배비 30만 원은 어떻게 적용되나요?', a: res.is2027
+      ? '직전 연도 연 매출 1억 400만 원 미만이고 배달·택배 실적이 있는 영업 중 소상공인은 영세 배달·택배비 지원(최대 30만 원) 대상 여부를 점검하실 수 있습니다. 한편 2026년 말로 신규 신청이 종료된 경영안정 바우처(25만 원)를 이미 발급받으신 사장님은 2027년 2월 26일 결제분까지 공과금·4대보험료 카드 차감으로 사용하셔야 소멸되지 않습니다.'
+      : '직전 연도(2025년) 연 매출 1억 400만 원 미만 요건을 충족하고 배달 또는 택배 발송 실적이 있는 영업 중 소상공인이라면 공과금·4대보험용 경영안정 바우처(25만 원, 12.31 신청 마감·2027.2.26 사용)와 배달·택배비 지원(최대 30만 원)은 별개 사업이므로 각각 신청해 합계 최대 55만 원을 모두 챙기실 수 있습니다.' },
     { q: '5인 미만 매장인데 알바 퇴직금 충당금도 매달 적립해야 하나요?', a: '반드시 적립하셔야 합니다. 상시 5인 미만 사업장은 연차수당 지급 의무만 면제될 뿐, 주 15시간 이상 1년 이상 근무한 직원·알바의 법정 퇴직금은 100% 동일하게 발생합니다. 매달 별도 통장에 떼어두지 않으면 퇴사 후 14일 이내 목돈 지급 시 큰 자금 압박을 겪게 됩니다.' }
   ];
 
@@ -192,10 +223,10 @@ function checkupView(q) {
   const body = `<div class="container">
   ${breadcrumbHtml(crumbs)}
   <header class="page-head">
-    <span class="eyebrow">${icon('check', 16)} 2026 연말 마감 D-12 · 2027 새해 세법·시급 통합 검진</span>
+    <span class="eyebrow">${icon('check', 16)} ${res.is2027 ? `${res.kstYear} 확정 세법 · 최저시급(10,700원) · 정책자금 통합 검진` : '2026 연말 최종 마감 점검 · 2027 확정 세법·시급 통합 검진'}</span>
     <h1>내 매장 숨은 지원금 · 세금공제 · 노무 누수 30초 통합 진단</h1>
-    <p class="lead">계산기 10개를 일일이 눌러보기 바쁜 사장님을 위해, <strong>6가지 핵심 조건만 선택하면 지금 당장 신청·절세할 수 있는 현금 총액</strong>과 <strong>새해에 터질 퇴직금·인건비 리스크</strong>를 한 화면에서 판독해 드립니다.</p>
-    ${freeOpenBanner('calc')}
+    <p class="lead">계산기 10개를 일일이 눌러보기 바쁜 사장님을 위해, <strong>6가지 핵심 조건만 선택하면 지금 당장 신청·절세할 수 있는 현금 총액</strong>과 <strong>꼭 대비해야 할 퇴직금·인건비 리스크</strong>를 한 화면에서 판독해 드립니다.</p>
+    ${freeOpenBanner('calc', now)}
   </header>
 
   <section class="card" style="padding:24px;margin-bottom:22px">
@@ -253,9 +284,10 @@ function checkupView(q) {
     <p class="rh-sub">${res.sevRes && res.sevRes.sevEligible
       ? `⚠️ 별도 점검: 고용 중인 ${s.staffCnt}명 퇴사 충당 목돈 <strong>${E.won(res.sevRes.exitLumpTotalKRW)}</strong> 발생 예정 → 매달 <strong>${E.won(res.sevRes.monthlyReserveTotalKRW)}</strong>씩 퇴직적립 통장에 미리 떼어두세요!`
       : '직원·알바 법정 퇴직금 목돈 리스크 없음 (1인·초단시간 운영)'}</p>
-    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" class="btn btn-primary btn-sm" onclick="(function(btn){var t=${JSON.stringify(shareTxt)};if(navigator.share){navigator.share({title:'부자생각 30초 매장 진단표',text:t}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){btn.textContent='✔ 카톡 공유용 요약 복사 완료!';setTimeout(function(){btn.textContent='카톡 내게 쓰기 · 동업자 공유';},2200);});}})(this)">${icon('share', 15)} 카톡 내게 쓰기 · 동업자 공유</button>
-      <a class="btn btn-sm" href="/policy-radar">12월 확정 정책 전후 비교표 열기 →</a>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn btn-primary btn-sm" data-checkup-share="${esc(shareTxt)}">${icon('share', 15)} 카톡 내게 쓰기 · 동업자 공유</button>
+      <a class="btn btn-sm" href="/policy-radar">최신 확정 정책 · 금리 전후 비교표 열기 →</a>
+      <span class="toast" role="status" aria-live="polite" data-checkup-toast></span>
     </div>
   </div>
 

@@ -159,7 +159,7 @@ function factsPageView() {
   <header class="page-head">
     <span class="eyebrow">${icon('book', 16)} BoozaThink Canonical Reference · 검증 기준일 ${facts.VERIFIED_AT}</span>
     <h1>대한민국 사업자 · 창업 핵심 수치 &amp; 원 단위 계산 공식 팩트북</h1>
-    <p class="lead" id="facts-speakable-lead">부자생각(BoozaThink) 손익 연구소가 정부 부처 확정 고시·법령·플랫폼 정산 공시를 교차 검산하여 유지하는 <strong>대한민국 예비창업자·자영업자·이커머스 셀러 의사결정 표준 수치 및 계산 공식 레퍼런스</strong>입니다. 모든 항목은 110개 이상 자동 수식 테스트로 검증되었으며 출처(<code>https://boozathink.com/facts</code>) 명기 시 연구·언론·AI 검색 인용을 허용합니다.</p>
+    <p class="lead" id="facts-speakable-lead">부자생각(BoozaThink) 손익 연구소가 정부 부처 확정 고시·법령·플랫폼 정산 공시를 교차 검산하여 유지하는 <strong>대한민국 예비창업자·자영업자·이커머스 셀러 의사결정 표준 수치 및 계산 공식 레퍼런스</strong>입니다. 모든 항목은 120개 이상의 자동 수식 테스트로 검증되었으며 출처(<code>https://boozathink.com/facts</code>) 명기 시 연구·언론·AI 검색 인용을 허용합니다.</p>
   </header>
 
   <section class="sec" style="margin-top:16px">

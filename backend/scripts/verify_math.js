@@ -283,7 +283,58 @@ tablesViews.LOOKUP_TABLES.forEach((t) => {
 const delivTblHtml = tablesViews.tableDetailView('delivery-app-net-profit-table').body;
 equal(delivTblHtml.includes('3,622원') && delivTblHtml.includes('5,622원'), true, '배민 20,000원 메뉴 쿠폰 유무별 순수익(3,622원 / 5,622원) SSR 표 일치');
 
-console.log(`\n========================================`);
-console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
-console.log(`========================================`);
-process.exit(failed ? 1 : 0);
+console.log('\n=== 14. v3.5.0 2027 상시 무료 공식 전환 · Pro 리포트 대기신청 · 무인 KST 연도 롤오버 검산 ===');
+const factsLib = require('../data/facts');
+const calEvents = require('../data/calendar-events');
+const layoutLib = require('../views/layout');
+const checkupLib = require('../views/checkup');
+const startupViewLib = require('../views/startup-view');
+const dbLib = require('../lib/db');
+
+const t2026End = new Date('2026-12-30T22:00:00+09:00');
+// UTC 기준으로는 아직 2026-12-31T15:00:05Z 이지만 한국 시각(KST)은 2027-01-01 00:00:05!
+const t2027MidnightKst = new Date('2026-12-31T15:00:05Z');
+const t2027Mar = new Date('2027-03-10T12:00:00+09:00');
+
+equal(factsLib.currentYearMode(t2026End), 2026, '2026-12-30 KST 연도 모드 = 2026');
+equal(factsLib.currentYearMode(t2027MidnightKst), 2027, 'UTC 컨테이너에서도 KST 자정(2027-01-01 00:00:05 KST) 도래 즉시 2027 자동 전환');
+equal(calEvents.getCurrentAndNextMonth(t2027MidnightKst).current.month, 1, 'KST 자정 도래 즉시 시즌바 달력 12월 -> 1월 자동 롤오버');
+
+const banner26 = layoutLib.freeOpenBanner('hero', t2026End);
+const banner27 = layoutLib.freeOpenBanner('hero', t2027MidnightKst);
+equal(banner26.includes('당초 2026년 12월 31일 종료 예정이었던') && banner26.includes('상시 무료 제공'), true, '2026 연말 배너: 12.31 종료 예정 -> 상시 무료 전환 & Pro 분리 안내 노출');
+equal(banner27.includes('2027 공식 운영정책') && !banner27.includes('종료 예정이었던'), true, '2027 도래 즉시 배너: 깔끔한 2027 상시 무료 + Pro 분리 정책으로 무인 전환');
+
+const ck26 = checkupLib.evalCheckup({ biz: 'food', sales: 9600 }, t2026End);
+const ck27Jan = checkupLib.evalCheckup({ biz: 'food', sales: 9600 }, t2027MidnightKst);
+const ck27Mar = checkupLib.evalCheckup({ biz: 'food', sales: 9600 }, t2027Mar);
+equal(ck26.items[0].amountKRW === 550000 && ck26.items[0].urgent === '12.31 신청 마감', true, '2026.12.30 통합진단: 바우처 25만 + 배달비 30만 = 55만원 & 12.31 마감 표시');
+equal(ck27Jan.items[0].amountKRW === 300000 && ck27Jan.items[0].desc.includes('2월 26일'), true, '2027.01.01 통합진단: 종료된 바우처 신규신청 자동 제외(배달비 30만원) + 기발급분 2.26 사용 안내 전환');
+equal(ck27Mar.items[0].amountKRW === 300000 && !ck27Mar.items[0].desc.includes('2월 26일'), true, '2027.03.10 통합진단: 2.26 경과 후 기발급 바우처 문구까지 자동 소거');
+const ckView27Html = checkupLib.checkupView({ biz: 'food', sales: 9600 }, t2027MidnightKst).body;
+equal(!ckView27Html.includes('D-12') && !ckView27Html.includes('12.31 신청 마감') && !ckView27Html.includes('12.31 납입 마감'), true, '2027 통합진단 SSR HTML 내 철 지난 D-day·12.31 마감 문구 0건 확인');
+
+const smHtml = startupViewLib.startupMasterView({ profile: 'takeout-coffee' }).body;
+equal(smHtml.includes('id="bt-pro-report-box"') && smHtml.includes('data-pro-report-form') && smHtml.includes('name="consent"') && smHtml.includes('15페이지 정밀 손익·상환 사업계획 리포트 PDF'), true, '/calculators/startup-master 하단 무페이월 Pro 15p 리포트 대기신청 카드 및 PIPA 동의 체크박스 확인');
+equal(!ckView27Html.includes('onclick='), true, '/checkup 공유 버튼 인라인 onclick 제거 및 data-checkup-share 안전 바인딩 확인');
+const commSpec = require('../data/commercial-architecture').DATA_PIPELINE_SPEC;
+equal(commSpec.every((d) => !d.layer.includes('결제') && !d.fields.includes('biz_pro_unlocks')), true, '/commercial-area 공개 테이블 내 미구현 유료결제·SNS공유 게이트 스펙 제거 확인');
+
+(async () => {
+  const inqOut = await dbLib.createInquiry({
+    category: 'pro-report',
+    email: 'founder@boozathink.test',
+    page_url: 'https://boozathink.com/calculators/startup-master?profile=takeout-coffee&own=3500&excard=2000&arrears=1',
+    message: '[Pro 15p 사업계획 PDF 대기신청 · 저가 테이크아웃 커피] 소진공 창업자금 상담 제출용'
+  });
+  equal(inqOut.ok, true, 'db.createInquiry pro-report 카테고리 유효성 통과 및 저장 성공');
+  const sum = await dbLib.getAnalyticsSummary(7);
+  equal(Boolean(sum.inquiryCounts && sum.inquiryCounts['pro-report'] >= 1), true, '/admin 대시보드 누적 Pro 리포트 대기신청 카운트(inquiryCounts["pro-report"]) 집계 확인');
+  const savedUrl = sum.inquiries[0] && sum.inquiries[0].page_url;
+  equal(savedUrl === 'https://boozathink.com/calculators/startup-master?profile=takeout-coffee', true, `개인 재무 쿼리값(own·excard·arrears) DB 비저장 정제 확인 (${savedUrl})`);
+
+  console.log(`\n========================================`);
+  console.log(` MATH AUDIT: ${passed} PASSED, ${failed} FAILED`);
+  console.log(`========================================`);
+  process.exit(failed ? 1 : 0);
+})();

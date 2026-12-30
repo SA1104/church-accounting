@@ -7,7 +7,7 @@
  */
 const E = require('../lib/calc-engine.js');
 const facts = require('../data/facts');
-const { esc, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SITE } = require('./layout');
+const { esc, breadcrumbHtml, breadcrumbLd, faqHtml, faqLd, abs, SITE, freeOpenBanner } = require('./layout');
 const { icon } = require('./icons');
 
 const won = (v) => Math.round(v).toLocaleString('ko-KR') + '원';
@@ -462,6 +462,7 @@ function tablesIndexView() {
     <span class="eyebrow">${icon('layers', 16)} 슬라이더 조작 없이 1초 만에 확인하는 원 단위 확정 숫자표</span>
     <h1>사업자 실수령 · 세금 · 인건비 · 수수료 빠른 조견표</h1>
     <p class="lead">2027 시급 10,700원 근무시간별 월급·주휴·퇴직금 표부터 배민·쿠팡이츠 메뉴 가격별 순수익 표, 연매출 구간별 부가세·종소세 실수령액 표, 상가 권리금 8.8% 세금 실입금액 표까지 사장님이 가장 자주 검색하는 숫자 구간을 미리 계산해 정리했습니다.</p>
+    ${freeOpenBanner('calc')}
     <p class="footnote-meta">※ 모든 표의 숫자는 부자생각 정밀 수식 엔진으로 실시간 연산되며, 각 행에서 내 매장 조건으로 바로 이어서 계산할 수 있습니다 · 검증일 ${facts.VERIFIED_AT}</p>
   </header>
 
@@ -527,6 +528,7 @@ function tableDetailView(slug) {
     <span class="eyebrow">${icon('layers', 16)} ${esc(meta.badge)} · 데이터 검증일 ${facts.VERIFIED_AT}</span>
     <h1>${esc(meta.title)}</h1>
     <p class="lead">${esc(meta.description)}</p>
+    ${freeOpenBanner('calc')}
   </header>
   ${built.html}
   ${otherTablesNav(slug)}

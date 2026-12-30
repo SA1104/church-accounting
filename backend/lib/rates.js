@@ -25,7 +25,7 @@ const LENDING_BANDS = [
     rateMax: 4.7,
     limitDesc: '운전 7,000만 / 혁신·시설 최대 2억~5억 원',
     speed: '직접 2주 / 대리 3~5주',
-    note: '2026년 4분기 기준금리 반영(소진공 4.12%·중진공 3.42%, 청년·경영애로 4.12% / 혁신 4.52% / 일반 4.72%). 1월 초 차기 분기 금리 고시'
+    note: '최신 공시 정책자금 기준금리 반영(소진공 4.12%·중진공 3.42%, 청년·경영애로 4.12% / 혁신 4.52% / 일반 4.72% 내외 · 분기별 변동 고시 적용)'
   },
   {
     tier: '3순위 · 정책대환',
@@ -84,7 +84,7 @@ function getMarketRatesSummary() {
     verifiedAt: facts.VERIFIED_AT,
     bokBaseRate: 3.25,
     prevBokBaseRate: 2.75,
-    bokHistory: '2.75% → 3.00% → 3.25% (+0.50%p 인상 · 소진공 4분기 기준 4.12%)',
+    bokHistory: '2.75% → 3.00% → 3.25% (+0.50%p 인상 · 소진공 기준 4.12%)',
     semasBaseRateQ4: 4.12,
     kosmesBaseRateQ4: 3.42,
     policyBaseRange: '3.4% ~ 4.7%',
