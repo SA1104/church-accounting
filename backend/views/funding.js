@@ -63,7 +63,7 @@ function fundingView(q) {
 
   <section class="sec" style="margin-top:12px">
     <div class="sec-head"><h2>금융권별 사업자 대출 평균 금리 & 실행 속도 브리핑</h2><a href="/calculators/policy-funds">정책자금 상세 매칭기 →</a></div>
-    <div class="kpi-grid tnum" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px">
+    <div class="kpi-grid kpi-grid-4 tnum" style="margin-bottom:14px">
       <div class="card" style="padding:14px"><span>정책자금 · 이차보전</span><strong>${mkt.policyBaseRange}</strong></div>
       <div class="card" style="padding:14px"><span>시중은행 사업자 담보 평균</span><strong>연 ${mkt.bankBizMortgageAvg.toFixed(2)}%</strong></div>
       <div class="card" style="padding:14px"><span>시중은행 사업자 신용 평균</span><strong>연 ${mkt.bankBizCreditAvg.toFixed(2)}%</strong></div>
@@ -152,7 +152,7 @@ function fundingView(q) {
 
       <div class="calc-out">
         <div class="card result-hero" data-status="${r.grade}">
-          <p class="rh-label">추정 추가 조달 가능 총한도 (보증+담보+매출한도 합산)</p>
+          <p class="rh-label">추정 추가 조달 가능 총한도 <span class="nw">(보증+담보+매출한도)</span></p>
           <p class="rh-value tnum"><span data-out="netLimit">${manwon(r.netAdditionalLimit)}</span></p>
           <p class="rh-sub"><span data-out="gradeLabel">${esc(r.gradeLabel)}</span></p>
         </div>
@@ -189,16 +189,16 @@ function fundingView(q) {
         </div>
         <strong class="tnum" style="font-size:15px;color:var(--safe)" id="rg-save-headline">고금리 대비 최대 2,736만원 절약</strong>
       </div>
-      <div class="kpi-grid" style="margin-bottom:14px">
+      <div class="form-grid-2" style="margin-bottom:14px">
         <div class="field" style="border:0">
           <label for="rg-amt">필요 자금 규모: <strong class="tnum" id="rg-amt-lbl">8,000만원</strong></label>
           <input type="range" id="rg-amt" min="1000" max="30000" step="500" value="8000">
         </div>
         <div class="field" style="border:0">
-          <span class="label">자금 사용 예정 기간 (중도상환수수료 자동 반영)</span>
+          <span class="label">자금 사용 예정 기간 <span class="nw">(중도상환수수료 반영)</span></span>
           <div class="seg" id="rg-term">
-            <label class="seg-opt"><input type="radio" name="rgterm" value="0.123"><span>45일 단기 브릿지</span></label>
-            <label class="seg-opt"><input type="radio" name="rgterm" value="1"><span>1년 운전자금</span></label>
+            <label class="seg-opt"><input type="radio" name="rgterm" value="0.123"><span>45일 단기</span></label>
+            <label class="seg-opt"><input type="radio" name="rgterm" value="1"><span>1년 운전</span></label>
             <label class="seg-opt"><input type="radio" name="rgterm" value="3" checked><span>3년 확장·시설</span></label>
           </div>
         </div>

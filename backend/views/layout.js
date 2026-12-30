@@ -21,11 +21,11 @@ const CALCULATORS = [
   { slug: 'store-rent-breakeven', short: '상가 환산보증금 · 손익분기', name: '상가 월세·환산보증금 5% 상한 판독 & 매장 손익분기점·권리금 회수 계산기', iconKey: 'store', desc: '상가임대차보호법 환산보증금(5% 상한 여부), 일매출 손익분기점(BEP), 권리금·시설비 회수 기간을 진단합니다.', category: 'delivery-store-profit' },
   { slug: 'franchise-vs-independent', short: '프랜차이즈 vs 개인창업 3년 비교', name: '프랜차이즈 가맹점 vs 개인 독립매장 3년 실제 남는 돈 비교기', iconKey: 'layers', desc: '가맹비·본사 물류마진(차액가맹금)·로열티·인테리어 비용을 모두 반영해 3년 뒤 통장에 어디가 더 남는지 비교합니다.', category: 'labor-tax-franchise' },
   { slug: 'store-exit-turnaround', short: '버티기 · 권리금양도 · 안전폐업 비교', name: '적자·만기 매장 버티기 vs 권리금 양도 vs 희망리턴·15년 분할 안전폐업 비교기', iconKey: 'shield', desc: '권리금 세금(8.8%)·양도 대기 적자와 희망리턴 철거비 600만원·지역신보 15년 특례 중 현금이 가장 많이 남는 선택을 역산합니다.', category: 'policy-funds-grants' },
-  { slug: 'severance-annual-leave', short: '퇴직금 · 5인미만 연차 · 월적립', name: '직원·알바 퇴직금(통상임금 보호) & 5인 미만·이상 연차수당 월별 적립 계산기', iconKey: 'clock', desc: '주 15시간·1년 이상 퇴직금 통상임금 역전 함정과 5인 미만 연차 면제, 퇴사 날 목돈 막는 월별 적립액을 정밀 계산합니다.', category: 'labor-tax-franchise' },
+  { slug: 'severance-annual-leave', short: '퇴직금 · 5인미만 연차 · 월적립', name: '직원·알바 법정 퇴직금 · 5인 미만 연차수당 & 월별 적립액 계산기', iconKey: 'clock', desc: '주 15시간·1년 이상 퇴직금 통상임금 역전 함정과 5인 미만 연차 면제, 퇴사 날 목돈 막는 월별 적립액을 정밀 계산합니다.', category: 'labor-tax-franchise' },
   { slug: 'policy-funds', short: '정책자금 · 저금리 대환 매칭', name: '소상공인 정책자금 · 4.5% 대환대출 · 스마트상점 보조금 매칭기', iconKey: 'bank', desc: '업종·업력·매출 조건에 맞는 정책자금을 매칭하고 고금리 대환 이자 절감액과 보조금 자부담을 계산합니다.', category: 'policy-funds-grants' }
 ];
 
-const ASSET_V = '20261230a';
+const ASSET_V = '20261230d';
 const DEFAULT_ADSENSE_CLIENT = 'ca-pub-3437939703644829';
 const DEFAULT_NAVER_VERIFICATION = '27265533a7799520006f9152a715533ca129b6e3';
 
@@ -121,18 +121,18 @@ function gnb(categories, current) {
     </a>
     <nav class="gnb-nav" id="gnb-nav" aria-label="주요 메뉴">
       <ul class="gnb-list">
-        <li><a href="/start-guide"${current === 'start-guide' ? ' aria-current="page"' : ''}>첫 창업 1년 순서표</a></li>
-        <li><a href="/calculators/startup-master"${current === 'startup-master' ? ' aria-current="page"' : ''}>창업 전체 수익 계산</a></li>
+        <li><a href="/start-guide"${current === 'start-guide' ? ' aria-current="page"' : ''}>첫 창업 순서표</a></li>
+        <li><a href="/calculators/startup-master"${current === 'startup-master' ? ' aria-current="page"' : ''}>창업 수익 계산</a></li>
         <li class="has-dd">
-          <button class="dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="dd-calc">상황별 손익 계산기 <span aria-hidden="true">▾</span></button>
+          <button class="dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="dd-calc">상황별 계산기 <span aria-hidden="true">▾</span></button>
           <ul class="dd" id="dd-calc" role="menu">
             ${calcItems}
             <li><a href="/requests" role="menuitem"><span class="ico-box-sm">${icon('sliders', 16)}</span><span><strong>필요한 계산기 신청 · 투표</strong><small>원하는 새 계산기·업종을 투표하거나 직접 제안</small></span></a></li>
             <li class="dd-all"><a href="/calculators">전체 계산기 한눈에 보기 →</a></li>
           </ul>
         </li>
-        <li><a href="/funding"${current === 'funding' ? ' aria-current="page"' : ''}>사업자 대출·정책자금</a></li>
-        <li><a href="/policy-radar"${current === 'policy-radar' ? ' aria-current="page"' : ''}>정책·금리 변화 비교</a></li>
+        <li><a href="/funding"${current === 'funding' ? ' aria-current="page"' : ''}>대출·정책자금</a></li>
+        <li><a href="/policy-radar"${current === 'policy-radar' ? ' aria-current="page"' : ''}>정책·금리 비교</a></li>
         <li><a href="/commercial-area"${current === 'commercial' ? ' aria-current="page"' : ''}>상권·입지 분석</a></li>
         <li class="has-dd">
           <button class="dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="dd-bible" style="color:var(--text-2)">실전 가이드 <span aria-hidden="true">▾</span></button>

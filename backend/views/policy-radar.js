@@ -237,7 +237,7 @@ function policyRadarView(q) {
 
         <div class="pr-card-foot">
           <span class="pr-src">근거 및 주관: ${esc(item.sourceOrg)} (검증 ${esc(item.updatedAt)})</span>
-          <a class="btn btn-primary btn-sm" href="${esc(item.simHref)}">${esc(item.simLabel)} →</a>
+          <a class="btn btn-primary btn-sm" href="${esc(item.simHref)}">${esc(item.simLabel)}&nbsp;→</a>
         </div>
       </article>`;
       }).join('')}

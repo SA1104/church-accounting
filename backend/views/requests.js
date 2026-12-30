@@ -67,13 +67,13 @@ function requestsView(items) {
       <h2 style="margin:10px 0 8px;font-size:22px">내 가게 · 내 업종에 꼭 필요한 계산기를 알려주세요</h2>
       <p style="margin:0 0 16px;color:var(--text-2);font-size:15px">위에 없는 새로운 계산기 주제나, 창업 풀코스에 추가되었으면 하는 내 세부 업종이 있다면 편하게 적어 주세요. 현장의 디테일을 꼼꼼히 연구해 계산기로 만들어 드립니다.</p>
       <form id="tool-req-form" class="contact-form" novalidate>
-        <div class="kpi-grid" style="background:none">
-          <div class="field" style="background:none;padding:0;border:0">
+        <div class="form-grid-2">
+          <div class="field" style="padding:0;border:0">
             <label for="tr-ind">준비 중이거나 운영 중인 업종</label>
             <input type="text" id="tr-ind" placeholder="예: 무인 사진관, 꽃집, 구매대행, 고깃집, 학원 등" class="admin-input">
           </div>
-          <div class="field" style="background:none;padding:0;border:0">
-            <label for="tr-email">완성 시 가장 먼저 알림 받을 이메일 <span class="hint">(선택사항)</span></label>
+          <div class="field" style="padding:0;border:0">
+            <label for="tr-email">완성 시 알림 받을 이메일 <span class="hint">(선택사항)</span></label>
             <input type="email" id="tr-email" placeholder="비워두셔도 정상 접수됩니다" class="admin-input">
           </div>
         </div>

@@ -15,7 +15,9 @@
       if (!srv || !srv.r) return {};
       var r = srv.r;
       h.setHeroStatus(r.status);
-      h.setOut('bestLabel', r.bestLabel);
+      var exitHead = r.bestKey === 'transfer' ? '권리금 양도 우위' : (r.bestKey === 'safe_close' ? '즉시 정석 안전폐업 우위' : '계약 만기까지 영업 유지');
+      var exitCond = r.bestKey === 'transfer' ? (r.transferWait + '개월 내 양수인 매칭 시') : (r.bestKey === 'safe_close' ? '희망리턴 600만 + 15년 분할 특례' : '');
+      h.setHtml('bestLabelHtml', h.esc(exitHead) + (exitCond ? '<span class="rh-verdict-cond">' + h.esc(exitCond) + '</span>' : ''));
       h.setOut('bestCash', E.won(r.bestCashKRW));
       h.setOut('savedVsHold', (r.cashSavedVsHoldKRW >= 0 ? '+' : '') + E.won(r.cashSavedVsHoldKRW));
 

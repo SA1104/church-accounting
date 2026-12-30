@@ -28,7 +28,7 @@ const LOOKUP_TABLES = [
     slug: 'delivery-app-net-profit-table',
     badge: '배달 · 외식 손익 조견표',
     shortTitle: '배민 · 쿠팡이츠 메뉴 가격별 진짜 순수익 표',
-    title: '배달의민족 · 쿠팡이츠 메뉴 가격별(12,000원~35,000원) 수수료 · 배달비 차감 후 1주문 순수익 조견표',
+    title: '배달의민족 · 쿠팡이츠 메뉴 가격별 (12,000원~35,000원) 수수료 · 배달비 차감 후 1주문 순수익 조견표',
     description: '메뉴 가격 12,000원부터 35,000원까지 배민 상생요금제 1구간(7.8%+3,400원), 쿠팡이츠 스마트요금제(9.8%+2,900원), 쿠폰 유무별 1주문당 실제 남는 돈과 월 1,040건 판매 시 통장 실수령액을 비교한 영수증 조견표입니다.',
     keywords: ['배민 수수료 순수익 표', '치킨 2만원 사장님 남는돈', '배달의민족 상생요금제 정산금 표', '쿠팡이츠 수수료 계산표', '배달 마진율 조견표'],
     calcHref: '/calculators/delivery-margin',
@@ -38,7 +38,7 @@ const LOOKUP_TABLES = [
     slug: 'vat-income-tax-net-table',
     badge: '세무 · 실수령액 조견표',
     shortTitle: '연매출 3천만~10억 부가세 · 종소세 실수령액 표',
-    title: '개인사업자 연매출 3,000만~10억 구간별 부가세(간이·일반) · 종합소득세 · 월 실수령액 조견표',
+    title: '개인사업자 연매출 3,000만~10억 구간별 부가세 (간이·일반) · 종합소득세 · 월 실수령액 조견표',
     description: '개인사업자 연매출 3,000만 원부터 10억 원까지 16개 구간별 간이·일반과세 적용 여부, 신용카드 1.3% 세액공제(연 1,000만 원 한도) 반영 부가가치세, 종합소득세, 노란우산 절세액과 세후 월 실수령 순익을 정리한 조견표입니다.',
     keywords: ['개인사업자 매출별 세금 표', '연매출 1억 2억 3억 부가세 종소세', '간이과세 1억400만원 부가세 표', '사업자 연매출 실수령액 조견표', '노란우산 절세 금액 표'],
     calcHref: '/calculators/vat-income-tax',
@@ -48,7 +48,7 @@ const LOOKUP_TABLES = [
     slug: 'key-money-88-tax-net-table',
     badge: '상가 양도 · 폐업 조견표',
     shortTitle: '상가 권리금 500만~2억 세금(8.8%) 실입금액 표',
-    title: '상가 권리금 500만~2억 구간별 기타소득세(8.8% 원천징수) · 중개보수 차감 후 통장 실입금액 조견표',
+    title: '상가 권리금 500만~2억 구간별 기타소득세 (8.8% 원천징수) · 중개보수 차감 후 통장 실입금액 조견표',
     description: '상가 점포 권리금 500만 원부터 2억 원까지 60% 의제 필요경비 공제 후 8.8% 기타소득세 원천징수 세액, 5월 종합소득세 합산 기준(권리금 750만 원 초과 시), 부동산 중개수수료 차감 후 실제 입금액을 계산한 조견표입니다.',
     keywords: ['권리금 세금 8.8% 계산표', '권리금 1000만원 2000만원 3000만원 세금', '상가 권리금 기타소득세 실수령액 표', '권리금 종합소득세 합산 기준', '점포 양도 실수령 조견표'],
     calcHref: '/calculators/store-exit-turnaround',
@@ -128,10 +128,10 @@ function buildPartTime2027Body(meta) {
 
   const out = `
   <div class="kpi-grid tnum" style="margin:18px 0">
-    <div><span>2027 확정 최저시급</span><strong>10,700원 (+3.7%)</strong></div>
-    <div><span>주 15h↑ 실질 시급(주휴+보험)</span><strong>14,271원 / 시간</strong></div>
-    <div><span>14.5h → 15.0h 1년 총비용 격차</span><strong>+${won(annualGap)}</strong></div>
-    <div><span>주 40h 세전 월급(4.345주 실산)</span><strong>2,231,592원 <small style="font-weight:600;color:var(--text-3)">(209h 고시 2,236,300원)</small></strong></div>
+    <div><span>2027 확정 최저시급</span><strong>10,700원<small>전년 대비 +3.7% 인상</small></strong></div>
+    <div><span>주 15h↑ 실질 시급 <b class="nw" style="font-weight:600">(주휴·보험)</b></span><strong>14,271원<small>시간당 사업주 부담</small></strong></div>
+    <div><span>14.5h → 15.0h 1년 총비용 격차</span><strong>+${won(annualGap)}<small>주 30분 차이 연간 절벽</small></strong></div>
+    <div><span>주 40h 세전 월급 <b class="nw" style="font-weight:600">(4.345주)</b></span><strong>2,231,592원<small>209h 고시 2,236,300원</small></strong></div>
   </div>
   ${shareBarHtml(meta.shortTitle)}
   <section class="sec">
@@ -218,10 +218,10 @@ function buildDeliveryNetBody(meta) {
 
   const out = `
   <div class="kpi-grid tnum" style="margin:18px 0">
-    <div><span>20,000원 메뉴 (쿠폰 없을 때)</span><strong>건당 ${won(r20.bNoPromo.net)} (${r20.bNoPromo.margin.toFixed(1)}%)</strong></div>
-    <div><span>20,000원 메뉴 (2천원 쿠폰 시)</span><strong>건당 ${won(r20.bWith2k.net)} (${r20.bWith2k.margin.toFixed(1)}%)</strong></div>
-    <div><span>배민 1구간 고정 차감(2만원)</span><strong>수수료 2,160 + 배달비 3,400원</strong></div>
-    <div><span>하루 40건(월세 230만 차감 후)</span><strong>월 실수령 ${won(r20.bWith2k.monthlyNet)}</strong></div>
+    <div><span>20,000원 메뉴 <b class="nw" style="font-weight:600">(쿠폰 0원)</b></span><strong>건당 ${won(r20.bNoPromo.net)}<small>순마진율 ${r20.bNoPromo.margin.toFixed(1)}%</small></strong></div>
+    <div><span>20,000원 메뉴 <b class="nw" style="font-weight:600">(2천원 쿠폰)</b></span><strong>건당 ${won(r20.bWith2k.net)}<small>순마진율 ${r20.bWith2k.margin.toFixed(1)}%</small></strong></div>
+    <div><span>배민 1구간 차감 <b class="nw" style="font-weight:600">(2만원 기준)</b></span><strong>5,560원<small>수수료 2,160 + 배달비 3,400</small></strong></div>
+    <div><span>하루 40건 <b class="nw" style="font-weight:600">(고정비 230만 차감)</b></span><strong>${won(r20.bWith2k.monthlyNet)}<small>월 추정 실수령 순익</small></strong></div>
   </div>
   ${shareBarHtml(meta.shortTitle)}
   <section class="sec">
@@ -526,7 +526,7 @@ function tableDetailView(slug) {
   ${breadcrumbHtml(crumbs)}
   <header class="page-head">
     <span class="eyebrow">${icon('layers', 16)} ${esc(meta.badge)} · 데이터 검증일 ${facts.VERIFIED_AT}</span>
-    <h1>${esc(meta.title)}</h1>
+    <h1>${esc(meta.title).replace(/\s*\(([^()]{1,16})\)/g, ' <span class="nw">($1)</span>')}</h1>
     <p class="lead">${esc(meta.description)}</p>
     ${freeOpenBanner('calc')}
   </header>

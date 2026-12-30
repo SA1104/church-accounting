@@ -280,7 +280,7 @@ function checkupView(q, now) {
 
   <div class="card result-hero" data-status="safe" style="margin-bottom:22px">
     <p class="rh-label">현재 조건에서 사장님이 챙기거나 방어할 수 있는 연간 지원금 · 세금공제 · 이자절감 총액</p>
-    <p class="rh-value tnum">+${E.won(res.totalRecoverableKRW)} <span style="font-size:0.55em;font-weight:700">(${res.eligibleCount}개 핵심 항목 해당)</span></p>
+    <p class="rh-value tnum">+${E.won(res.totalRecoverableKRW)} <span class="nw" style="font-size:0.52em;font-weight:700">(${res.eligibleCount}개 핵심 항목 해당)</span></p>
     <p class="rh-sub">${res.sevRes && res.sevRes.sevEligible
       ? `⚠️ 별도 점검: 고용 중인 ${s.staffCnt}명 퇴사 충당 목돈 <strong>${E.won(res.sevRes.exitLumpTotalKRW)}</strong> 발생 예정 → 매달 <strong>${E.won(res.sevRes.monthlyReserveTotalKRW)}</strong>씩 퇴직적립 통장에 미리 떼어두세요!`
       : '직원·알바 법정 퇴직금 목돈 리스크 없음 (1인·초단시간 운영)'}</p>
@@ -305,7 +305,7 @@ function checkupView(q, now) {
           <p style="margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6">${esc(it.desc)}</p>
         </div>
         <div style="text-align:right;min-width:190px;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-          <strong class="tnum" style="font-size:22px;color:${it.eligible ? '#047857' : 'var(--text-2)'}">${it.eligible ? '+' + E.won(it.amountKRW) : '0원'}</strong>
+          <strong class="tnum" style="font-size:22px;color:${it.eligible ? 'var(--good)' : 'var(--text-2)'}">${it.eligible ? '+' + E.won(it.amountKRW) : '0원'}</strong>
           <a class="btn btn-sm${it.eligible ? ' btn-primary' : ''}" href="${esc(it.href)}">${esc(it.cta)} →</a>
         </div>
       </div>`).join('')}
@@ -321,7 +321,7 @@ function checkupView(q, now) {
           <p style="margin:0;color:var(--text-2);font-size:14.5px;line-height:1.6">1년 근속 후 퇴사 시 14일 이내 지급해야 할 정산 목돈이 합계 <strong>${E.won(res.sevRes.exitLumpTotalKRW)}</strong>(1인 ${E.won(res.sevRes.exitLumpPerStaffKRW)}, ${s.staffCnt >= 5 ? '5인 이상 미사용 연차 11일 포함' : '5인 미만 연차수당 법적 면제'})입니다. 매달 <strong>${E.won(res.sevRes.monthlyReserveTotalKRW)}</strong>씩 별도 통장에 적립하거나 주 14.5시간 피크타임 시간표와 비교해 보세요.</p>
         </div>
         <div style="text-align:right;min-width:190px;display:flex;flex-direction:column;align-items:flex-end;gap:8px">
-          <strong class="tnum" style="font-size:21px;color:#be123c">월 ${E.won(res.sevRes.monthlyReserveTotalKRW)} 적립</strong>
+          <strong class="tnum" style="font-size:21px;color:var(--bad)">월 ${E.won(res.sevRes.monthlyReserveTotalKRW)} 적립</strong>
           <a class="btn btn-sm btn-primary" href="/calculators/severance-annual-leave?year=2027&amp;hours=${s.staffHours}&amp;staffCount=${s.staffCnt}&amp;size5=${s.staffCnt >= 5 ? 1 : 0}">퇴직금·연차 정밀 계산 →</a>
         </div>
       </div>` : ''}

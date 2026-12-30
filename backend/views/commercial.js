@@ -85,9 +85,9 @@ function commercialView(q) {
         </div>
         <div class="field"><span class="label">지도 원 반경 &amp; 도보 거리</span>
           <div class="seg" id="cm-radius">
-            <label class="seg-opt"><input type="radio" name="rad" value="300" checked><span>300m (걸어서 4분)</span></label>
-            <label class="seg-opt"><input type="radio" name="rad" value="500"><span>500m (걸어서 7분)</span></label>
-            <label class="seg-opt"><input type="radio" name="rad" value="1000"><span>1km (배달 생활권)</span></label>
+            <label class="seg-opt"><input type="radio" name="rad" value="300" checked><span>300m (도보 4분)</span></label>
+            <label class="seg-opt"><input type="radio" name="rad" value="500"><span>500m (도보 7분)</span></label>
+            <label class="seg-opt"><input type="radio" name="rad" value="1000"><span>1km (배달권)</span></label>
           </div>
         </div>
       </fieldset>
@@ -104,7 +104,7 @@ function commercialView(q) {
     <div class="calc-out">
       <div class="card result-hero" id="cm-hero" data-status="safe">
         <p class="rh-label" id="cm-zone-title">${esc(zone.name)} × ${esc(prof.name)}</p>
-        <p class="rh-value tnum" id="cm-comp-val">반경 300m 평균 동종 경쟁점 약 ${compBase}곳</p>
+        <p class="rh-value rh-value-verdict tnum" id="cm-comp-val"><span id="cm-comp-pre">반경 300m 평균 동종 경쟁점 </span><span class="nw" id="cm-comp-cnt">약 ${compBase}곳</span></p>
         <p class="rh-sub" id="cm-zone-desc">${esc(zone.desc)}</p>
       </div>
 
@@ -114,9 +114,9 @@ function commercialView(q) {
           ${zone.ageDist.map((a) => `<li><div class="sb-row"><span>${esc(a.group)}</span><strong>${a.pct}%</strong></div><div class="sb-track"><div class="sb-fill" style="width:${a.pct}%"></div></div></li>`).join('')}
         </ul>
         <div class="kpi-grid" style="margin-top:14px">
-          <div><span>핵심 매출 골든타임</span><strong style="font-size:14px" id="cm-peak">${esc(zone.peakHours)}</strong></div>
+          <div class="wide"><span>핵심 매출 골든타임</span><strong style="font-size:14.5px" id="cm-peak">${esc(zone.peakHours)}</strong></div>
           <div><span>평일 vs 주말 매출 비중</span><strong style="font-size:15px" id="cm-wk">${esc(zone.weekdayVsWeekend)}</strong></div>
-          <div class="wide"><span>임대료 · 권리금 시세 특성</span><strong style="font-size:14.5px" id="cm-rent">${esc(zone.rentLevel)}</strong></div>
+          <div><span>임대료 · 권리금 시세 특성</span><strong style="font-size:14.5px" id="cm-rent">${esc(zone.rentLevel)}</strong></div>
         </div>
       </div>
 
@@ -190,6 +190,10 @@ function commercialView(q) {
     return 'local-city';
   }
 
+  function escHtml(s){
+    return String(s==null?'':s).replace(/[&<>"']/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});
+  }
+
   function update(){
     var z=ZONES.find(function(x){return x.id===zSel.value;})||ZONES[0];
     var b=PROFS.find(function(x){return x.id===bSel.value;})||PROFS[0];
@@ -199,7 +203,8 @@ function commercialView(q) {
     var mult=rad===300?1:(rad===500?2.4:7.5);
     var cnt=Math.round(base*mult);
     document.getElementById('cm-zone-title').textContent=z.name+' × '+b.name;
-    document.getElementById('cm-comp-val').textContent='반경 '+rad+'m 평균 동종 경쟁점 약 '+cnt+'곳';
+    var preEl=document.getElementById('cm-comp-pre'), cntEl=document.getElementById('cm-comp-cnt');
+    if(preEl&&cntEl){ preEl.textContent='반경 '+rad+'m 평균 동종 경쟁점 '; cntEl.textContent='약 '+cnt+'곳'; }
     document.getElementById('cm-zone-desc').textContent=z.desc;
     document.getElementById('cm-peak').textContent=z.peakHours;
     document.getElementById('cm-wk').textContent=z.weekdayVsWeekend;
@@ -210,7 +215,8 @@ function commercialView(q) {
     document.getElementById('cm-rec-tip').textContent=rec.tip;
     document.getElementById('cm-to-startup').href='/calculators/startup-master?profile='+encodeURIComponent(b.id)+'&region='+encodeURIComponent(curRegion);
     document.getElementById('cm-age-bars').innerHTML=z.ageDist.map(function(a){
-      return '<li><div class="sb-row"><span>'+a.group+'</span><strong>'+a.pct+'%</strong></div><div class="sb-track"><div class="sb-fill" style="width:'+a.pct+'%"></div></div></li>';
+      var pct=Number(a.pct)||0;
+      return '<li><div class="sb-row"><span>'+escHtml(a.group)+'</span><strong>'+pct+'%</strong></div><div class="sb-track"><div class="sb-fill" style="width:'+pct+'%"></div></div></li>';
     }).join('');
     document.getElementById('cm-hero').setAttribute('data-status', base>=18?'danger':(base>=11?'caution':'safe'));
   }
@@ -242,7 +248,7 @@ function commercialView(q) {
         else if(tg.shop==='hairdresser' || tg.shop==='beauty' || tg.leisure){ cBeauty++; color='#8b5cf6'; kind='뷰티·운동'; }
         else { cRetail++; color='#0d9488'; kind='편의점·소매'; }
         window.L.circleMarker([el.lat, el.lon], { radius:5, color:color, fillColor:color, fillOpacity:0.82, weight:1 })
-          .bindPopup('<strong>'+nm.replace(/[<>]/g,'')+'</strong><br><small>'+kind+'</small>')
+          .bindPopup('<strong>'+escHtml(nm)+'</strong><br><small>'+escHtml(kind)+'</small>')
           .addTo(poiLayer);
       });
       document.getElementById('poi-cafe').textContent=cCafe+'곳';
@@ -264,7 +270,7 @@ function commercialView(q) {
     var rad=getRad();
     var targetZoom = rad===300 ? 16 : (rad===500 ? 15 : 14);
     if(zoomAdjust!==false) map.setView([lat, lng], targetZoom);
-    if(centerMarker) centerMarker.setLatLng([lat, lng]).bindPopup('<strong>선택한 후보지 중심</strong><br>'+curPlaceLabel.replace(/[<>]/g,''));
+    if(centerMarker) centerMarker.setLatLng([lat, lng]).bindPopup('<strong>선택한 후보지 중심</strong><br>'+escHtml(curPlaceLabel));
     if(radCircle) radCircle.setLatLng([lat, lng]).setRadius(rad);
     clearTimeout(fetchTimer);
     fetchTimer=setTimeout(function(){ fetchPois(lat, lng, rad); }, 220);
@@ -277,7 +283,7 @@ function commercialView(q) {
       attribution: '&copy; OpenStreetMap'
     }).addTo(map);
     radCircle=window.L.circle([curLat, curLng], { radius:getRad(), color:'#1b64da', fillColor:'#1b64da', fillOpacity:0.11, weight:2 }).addTo(map);
-    centerMarker=window.L.marker([curLat, curLng]).addTo(map).bindPopup('<strong>선택한 후보지 중심</strong><br>'+curPlaceLabel);
+    centerMarker=window.L.marker([curLat, curLng]).addTo(map).bindPopup('<strong>선택한 후보지 중심</strong><br>'+escHtml(curPlaceLabel));
     poiLayer=window.L.layerGroup().addTo(map);
 
     map.on('click', function(e){

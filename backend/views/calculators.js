@@ -31,9 +31,9 @@ function select(key, label, options, value, hint) {
   <select id="f-${key}" data-bind="${key}">${options.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(value) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
 </div>`;
 }
-function seg(key, label, options, value) {
+function seg(key, label, options, value, extraCls) {
   return `<div class="field" data-field="${key}"><span class="label" id="l-${key}">${esc(label)}</span>
-  <div class="seg" role="radiogroup" aria-labelledby="l-${key}">${options.map(([v, t]) => `<label class="seg-opt"><input type="radio" name="${key}" value="${esc(v)}" data-bind="${key}"${String(v) === String(value) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`;
+  <div class="seg${extraCls ? ' ' + extraCls : ''}" role="radiogroup" aria-labelledby="l-${key}">${options.map(([v, t]) => `<label class="seg-opt"><input type="radio" name="${key}" value="${esc(v)}" data-bind="${key}"${String(v) === String(value) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`;
 }
 function toggle(key, label, on, hint) {
   return `<div class="field field-toggle" data-field="${key}"><label class="switch"><input type="checkbox" id="f-${key}" data-bind="${key}"${on ? ' checked' : ''}><span class="track" aria-hidden="true"></span><span class="switch-label">${esc(label)}${hint ? ` <span class="hint">${esc(hint)}</span>` : ''}</span></label></div>`;
@@ -235,7 +235,7 @@ ${range('cvr', '구매 전환율 (CVR)', 0.1, 20, 0.1, s.cvr, '%')}
 </div></div>
 <div class="card"><h2 class="card-h">판매가에서 비용이 빠져나가는 순서</h2><div class="chart" data-chart="waterfall" role="img" aria-label="판매가 구성 워터폴 차트"></div>
 <table class="mini-table tnum" data-table="breakdown"><tbody>${r.breakdown.map((b) => `<tr><th>${esc(b.label)}</th><td>${won(b.value)}</td><td>${pct(r.price ? b.value / r.price * 100 : 0)}</td></tr>`).join('')}</tbody></table></div>
-<div class="card killer"><h2 class="card-h">셀러 객단가 디테일 — 단품 1개 vs 2개 묶음(5% 할인) 옵션 마진 점프</h2>
+<div class="card killer"><h2 class="card-h">셀러 객단가 디테일 — 단품 1개 vs 2개 묶음 <span class="nw">(5% 할인)</span> 마진 점프</h2>
 <p class="killer-text sub" style="margin:0" data-out-html="bundleCompare">${(() => {
   const bPack = Math.round(s.pack * (s.market === 'cp-rg' ? 1.7 : 1.15));
   const bRes = E.seller({ ...s, unit: s.unit * 2, ship: s.ship * 2, price: Math.round(s.price * 2 * 0.95), pack: bPack }, fx);
@@ -350,7 +350,7 @@ function labor(q, ctx) {
   const r = E.labor(s);
   const form = `
 <fieldset><legend>1. 급여 기준 & 알바 근무 조건</legend>
-${seg('year', '고시 기준 선택 (하단 각주 참조)', [['2026', lbl26], ['2027', lbl27]], String(s.year))}
+${seg('year', '고시 기준 선택 (하단 각주 참조)', [['2026', lbl26], ['2027', lbl27]], String(s.year), 'seg-long')}
 <p class="plan-note" data-year-note>${s.year === 2027 ? '고용노동부 고시 제2026-60호(2027.1.1 시행): 최저시급 10,700원, 국민연금 10%(사업주 5.0%), 장기요양 13.90% → 사업주 4대보험 약 11.15%' : '2026년 기준: 최저시급 10,320원, 국민연금 9.5%(사업주 4.75%), 건강보험 7.19% → 사업주 4대보험 약 10.87%'}</p>
 ${range('wage', '적용 시급', 10320, 22000, 10, s.wage, '원')}
 <div class="preset-row"><button type="button" class="chip" data-preset="wage:10320">2026 최저 10,320원</button><button type="button" class="chip" data-preset="wage:10700">2027 최저 10,700원</button><button type="button" class="chip" data-preset="wage:12000">12,000원</button></div>
@@ -534,7 +534,7 @@ ${range('sunk', '권리금+인테리어+설비 (보증금 제외)', 0, 50000, 20
   : '기준액을 ' + fmt(r.overAmount) + '만원 초과했습니다. 10년 계약갱신요구권과 권리금 보호는 여전히 적용되지만, 재계약 시 5% 임대료 인상 상한 제한이 적용되지 않으므로 특약 조항을 반드시 확인하세요.'}</p></div>
 <div class="card"><h2 class="card-h">예상 월 순이익 & 권리금·인테리어 원금회수 진단</h2>
 <div class="kpi-grid tnum">
-<div><span>예상 월매출 (${o('ordTxt', r.dailyOrders + '건×' + r.days + '일')})</span><strong>${o('expSales', won(r.expMonthlySales))}</strong></div>
+<div><span>예상 월매출 <b class="nw" style="font-weight:600">(${o('ordTxt', r.dailyOrders + '건×' + r.days + '일')})</b></span><strong>${o('expSales', won(r.expMonthlySales))}</strong></div>
 <div><span>월매출 대비 월세+관리비율</span><strong>${o('rentRatio', pct(r.rentRatioPct))}</strong></div>
 <div class="hl"><span>예상 월 영업순이익</span><strong>${o('expProfit', won(r.expMonthlyProfit))}</strong></div>
 <div class="hl"><span>권리금·시설 원금회수 기간</span><strong>${o('payback', r.paybackMonths != null ? fmt(r.paybackMonths, 1) + '개월' : '적자 (회수불가)')}</strong></div>
@@ -704,13 +704,15 @@ ${range('brokerPct', '권리금 양도 중개·컨설팅 수수료율', 0, 10, 0
 ${range('guarLoan', '지역신용보증재단 보증부 대출 잔액', 0, 15000, 100, s.guarLoan, '만원', '연체 전 15년 분할 전환')}
 </fieldset>`;
 
+  const exitHeadline = r.bestKey === 'transfer' ? '권리금 양도 우위' : (r.bestKey === 'safe_close' ? '즉시 정석 안전폐업 우위' : '계약 만기까지 영업 유지');
+  const exitCond = r.bestKey === 'transfer' ? `${r.transferWait}개월 내 양수인 매칭 시` : (r.bestKey === 'safe_close' ? '희망리턴 600만 + 15년 분할 특례' : '');
   const out = `
 <div class="card result-hero" data-status="${r.status}">
   <p class="rh-label">현금 손실을 가장 적게 막고 재기 종잣돈을 지키는 1순위 선택</p>
-  <p class="rh-value tnum">${o('bestLabel', esc(r.bestLabel))}</p>
+  <p class="rh-value rh-value-verdict tnum" data-out-html="bestLabelHtml">${esc(exitHeadline)}${exitCond ? `<span class="rh-verdict-cond">${esc(exitCond)}</span>` : ''}</p>
   <p class="rh-sub">확보 가능 재기 현금 <strong class="tnum">${o('bestCash', won(r.bestCashKRW))}</strong> · 무작정 버티기 대비 <strong class="tnum">${o('savedVsHold', '+' + won(r.cashSavedVsHoldKRW))}</strong> 방어</p>
 </div>
-<div class="card"><h2 class="card-h">3갈래 선택지별 손에 남는 현금 (보증금 + 노란우산 + 권리금 − 적자·철거·세금)</h2>
+<div class="card"><h2 class="card-h">3갈래 선택지별 손에 남는 현금 비교</h2>
 <div class="kpi-grid tnum">
   <div><span>① 만기까지 그냥 버티기</span><strong>${o('pathACash', won(r.pathACashKRW))}</strong></div>
   <div><span>② 대기 후 권리금 양도</span><strong>${o('pathBCash', won(r.pathBCashKRW))}</strong></div>
@@ -773,34 +775,32 @@ function severance(q, ctx) {
 
   const form = `
 <fieldset><legend>1. 시급 연도 · 근로시간 · 재직 기간</legend>
-${seg('year', '적용 최저임금 · 4대보험 기준 연도', [['2027', facts.currentYearMode() >= 2027 ? '2027 현행 (시급 10,700원)' : '2027 확정 (시급 10,700원)'], ['2026', facts.currentYearMode() >= 2027 ? '2026 종전 (시급 10,320원)' : '2026 현행 (시급 10,320원)']], String(s.year))}
+${seg('year', '적용 최저임금 · 4대보험 기준 연도', [['2027', facts.currentYearMode() >= 2027 ? '2027 현행 (시급 10,700원)' : '2027 확정 (시급 10,700원)'], ['2026', facts.currentYearMode() >= 2027 ? '2026 종전 (시급 10,320원)' : '2026 현행 (시급 10,320원)']], String(s.year), 'seg-long')}
 ${range('wage', '약정 시급', 9860, 30000, 10, s.wage, '원', '2027 최저 10,700원')}
 ${range('hours', '1주 소정근로시간 (4주 평균)', 5, 48, 0.5, s.hours, '시간', '주 15h 이상 퇴직금 발생')}
 ${range('months', '계속근로 개월 수', 3, 48, 1, s.months, '개월', '12개월 이상 퇴직금 발생')}
 ${range('extraMonthly', '월 고정 식대 · 직책수당 (해당 시)', 0, 150, 5, s.extraMonthly, '만원')}
 </fieldset>
 <fieldset><legend>2. 사업장 상시 근로자 수 & 연차 정산 조건</legend>
-${seg('size5', '사업장 상시 근로자 규모 (사장님·가족 제외)', [['0', '상시 5인 미만 (연차 면제)'], ['1', '상시 5인 이상 (연차 발생)']], String(s.size5))}
+${seg('size5', '사업장 상시 근로자 규모 (사장님·가족 제외)', [['0', '상시 5인 미만 (연차 면제)'], ['1', '상시 5인 이상 (연차 발생)']], String(s.size5), 'seg-long')}
 ${toggle('exact365', '만 1년(365일)만 딱 채우고 퇴사 (대법원 판례: 15일 추가 연차 미발생)', s.exact365 === 1, '366일 이상 근무 시 해제')}
 ${range('usedLeave', '재직 중 이미 사용한 유급 연차 일수', 0, 40, 0.5, s.usedLeave, '일', '5인 이상일 때만 차감')}
 ${range('staffCount', '동일 조건 고용 인원수 (매장 전체 적립액 계산)', 1, 15, 1, s.staffCount, '명')}
 </fieldset>`;
 
-  const heroTitle = r.sevEligible
-    ? `1인 퇴사 정산금 ${won(r.exitLumpPerStaffKRW)} · 매달 ${won(r.monthlyReservePerStaffKRW)} 적립 필수`
-    : '법정 퇴직금 0원 (주 15시간 미만 또는 1년 미만)';
+  const heroTitle = r.sevEligible ? won(r.exitLumpPerStaffKRW) : '0원 (법정 미발생)';
 
   const out = `
 <div class="card result-hero" data-status="${r.status}">
-  <p class="rh-label">퇴사일로부터 14일 이내 지급해야 할 법정 정산 목돈 & 월별 안전 적립액</p>
+  <p class="rh-label">퇴사 후 14일 이내 지급할 1인 법정 퇴직·연차 정산금</p>
   <p class="rh-value tnum">${o('heroTitle', esc(heroTitle))}</p>
-  <p class="rh-sub">${o('staffSummary', `${r.staffCount}명 전체 퇴사 충당금 ${won(r.exitLumpTotalKRW)} (매장 월 적립 권장 ${won(r.monthlyReserveTotalKRW)}) · 퇴직·보험 포함 진짜 시간당 원가 ${won(r.realHourlyCostKRW)}`)}</p>
+  <p class="rh-sub">${o('staffSummary', r.sevEligible ? `1인 매달 ${won(r.monthlyReservePerStaffKRW)} 적립 권장 · ${r.staffCount}명 총 충당금 ${won(r.exitLumpTotalKRW)} (매장 월 ${won(r.monthlyReserveTotalKRW)})` : '주 15시간 미만 또는 계속근로 1년 미만 구간은 법정 퇴직금이 발생하지 않습니다.')}</p>
 </div>
 <div class="card"><h2 class="card-h">1인 기준 법정 퇴직금 · 미사용 연차수당 · 월별 적립금 상세</h2>
 <div class="kpi-grid tnum">
-  <div class="hl"><span>법정 퇴직금 (통상임금 보호 반영)</span><strong>${o('sevLegal', won(r.sevLegalKRW))}</strong></div>
+  <div class="hl"><span>법정 퇴직금 <b class="nw" style="font-weight:600">(통상임금 보호)</b></span><strong>${o('sevLegal', won(r.sevLegalKRW))}</strong></div>
   <div><span>단순 3개월 평균임금 산출액</span><strong>${o('sevAvg', won(r.sevByAvgKRW))}</strong></div>
-  <div><span>미사용 연차수당 (${o('leaveDaysLbl', r.size5 === 1 ? r.unusedLeaveDays + '일' : '5인미만 면제')})</span><strong>${o('leavePay', won(r.leavePayKRW))}</strong></div>
+  <div><span>미사용 연차수당 <b class="nw" style="font-weight:600">(${o('leaveDaysLbl', r.size5 === 1 ? r.unusedLeaveDays + '일' : '5인미만 면제')})</b></span><strong>${o('leavePay', won(r.leavePayKRW))}</strong></div>
   <div class="hl"><span>1인당 매달 떼어둘 적립액</span><strong>${o('monthlyRes', won(r.monthlyReservePerStaffKRW) + '/월')}</strong></div>
 </div>
 <div class="chart" data-chart="sevBars" role="img" aria-label="주 14.5시간 초단시간 대비 주 15시간 이상 고용 시 연간 총 인건비 및 퇴직·연차 부담 비교 차트"></div></div>
@@ -815,8 +815,8 @@ ${range('staffCount', '동일 조건 고용 인원수 (매장 전체 적립액 �
     : `<strong>상시 5인 이상 사업장</strong>은 미사용 연차 <strong class="tnum">${r.unusedLeaveDays}일</strong>분(<strong class="tnum">${won(r.leavePayKRW)}</strong>)을 정산해야 합니다. (대법원 2021다227100 판례: 만 1년 365일만 채우고 퇴사 시 최대 11일, 366일 이상 근무 시 최대 26일 발생)`}</p></div>
 <div class="card"><h2 class="card-h">일주일 단 30분 차이! 주 14.5시간 vs 주 15.0시간 ‘1년 총 인건비 절벽’</h2>
 <div class="kpi-grid tnum">
-  <div><span>주 14.5시간 1년 총부담 (퇴직·주휴 0)</span><strong>${o('ann145', won(r.annual145KRW))}</strong></div>
-  <div><span>주 15.0시간 1년 총부담 (주휴+보험+퇴직)</span><strong>${o('ann150', won(r.annual150KRW))}</strong></div>
+  <div><span>주 14.5시간 1년 총부담 <b class="nw" style="font-weight:600">(퇴직·주휴 0)</b></span><strong>${o('ann145', won(r.annual145KRW))}</strong></div>
+  <div><span>주 15.0시간 1년 총부담 <b class="nw" style="font-weight:600">(주휴·보험·퇴직)</b></span><strong>${o('ann150', won(r.annual150KRW))}</strong></div>
   <div class="hl"><span>단 30분 차이 1년 추가 지출</span><strong>${o('cliffGap', '+' + won(r.cliff30MinAnnualGapKRW))}</strong></div>
   <div><span>현재 조건 1인 월 총원가(적립 포함)</span><strong>${o('allInMonth', won(r.monthlyAllInPerStaffKRW) + '/월')}</strong></div>
 </div></div>`;

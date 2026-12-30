@@ -401,7 +401,7 @@ function dashboardView(data, ctx, envStatus) {
       <span class="bench-src tnum">분석 표본 ${ls.total_meta.toLocaleString('ko-KR')}건</span>
     </div>
 
-    <div class="kpi-grid tnum" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+    <div class="kpi-grid kpi-grid-4 tnum" style="margin-bottom:16px">
       <div class="hl"><span>신규 창업·운전자금 대출 필요층</span><strong>${ls.need_loan.toLocaleString('ko-KR')}건 (${needLoanPct}%)</strong></div>
       <div><span>기존 대출 보유 사업자·예비창업자</span><strong>${ls.has_existing_loan.toLocaleString('ko-KR')}건 (${hasExLoanPct}%)</strong></div>
       <div><span>카드론·2금융 보유 (대환 시급층)</span><strong>${ls.has_card_loan.toLocaleString('ko-KR')}건</strong></div>

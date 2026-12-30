@@ -62,9 +62,9 @@ function home(ctx) {
     </div>
 
     <div class="ih-tabs" role="tablist" aria-label="즉시 손익 영수증 계산 모드">
-      <button type="button" class="ih-tab is-on" role="tab" aria-selected="true" data-ih-tab="delivery">1. 배달 · 포장 1주문 순수익</button>
-      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="severance">2. 2027 시급 · 주휴 · 퇴직금</button>
-      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="tax">3. 연매출 부가세 · 월 실수령</button>
+      <button type="button" class="ih-tab is-on" role="tab" aria-selected="true" data-ih-tab="delivery"><span class="ih-tab-sub">1. 배달 · 포장</span><strong>1주문 순수익</strong></button>
+      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="severance"><span class="ih-tab-sub">2. 2027 시급</span><strong>주휴 · 퇴직금</strong></button>
+      <button type="button" class="ih-tab" role="tab" aria-selected="false" data-ih-tab="tax"><span class="ih-tab-sub">3. 연매출 세금</span><strong>월 실수령액</strong></button>
     </div>
 
     <div class="ih-workbench">
@@ -182,7 +182,7 @@ function home(ctx) {
           <a class="btn btn-primary" id="ih-deep-btn" href="/calculators/delivery-margin?plan=baemin-78&amp;price=20000&amp;cost=7000&amp;promo=2000&amp;orders=40&amp;days=26&amp;fixed=2300000">내 가게 원가·주문수로 정밀 역산하기 →</a>
           <div class="ih-sub-actions">
             <button type="button" class="btn btn-sm" id="ih-share-btn">${icon('share', 14)} 이 영수증 결과 복사·공유</button>
-            <a class="btn btn-sm" id="ih-table-link" href="/tables/delivery-app-net-profit-table">1.2만~3.5만원 가격별 순수익표 보기</a>
+            <a class="btn btn-sm" id="ih-table-link" href="/tables/delivery-app-net-profit-table">가격별 순수익표 보기</a>
           </div>
         </div>
       </div>
@@ -293,12 +293,12 @@ function home(ctx) {
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>창업 첫 단추부터 1년 결산까지 (덜컥 계약하기 전 필독)</h2><a href="/start-guide">32가지 전체 순서표 →</a></div>
+    <div class="sec-head"><h2>창업 첫 단추부터 1년 결산까지 <span class="nw">(계약 전 필독)</span></h2><a href="/start-guide">32가지 전체 순서표 →</a></div>
     <div class="cat-calc-stack">
       <a class="cat-calc card" href="/start-guide" style="padding:24px">
         <span class="ico-box">${icon('book', 22)}</span>
         <div>
-          <span class="pill">계약 도장 찍기 전부터 첫 세금 신고까지</span>
+          <span class="pill">계약 전 ~ 첫 세금 신고 32단계</span>
           <h3 style="margin:7px 0 5px;font-size:20px">개인사업자 첫 1년 할 일 순서표 (사업자등록 · 통장 · 카드 · 세금)</h3>
           <p style="margin:0;color:var(--text-2);font-size:14.5px">정화조·전기 용량 확인과 계약서 방어 문구 → 일반과세 등록(인테리어 부가세 환급) → 사업자 통장·카드 홈택스 등록 → 한전·통신비 부가세 전환 → 매달 원천세·1월/7월 부가세·12월 노란우산·5월 종소세까지 날짜 순서대로 알기 쉽게 안내합니다.</p>
         </div>
@@ -307,7 +307,7 @@ function home(ctx) {
       <a class="cat-calc card" href="/calculators/${masterCalc.slug}" style="padding:24px">
         <span class="ico-box">${icon(masterCalc.iconKey, 22)}</span>
         <div>
-          <span class="pill">30대 업종 계절 변화 · 보증금/인테리어 · 세금 · 대출이자 올인원</span>
+          <span class="pill">30대 업종 · 12개월 손익 · 대출 올인원</span>
           <h3 style="margin:7px 0 5px;font-size:20px">${esc(masterCalc.name)}</h3>
           <p style="margin:0;color:var(--text-2);font-size:14.5px">업종을 고르면 일반적인 원가율과 성수기·비수기 12개월 매출 차이, 키오스크 국비보조, 부가세·종소세, 대출 원리금 상환 후 실제로 손에 쥐는 1년 수익과 손님 모으는 팁까지 한 번에 계산합니다.</p>
         </div>

@@ -119,17 +119,17 @@ function startGuideView(q) {
       <div class="callout warn" style="margin:0 0 16px">
         <strong>가장 많이 아차 하는 실수:</strong> ${esc(p.blindSpot)}
       </div>
-      <div class="kpi-grid" style="align-items:start">
-        <div>
+      <div class="form-grid-2">
+        <div style="background:var(--bg-soft);border-radius:12px;padding:14px">
           <strong style="font-size:14.5px;display:block;margin-bottom:8px">같은 상황의 사장님들이 가장 궁금해하는 질문</strong>
           <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);display:grid;gap:6px;line-height:1.5">
             ${p.monitoredQuestions.map((mq) => `<li>${esc(mq)}</li>`).join('')}
           </ul>
         </div>
-        <div class="hl">
-          <strong style="font-size:14.5px;display:block;margin-bottom:8px">지금 바로 해볼 수 있는 3단계</strong>
+        <div style="background:var(--brand-soft);border-radius:12px;padding:14px">
+          <strong style="font-size:14.5px;display:block;margin-bottom:8px;color:var(--brand-ink)">지금 바로 해볼 수 있는 3단계</strong>
           <div style="display:grid;gap:8px">
-            ${p.mustDoNow.map((act, i) => `<a class="btn" style="justify-content:flex-start;background:var(--bg-elev)" href="${esc(act.href)}"><strong>${i + 1}.</strong> ${esc(act.label)} →</a>`).join('')}
+            ${p.mustDoNow.map((act, i) => `<a class="btn" style="justify-content:flex-start;text-align:left;background:var(--bg-elev)" href="${esc(act.href)}"><span><strong>${i + 1}.</strong> ${esc(act.label)}&nbsp;→</span></a>`).join('')}
           </div>
         </div>
       </div>

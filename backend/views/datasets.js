@@ -241,7 +241,7 @@ function datasetsView(liveIndex) {
     <div class="card">
       <h2 class="card-h">수록 범위 및 출처 표기 안내</h2>
       <div class="kpi-grid tnum" style="margin-bottom:14px">
-        <div><span>수록 창업 업종 수</span><strong>${STARTUP_PROFILES.length}개 업종 (12개월 계절 반영)</strong></div>
+        <div><span>수록 창업 업종 수</span><strong>${STARTUP_PROFILES.length}개 업종<small class="nw">(12개월 계절 반영)</small></strong></div>
         <div><span>심층 실전 가이드</span><strong>30편 수록</strong></div>
         <div><span>기준 자료 최종 검증일</span><strong>${facts.VERIFIED_AT}</strong></div>
         <div><span>최근 30일 누적 계산 건수</span><strong>${(liveIndex.totalSimulatorExecutions || 0).toLocaleString('ko-KR')}건</strong></div>

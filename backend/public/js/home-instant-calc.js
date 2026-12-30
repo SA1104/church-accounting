@@ -62,7 +62,7 @@
       deepHref: '/calculators/delivery-margin?plan=' + pl.planParam + '&price=' + price + '&cost=' + cost + '&promo=' + promo + '&orders=40&days=26&fixed=2300000',
       deepLabel: '내 가게 원가·주문수로 정밀 역산하기 →',
       tableHref: '/tables/delivery-app-net-profit-table',
-      tableLabel: '1.2만~3.5만원 가격별 순수익표 보기',
+      tableLabel: '가격별 순수익표 보기',
       shareText: '[부자생각 실측 영수증] ' + fmt(price) + '원 메뉴 (' + pl.label + ') → 원가·수수료·배달비·부가세 빼면 1건 순수익 ' + won(net) + ' (' + margin.toFixed(1) + '%)! 내 메뉴 계산: https://boozathink.com/calculators/delivery-margin?price=' + price + '&cost=' + cost + '&promo=' + promo
     };
   }
@@ -105,7 +105,7 @@
       deepHref: '/calculators/severance-annual-leave?year=2027&wage=10700&hours=' + h + '&months=12&size5=' + s.size5 + '&staffCount=' + s.staff,
       deepLabel: '근무 개월·수당 넣어 정밀 계산하기 →',
       tableHref: '/tables/2027-part-time-pay-severance-table',
-      tableLabel: '주 10~40시간 전체 월급·퇴직금표 보기',
+      tableLabel: '시간별 월급·퇴직금표 보기',
       shareText: '[부자생각 2027 노무 영수증] 시급 10,700원 주 ' + h + '시간 (' + s.staff + '명) → 월 급여+보험 ' + fmt((grossMonth + insMonth) * s.staff) + '원, 1년 퇴직·연차 목돈 ' + fmt((sev1yr + leave1yr) * s.staff) + '원! 시간별 조견표: https://boozathink.com/tables/2027-part-time-pay-severance-table'
     };
   }
@@ -180,7 +180,7 @@
       deepHref: '/calculators/vat-income-tax?ind=food&sales=' + t.sales + '&buy=' + buyPct + '&labor=' + Math.round(t.sales * laborPct / 100) + '&umb=' + t.umb,
       deepLabel: '간이 vs 일반 유불리 정밀 비교하기 →',
       tableHref: '/tables/vat-income-tax-net-table',
-      tableLabel: '연매출 3천만~10억 세금 조견표 보기',
+      tableLabel: '매출별 세금 조견표 보기',
       shareText: '[부자생각 세후 실수령 영수증] 연매출 ' + fmt(t.sales) + '만원(' + regimeName + ') → 연 부가세 ' + fmt(Math.max(0, vat)) + '원, 종소세 ' + fmt(itax) + '원 빼고 월 실수령 ' + won(monthlyNet) + '! 매출별 세금표: https://boozathink.com/tables/vat-income-tax-net-table'
     };
   }
@@ -203,6 +203,12 @@
 
   var currentResult = calcDelivery(state.deliv);
 
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
   function renderReceipt() {
     if (state.tab === 'delivery') currentResult = calcDelivery(state.deliv);
     else if (state.tab === 'severance') currentResult = calcSeverance(state.sev);
@@ -211,8 +217,8 @@
     els.rTitle.textContent = currentResult.title;
     els.rSub.textContent = currentResult.sub;
     els.rRows.innerHTML = currentResult.rows.map(function (r) {
-      var cls = r[2] ? ' class="ih-tone-' + r[2] + '"' : '';
-      return '<div class="ih-r-line"' + cls + '><span>' + r[0] + '</span><strong>' + r[1] + '</strong></div>';
+      var cls = r[2] ? ' class="ih-tone-' + esc(r[2]) + '"' : '';
+      return '<div class="ih-r-line"' + cls + '><span>' + esc(r[0]) + '</span><strong>' + esc(r[1]) + '</strong></div>';
     }).join('');
     els.rTotLbl.textContent = currentResult.totalLabel;
     els.rTotVal.textContent = currentResult.totalValue;

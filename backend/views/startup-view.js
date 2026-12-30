@@ -30,9 +30,9 @@ function range(key, label, min, max, step, value, unit, hint, tip) {
 </div>`;
 }
 
-function seg(key, label, options, value, tip) {
+function seg(key, label, options, value, tip, extraCls) {
   return `<div class="field" data-field="${key}"><span class="label" id="l-${key}">${esc(label)}${tipHtml(tip)}</span>
-  <div class="seg" role="radiogroup" aria-labelledby="l-${key}">${options.map(([v, t]) => `<label class="seg-opt"><input type="radio" name="${key}" value="${esc(v)}" data-bind="${key}"${String(v) === String(value) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`;
+  <div class="seg${extraCls ? ' ' + extraCls : ''}" role="radiogroup" aria-labelledby="l-${key}">${options.map(([v, t]) => `<label class="seg-opt"><input type="radio" name="${key}" value="${esc(v)}" data-bind="${key}"${String(v) === String(value) ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div></div>`;
 }
 
 function selectField(key, label, options, value, tip) {
@@ -198,12 +198,12 @@ function startupMasterView(q) {
   ${range('rent', '다달이 내는 월세 (부가세 별도)', 0, 1500, 10, s.rent, '만원', '', '상가 월세에는 보통 10% 부가세가 따로 붙습니다(일반과세자는 부가세 신고 때 환급/공제 가능).')}
   <p class="plan-note" data-lease-note>환산보증금(보증금 + 월세×100) <strong>${manwon(r.convertedDeposit)}</strong> — ${esc(r.leaseCapObj.name)} 법정 기준(${manwon(r.leaseCapObj.cap)}) ${r.underLeaseCap ? '이내여서 매년 월세 5% 상한 및 10년 계약갱신 보호를 받습니다.' : '초과 구간이라 건물주의 큰 폭 월세 인상을 막으려면 계약서 특약이 꼭 필요합니다.'}</p>
   ${range('maint', '월 상가 관리비 · 전기 · 수도요금', 0, 400, 5, s.maint, '만원', '', '집합상가는 복도·엘리베이터 공용관리비가 평당 1~3만원씩 나오는 경우가 많으니 계약 전 관리비 고지서를 꼭 확인하세요.')}
-  ${seg('intmode', '인테리어는 어떻게 진행할까요?', [['turnkey', '업체 한 곳에 통째로 맡기기'], ['self', '기술자 직접 따로 부르기(−22%)'], ['takeover', '전 사장님 시설 그대로 인수(−58%)']], s.intmode, '어려운 공사 용어 대신 실제 진행 방식으로 골라보세요. 선택에 따라 평균 공사비가 자동 조정됩니다.')}
+  ${seg('intmode', '인테리어는 어떻게 진행할까요?', [['turnkey', '업체 통째 시공(기본)'], ['self', '직접 분리발주(−22%)'], ['takeover', '기존시설 인수(−58%)']], s.intmode, '어려운 공사 용어 대신 실제 진행 방식으로 골라보세요. 선택에 따라 평균 공사비가 자동 조정됩니다.', 'seg-long')}
   <p class="plan-note" data-intmode-note>${esc(intModeNoteText(s.intmode))}</p>
   ${range('interior', '예상 인테리어 공사비', 0, 25000, 50, s.interior, '만원', '', '평당 공사비 외에 전기 증설·냉난방기·철거비가 빠진 견적이 많으니 여유 있게 잡는 것이 안전합니다.')}
   ${range('equip', '주방기기 · 커피머신 · 간판 · 첫 물품비', 0, 15000, 50, s.equip, '만원', '', '깨끗한 중고 주방기기·냉장고를 섞어 구매하면 신품 대비 35~50%를 아낄 수 있습니다.')}
   ${range('premium', '전 사장님께 주는 권리금', 0, 20000, 100, s.premium, '만원', '', '기존 가게의 단골·자리·시설 대가로 이전 사장님께 지급하는 돈입니다. 나중에 100% 회수한다는 보장이 없으므로 보수적으로 잡으세요.')}
-  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="1">← 1단계(업종·지역)</button><button type="button" class="btn btn-primary" data-go-step="3">다음 3단계: 무인기기 · 인건비 →</button></div>
+  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="1">← 이전 (1단계)</button><button type="button" class="btn btn-primary" data-go-step="3">다음 3단계: 무인기기 · 인건비 →</button></div>
 </fieldset>
 
 <fieldset class="step-pane" data-step-pane="3" hidden>
@@ -212,7 +212,7 @@ function startupMasterView(q) {
   ${range('kioskcnt', '설치할 무인기기 대수', 0, 25, 1, s.kioskcnt, '대')}
   ${toggle('subsidy', '정부 스마트상점 기기 구매 보조금(70%, 최대 500만원) 받기', s.subsidy === 1, '', '소상공인시장진흥공단 ‘스마트상점 기술보급사업’ 공고에 선정되면 기기 공급가의 최대 70%(500만원 한도)를 국비로 지원받습니다. 반드시 선정 후 구매해야 합니다.')}
   ${range('staff', '한 달 직원 · 알바 총 인건비', 0, 2500, 10, s.staff, '만원', '사장님 본인 급여 제외', '사장님 혼자 운영(1인 매장)하면 0원으로 두세요. 주 15시간 이상 일하는 알바는 주휴수당과 4대보험 사업주 부담분(약 11%)이 추가됩니다.')}
-  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="2">← 2단계(가게·인테리어)</button><button type="button" class="btn btn-primary" data-go-step="4">다음 4단계: 판매메뉴 · 배달 →</button></div>
+  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="2">← 이전 (2단계)</button><button type="button" class="btn btn-primary" data-go-step="4">다음 4단계: 판매메뉴 · 배달 →</button></div>
 </fieldset>
 
 <fieldset class="step-pane" data-step-pane="4" hidden>
@@ -257,14 +257,14 @@ function startupMasterView(q) {
   </div>
 
   ${toggle('season', '업종별 1년 계절 변화(여름 성수기 · 겨울 비수기) 반영하기', s.season === 1)}
-  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="3">← 3단계(기기·인건비)</button><button type="button" class="btn btn-primary" data-go-step="5">다음 5단계: 내 돈 · 기존대출 →</button></div>
+  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="3">← 이전 (3단계)</button><button type="button" class="btn btn-primary" data-go-step="5">다음 5단계: 내 돈 · 기존대출 →</button></div>
 </fieldset>
 
 <fieldset class="step-pane" data-step-pane="5" hidden>
   <div class="step-pane-head"><span class="step-badge">5단계 / 5단계</span><legend style="margin:0">내 현금 자본금 &amp; 기존 보유 대출 · 신규 조달 진단</legend></div>
   ${range('own', '내가 지금 바로 쓸 수 있는 순수 현금(자기자본)', 0, 40000, 100, s.own, '만원', '', '대출을 제외한 내 순수 예금·현금입니다. 총 창업비용에서 이 금액을 뺀 나머지가 새로 빌려야 할 부족 자금이 됩니다.')}
 
-  ${seg('hasloan', '현재 이미 갚고 있는 기존 대출이 있으신가요?', [['0', '기존 대출 없음'], ['1', '있음 (종류별로 입력해 한도 확인)']], s.hasloan, '기존에 어떤 대출(보증서·신용·주담대·카드론)을 얼마나 갖고 있는지에 따라 추가 창업대출 승인 여부와 한도가 완전히 달라집니다.')}
+  ${seg('hasloan', '현재 이미 갚고 있는 기존 대출이 있으신가요?', [['0', '기존 대출 없음'], ['1', '있음 (종류별로 입력해 한도 확인)']], s.hasloan, '기존에 어떤 대출(보증서·신용·주담대·카드론)을 얼마나 갖고 있는지에 따라 추가 창업대출 승인 여부와 한도가 완전히 달라집니다.', 'seg-long')}
 
   <div data-exloan-box${s.hasloan === '1' ? '' : ' hidden'}>
     <p class="note" style="margin:0 0 6px">보유 중인 대출 잔액을 종류별로 대략 입력해 주세요 (단위: 만원)</p>
@@ -304,10 +304,10 @@ function startupMasterView(q) {
     <ul style="margin:6px 0 0;padding-left:18px;font-size:12px" data-loan-diag-warns>${r.loanCheck.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>
   </div>
 
-  ${seg('loantype', '부족한 창업자금 적용 금리 빠른 선택', [['policy', '정책·보증 위주(3.5%)'], ['mixed', '보증+은행 혼합(4.4%)'], ['bank', '일반은행·담보(5.5%)']], s.loantype)}
+  ${seg('loantype', '부족한 창업자금 적용 금리 빠른 선택', [['policy', '정책·보증 3.5%'], ['mixed', '보증+은행 4.4%'], ['bank', '일반은행 5.5%']], s.loantype)}
   ${range('loanrate', '실제 계산에 넣을 신규 대출 연 금리', 1.5, 16, 0.1, s.loanrate, '%')}
   ${range('loanyears', '대출 원금+이자 나눠 갚는 기간', 1, 10, 1, s.loanyears, '년', '', '정책·보증 창업자금은 보통 1년 거치 후 4년 분할상환(총 5년) 구조를 가장 많이 씁니다.')}
-  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="4">← 4단계(메뉴·배달)</button><a class="btn" href="#calc-result-top">오른쪽 최종 수익 진단표 확인 ↑</a></div>
+  <div class="step-nav"><button type="button" class="btn btn-ghost" data-go-step="4">← 이전 (4단계)</button><a class="btn" href="#calc-result-top">최종 수익 진단표 확인 ↑</a></div>
 </fieldset>`;
 
   const out = `
@@ -318,26 +318,26 @@ function startupMasterView(q) {
 </div>
 
 <div class="card">
-  <h2 class="card-h">창업 자금 &amp; 대출 한도 요약 (총 투자금 vs 내 돈 vs 대출 가능액)</h2>
+  <h2 class="card-h">창업 자금 &amp; 대출 한도 요약 <span class="nw">(총 투자금 vs 내 돈 vs 한도)</span></h2>
   <div class="kpi-grid tnum">
-    <div><span>총 필요 창업자금 (보증금 포함)</span><strong>${o('totalStartup', manwon(r.totalStartup))}</strong></div>
+    <div><span>총 필요 창업자금 <b class="nw" style="font-weight:600">(보증금 포함)</b></span><strong>${o('totalStartup', manwon(r.totalStartup))}</strong></div>
     <div><span>장사로 뽑아야 할 초기 시설·권리금</span><strong>${o('sunkStartup', manwon(r.sunkStartup))}</strong></div>
     <div><span>스마트상점 국비 보조 차감</span><strong>${o('kioskSub', '−' + manwon(r.kioskSubsidy))}</strong></div>
     <div class="hl"><span>새로 빌려야 할 부족 자금</span><strong>${o('loanNeeded', manwon(r.loanNeeded))}</strong></div>
     <div><span>기대출 반영 예상 대출가능 한도</span><strong>${o('availLoanOut', manwon(r.loanCheck.totalAvailLoan))}</strong></div>
-    <div><span>매달 갚을 신규 원리금 (${o('loanYrsTxt', r.loanYears + '년 분할')})</span><strong>${o('mDebt', won(r.monthlyDebtServiceKRW))}</strong></div>
+    <div><span>매달 갚을 신규 원리금 <b class="nw" style="font-weight:600">(${o('loanYrsTxt', r.loanYears + '년 분할')})</b></span><strong>${o('mDebt', won(r.monthlyDebtServiceKRW))}</strong></div>
     <div><span>월매출 대비 월세+관리비 비중</span><strong>${o('rentRatioOut', pct(r.annualSalesKRW > 0 ? ((r.rent + r.maint) * 10000 * 12 / r.annualSalesKRW) * 100 : 0) + (r.annualSalesKRW > 0 && ((r.rent + r.maint) * 10000 * 12 / r.annualSalesKRW) * 100 <= 12 ? ' (안정)' : ' (주의)'))}</strong></div>
-    <div><span>기존 신용·사업자대출 월 이자(별도)</span><strong>${o('exIntOut', r.loanCheck.exMonthlyInterestKRW > 0 ? won(r.loanCheck.exMonthlyInterestKRW) : '없음(0원)')}</strong></div>
+    <div><span>기존 신용·사업자대출 월 이자 <b class="nw" style="font-weight:600">(별도)</b></span><strong>${o('exIntOut', r.loanCheck.exMonthlyInterestKRW > 0 ? won(r.loanCheck.exMonthlyInterestKRW) : '없음(0원)')}</strong></div>
   </div>
   <p class="footnote-meta">※ 부족한 창업자금과 기존 고금리 대출을 가장 이자 싼 순서로 묶는 상세 전략은 <a href="/funding">사업자 대출 · 정책자금 라운지</a>에서 바로 이어서 확인하실 수 있습니다.</p>
 </div>
 
 <div class="card">
-  <h2 class="card-h">12개월 계절별 실수령 현금흐름 예측 (성수기 vs 비수기 버퍼 점검)</h2>
+  <h2 class="card-h">12개월 계절별 실수령 현금흐름 <span class="nw">(성수기 vs 비수기 점검)</span></h2>
   <div class="kpi-grid tnum">
-    <div class="hl"><span>최고 성수기 (${o('bestM', r.bestMonth.month + '월')})</span><strong>${o('bestVal', won(r.bestMonth.cashFlow))}</strong></div>
-    <div><span>최저 비수기 (${o('worstM', r.worstMonth.month + '월')})</span><strong>${o('worstVal', won(r.worstMonth.cashFlow))}</strong></div>
-    <div><span>연간 추정 매출 (${o('taxReg', r.taxRegimeLabel)})</span><strong>${o('annSales', won(r.annualSalesKRW))}</strong></div>
+    <div class="hl"><span>최고 성수기 <b class="nw" style="font-weight:600">(${o('bestM', r.bestMonth.month + '월')})</b></span><strong>${o('bestVal', won(r.bestMonth.cashFlow))}</strong></div>
+    <div><span>최저 비수기 <b class="nw" style="font-weight:600">(${o('worstM', r.worstMonth.month + '월')})</b></span><strong>${o('worstVal', won(r.worstMonth.cashFlow))}</strong></div>
+    <div><span>연간 추정 매출 <b class="nw" style="font-weight:600">(${o('taxReg', r.taxRegimeLabel)})</b></span><strong>${o('annSales', won(r.annualSalesKRW))}</strong></div>
     <div><span>연간 부가세 + 종합소득세</span><strong>${o('annTax', won(r.annualTotalTaxKRW))}</strong></div>
   </div>
   <div data-out-html="seasonBars">${renderSeasonBars(r.months, r.bestMonth.month, r.worstMonth.month)}</div>
@@ -347,7 +347,7 @@ function startupMasterView(q) {
 <div class="card" data-resilience-card>
   <h2 class="card-h">장사가 예상보다 덜 될 때 버티는 힘 &amp; 내 몸값 대비 실수익 점검</h2>
   <div class="kpi-grid tnum">
-    <div class="hl"><span>적자 안 나는 하루 최소 주문수</span><strong>${o('bepOrdersOut', fmt(r.resilience.bepDailyOrders) + '건/일 (' + (r.resilience.orderBufferPct >= 0 ? '여유 +' + r.resilience.orderBufferPct + '%' : '목표 부족') + ')')}</strong></div>
+    <div class="hl"><span>적자 안 나는 하루 최소 주문수</span><strong>${o('bepOrdersOut', fmt(r.resilience.bepDailyOrders) + '건/일')}<small class="nw">(${o('bepBufOut', r.resilience.orderBufferPct >= 0 ? '여유 +' + r.resilience.orderBufferPct + '%' : '목표 부족')})</small></strong></div>
     <div><span>손님이 예상보다 20% 적을 때 월 실수령</span><strong>${o('shock20Out', won(r.resilience.shockSalesDown20KRW))}</strong></div>
     <div><span>원재료·포장값이 3%p 오를 때 월 실수령</span><strong>${o('shockCostOut', won(r.resilience.shockCostUp3pKRW))}</strong></div>
     <div><span>오픈 통장에 꼭 남겨둘 최소 비상금</span><strong>${o('minReserveOut', manwon(r.resilience.minEmergencyReserveManwon))}</strong></div>

@@ -619,7 +619,7 @@ app.use('/api', express.json({ limit: '12kb', type: ['application/json', 'text/p
 app.get('/api/version', (req, res) => {
   res.set('Cache-Control', 'no-store').json({
     app: 'BoozaThink 3.5',
-    version: '3.5.0',
+    version: '3.5.1',
     simulators: layout.CALCULATORS.length,
     lookupTables: tablesViews.LOOKUP_TABLES.length,
     articles: content.articles.length,

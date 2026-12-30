@@ -514,7 +514,8 @@
       h.setBreakdown(avgMonthlySales, r.monthlyBreakdown);
       h.setChart('waterfall', h.waterfallSvg(avgMonthlySales, r.monthlyBreakdown));
 
-      h.setOut('bepOrdersOut', E.fmt(r.resilience.bepDailyOrders) + '건/일 (' + (r.resilience.orderBufferPct >= 0 ? '여유 +' + r.resilience.orderBufferPct + '%' : '목표 부족') + ')');
+      h.setOut('bepOrdersOut', E.fmt(r.resilience.bepDailyOrders) + '건/일');
+      h.setOut('bepBufOut', r.resilience.orderBufferPct >= 0 ? '여유 +' + r.resilience.orderBufferPct + '%' : '목표 부족');
       h.setOut('shock20Out', E.won(r.resilience.shockSalesDown20KRW));
       h.setOut('shockCostOut', E.won(r.resilience.shockCostUp3pKRW));
       h.setOut('minReserveOut', E.manwon(r.resilience.minEmergencyReserveManwon));

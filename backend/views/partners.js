@@ -95,12 +95,12 @@ function partnersView(ctx) {
       <h2 style="margin:10px 0 6px;font-size:22px">파트너십 제안서 · 입점 문의 남기기</h2>
       <p style="margin:0 0 16px;color:var(--text-2);font-size:14.5px">회사명(또는 기관명), 희망하시는 연결 시뮬레이터, 제안 방식(CPA 제휴 / 월 스폰서십 / 위젯 도입)을 남겨 주시면 운영팀이 검토 후 기재하신 이메일로 회신드립니다.</p>
       <form id="partner-form" class="contact-form" novalidate>
-        <div class="kpi-grid" style="background:none">
-          <div class="field" style="background:none;padding:0;border:0">
+        <div class="form-grid-2">
+          <div class="field" style="padding:0;border:0">
             <label for="pf-company">회사 · 기관명 및 담당자 성함 <span class="hint">(필수)</span></label>
             <input type="text" id="pf-company" required placeholder="예: OO세무법인 김OO 팀장" class="admin-input">
           </div>
-          <div class="field" style="background:none;padding:0;border:0">
+          <div class="field" style="padding:0;border:0">
             <label for="pf-email">회신받을 공식 이메일 <span class="hint">(필수)</span></label>
             <input type="email" id="pf-email" required placeholder="partner@company.co.kr" class="admin-input">
           </div>
@@ -108,9 +108,9 @@ function partnersView(ctx) {
         <div class="field" style="border:0">
           <label for="pf-track">희망 협업 분야</label>
           <select id="pf-track">
-            <option value="계산기 하단 실행 파트너 (테이블오더·철거·세무·오픈인프라 CPA)">1. 계산기 결과 하단 실행 파트너 (비교견적 · CPA 제휴)</option>
-            <option value="카테고리 단독 공식 스폰서십 (웹 + 유튜브 @BoozaThink)">2. 카테고리 단독 공식 스폰서십 (웹 시뮬레이터 + 유튜브 브리핑)</option>
-            <option value="B2B 시뮬레이터 위젯 임베드 · 교육/데이터 제휴">3. B2B 시뮬레이터 위젯 임베드 · 창업교육/데이터 제휴</option>
+            <option value="계산기 하단 실행 파트너 (테이블오더·철거·세무·오픈인프라 CPA)">1. 계산기 하단 실행 파트너 (비교견적·CPA)</option>
+            <option value="카테고리 단독 공식 스폰서십 (웹 + 유튜브 @BoozaThink)">2. 카테고리 단독 스폰서십 (웹 + 유튜브)</option>
+            <option value="B2B 시뮬레이터 위젯 임베드 · 교육/데이터 제휴">3. B2B 시뮬레이터 위젯 · 교육/데이터 제휴</option>
             <option value="기타 공식 제휴 제안">4. 기타 공식 제휴 제안</option>
           </select>
         </div>

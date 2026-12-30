@@ -10,11 +10,14 @@
       year: '2027', wage: 10700, hours: 20, months: 12,
       size5: '0', exact365: 1, usedLeave: 0, extraMonthly: 0, staffCount: 2
     },
-    onFieldChange: function (key, val, state, setField) {
-      if (key === 'year') {
-        var nextMin = String(val) === '2026' ? 10320 : 10700;
-        if (Number(state.wage) === 10320 || Number(state.wage) === 10700) {
-          setField('wage', nextMin);
+    onBeforeCalc: function (s, changedKey, h) {
+      if (changedKey === 'year') {
+        var nextMin = String(s.year) === '2026' ? 10320 : 10700;
+        if (Number(s.wage) === 10320 || Number(s.wage) === 10700) {
+          s.wage = nextMin;
+          if (h && h.form) {
+            h.form.querySelectorAll('[data-bind="wage"]').forEach(function (el) { el.value = nextMin; });
+          }
         }
       }
     },
@@ -23,13 +26,11 @@
       var r = srv.r;
       h.setHeroStatus(r.status);
 
-      var heroTitle = r.sevEligible
-        ? '1인 퇴사 정산금 ' + E.won(r.exitLumpPerStaffKRW) + ' · 매달 ' + E.won(r.monthlyReservePerStaffKRW) + ' 적립 필수'
-        : '법정 퇴직금 0원 (주 15시간 미만 또는 1년 미만)';
+      var heroTitle = r.sevEligible ? E.won(r.exitLumpPerStaffKRW) : '0원 (법정 미발생)';
       h.setOut('heroTitle', heroTitle);
-      h.setOut('staffSummary',
-        r.staffCount + '명 전체 퇴사 충당금 ' + E.won(r.exitLumpTotalKRW) +
-        ' (매장 월 적립 권장 ' + E.won(r.monthlyReserveTotalKRW) + ') · 퇴직·보험 포함 진짜 시간당 원가 ' + E.won(r.realHourlyCostKRW));
+      h.setOut('staffSummary', r.sevEligible
+        ? ('1인 매달 ' + E.won(r.monthlyReservePerStaffKRW) + ' 적립 권장 · ' + r.staffCount + '명 총 충당금 ' + E.won(r.exitLumpTotalKRW) + ' (매장 월 ' + E.won(r.monthlyReserveTotalKRW) + ')')
+        : '주 15시간 미만 또는 계속근로 1년 미만 구간은 법정 퇴직금이 발생하지 않습니다.');
 
       h.setOut('sevLegal', E.won(r.sevLegalKRW));
       h.setOut('sevAvg', E.won(r.sevByAvgKRW));
